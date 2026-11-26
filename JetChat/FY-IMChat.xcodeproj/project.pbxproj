@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		196D754A18B3F53328E3BDEB /* Pods_FY_IMChatTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9BA9C2FA70DFEC36423C0AFE /* Pods_FY_IMChatTests.framework */; };
 		271C02BE23929B3A0041617F /* ChatMoreMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271C026123929B3A0041617F /* ChatMoreMenuView.swift */; };
 		271C02BF23929B3A0041617F /* ChatEmojiListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271C026223929B3A0041617F /* ChatEmojiListView.swift */; };
 		271C02C023929B3A0041617F /* ChatKeyboard+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271C026323929B3A0041617F /* ChatKeyboard+Extensions.swift */; };
@@ -63,11 +64,10 @@
 		271C02F323929B3A0041617F /* ChatFindEmotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271C029E23929B3A0041617F /* ChatFindEmotion.swift */; };
 		271C02F423929B3A0041617F /* ChatEmotionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271C029F23929B3A0041617F /* ChatEmotionHelper.swift */; };
 		271C02F523929B3A0041617F /* ChatEmotionAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271C02A023929B3A0041617F /* ChatEmotionAttachment.swift */; };
-		271C02F623929B3A0041617F /* WeakProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = 271C02A223929B3A0041617F /* WeakProxy.m */; };
 		271C02F723929B3A0041617F /* FPSLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271C02A323929B3A0041617F /* FPSLabel.swift */; };
 		271C02FB23929B3A0041617F /* LanguageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271C02AB23929B3A0041617F /* LanguageManager.swift */; };
-		271C02FD23929B3A0041617F /* CountDownHandy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271C02AD23929B3A0041617F /* CountDownHandy.swift */; };
 		27433F9B238D70D4004D5E3D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EA7238D70D3004D5E3D /* AppDelegate.swift */; };
+		F1E2D3C4B5A697887766554B /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A697887766554C /* SceneDelegate.swift */; };
 		27433F9C238D70D4004D5E3D /* AppDelegate+Wcdb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EA8238D70D3004D5E3D /* AppDelegate+Wcdb.swift */; };
 		27433F9D238D70D4004D5E3D /* AppDelegate+Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EA9238D70D3004D5E3D /* AppDelegate+Utils.swift */; };
 		27433FA0238D70D4004D5E3D /* String+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EAF238D70D3004D5E3D /* String+Extension.swift */; };
@@ -75,24 +75,15 @@
 		27433FA2238D70D4004D5E3D /* UIColor+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EB2238D70D3004D5E3D /* UIColor+Extension.swift */; };
 		27433FA3238D70D4004D5E3D /* UIView+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EB4238D70D3004D5E3D /* UIView+Extensions.swift */; };
 		27433FA4238D70D4004D5E3D /* UIViewController+Extend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EB5238D70D3004D5E3D /* UIViewController+Extend.swift */; };
-		27433FA6238D70D4004D5E3D /* JFButton+Rx.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EB8238D70D3004D5E3D /* JFButton+Rx.swift */; };
 		27433FA7238D70D4004D5E3D /* Observable+Operators.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EB9238D70D3004D5E3D /* Observable+Operators.swift */; };
-		27433FA8238D70D4004D5E3D /* MJRefresh+Rx.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EBA238D70D3004D5E3D /* MJRefresh+Rx.swift */; };
 		27433FA9238D70D4004D5E3D /* Array+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EBC238D70D3004D5E3D /* Array+Extension.swift */; };
 		27433FAA238D70D4004D5E3D /* UIAlert+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EBE238D70D3004D5E3D /* UIAlert+Extension.swift */; };
-		27433FAB238D70D4004D5E3D /* UILabel+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EBF238D70D3004D5E3D /* UILabel+Extension.swift */; };
 		27433FAC238D70D4004D5E3D /* UIButton+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EC0238D70D3004D5E3D /* UIButton+Extension.swift */; };
 		27433FAD238D70D4004D5E3D /* UIImageView+Kingfisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EC1238D70D3004D5E3D /* UIImageView+Kingfisher.swift */; };
 		27433FAE238D70D4004D5E3D /* UIImage+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EC2238D70D3004D5E3D /* UIImage+Extension.swift */; };
-		27433FAF238D70D4004D5E3D /* UINavBarItem+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EC3238D70D3004D5E3D /* UINavBarItem+Extension.swift */; };
 		27433FB0238D70D4004D5E3D /* UIFont+PingFang.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EC4238D70D3004D5E3D /* UIFont+PingFang.swift */; };
 		27433FB1238D70D4004D5E3D /* UITableView+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EC5238D70D3004D5E3D /* UITableView+Extension.swift */; };
-		27433FB2238D70D4004D5E3D /* ConstraintArray+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EC7238D70D3004D5E3D /* ConstraintArray+Extensions.swift */; };
-		27433FB3238D70D4004D5E3D /* ConstraintArrayDSL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433EC8238D70D3004D5E3D /* ConstraintArrayDSL.swift */; };
-		27433FB5238D70D4004D5E3D /* Dictionary+Exted.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433ECC238D70D3004D5E3D /* Dictionary+Exted.swift */; };
 		27434018238D70D5004D5E3D /* ErrorTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433F63238D70D4004D5E3D /* ErrorTracker.swift */; };
-		2743401A238D70D5004D5E3D /* UINavigationController+Extensions.m in Sources */ = {isa = PBXBuildFile; fileRef = 27433F68238D70D4004D5E3D /* UINavigationController+Extensions.m */; };
-		2743401B238D70D5004D5E3D /* NSObject+BinAdd.m in Sources */ = {isa = PBXBuildFile; fileRef = 27433F69238D70D4004D5E3D /* NSObject+BinAdd.m */; };
 		2743401D238D70D5004D5E3D /* BaseViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433F6F238D70D4004D5E3D /* BaseViewModel.swift */; };
 		2743401E238D70D5004D5E3D /* FYBaseTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433F70238D70D4004D5E3D /* FYBaseTabBarController.swift */; };
 		27434022238D70D5004D5E3D /* FYBaseNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27433F75238D70D4004D5E3D /* FYBaseNavigationController.swift */; };
@@ -164,7 +155,6 @@
 		4CBE2B29281B937900FDB081 /* FYNavDropMenuCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBE2B27281B937900FDB081 /* FYNavDropMenuCell.swift */; };
 		4CBE2B2C281BCDE500FDB081 /* Notification+Name.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBE2B2B281BCDE500FDB081 /* Notification+Name.swift */; };
 		4CBE2B35281BCE9500FDB081 /* FYDBQueryHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBE2B30281BCE9500FDB081 /* FYDBQueryHelper.swift */; };
-		4CBE2B36281BCE9500FDB081 /* FYMessageUserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBE2B31281BCE9500FDB081 /* FYMessageUserModel.swift */; };
 		4CF27C18281CEFDC00DBD7EC /* FYThemeCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CF27C17281CEFDC00DBD7EC /* FYThemeCenter.swift */; };
 		4CF27C1A281CF04B00DBD7EC /* FYDarkTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CF27C19281CF04B00DBD7EC /* FYDarkTheme.swift */; };
 		4CF27C1C281CF05D00DBD7EC /* FYLightTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CF27C1B281CF05D00DBD7EC /* FYLightTheme.swift */; };
@@ -193,6 +183,9 @@
 		4CF856BF281A4D2800F48D4D /* moments1.json in Resources */ = {isa = PBXBuildFile; fileRef = 4CF856BD281A4D2800F48D4D /* moments1.json */; };
 		4CF856C0281A4D2800F48D4D /* moments2.json in Resources */ = {isa = PBXBuildFile; fileRef = 4CF856BE281A4D2800F48D4D /* moments2.json */; };
 		B8766C51931F201D9A764FC9 /* Pods_FY_IMChat.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E374D4E527160347F32F8B70 /* Pods_FY_IMChat.framework */; };
+		F1E2D3C4B5A6978877665544 /* FYMediaPickerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665545 /* FYMediaPickerService.swift */; };
+		F1E2D3C4B5A6978877665547 /* FYDemoImageCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665548 /* FYDemoImageCatalog.swift */; };
+		F1E2D3C4B5A6978877665549 /* FYMediaLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A697887766554A /* FYMediaLayout.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -290,12 +283,10 @@
 		271C029E23929B3A0041617F /* ChatFindEmotion.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatFindEmotion.swift; sourceTree = "<group>"; };
 		271C029F23929B3A0041617F /* ChatEmotionHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatEmotionHelper.swift; sourceTree = "<group>"; };
 		271C02A023929B3A0041617F /* ChatEmotionAttachment.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatEmotionAttachment.swift; sourceTree = "<group>"; };
-		271C02A223929B3A0041617F /* WeakProxy.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = WeakProxy.m; sourceTree = "<group>"; };
 		271C02A323929B3A0041617F /* FPSLabel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FPSLabel.swift; sourceTree = "<group>"; };
-		271C02A423929B3A0041617F /* WeakProxy.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = WeakProxy.h; sourceTree = "<group>"; };
 		271C02AB23929B3A0041617F /* LanguageManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LanguageManager.swift; sourceTree = "<group>"; };
-		271C02AD23929B3A0041617F /* CountDownHandy.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CountDownHandy.swift; sourceTree = "<group>"; };
 		27433EA7238D70D3004D5E3D /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A697887766554C /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		27433EA8238D70D3004D5E3D /* AppDelegate+Wcdb.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "AppDelegate+Wcdb.swift"; sourceTree = "<group>"; };
 		27433EA9238D70D3004D5E3D /* AppDelegate+Utils.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "AppDelegate+Utils.swift"; sourceTree = "<group>"; };
 		27433EAF238D70D3004D5E3D /* String+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "String+Extension.swift"; sourceTree = "<group>"; };
@@ -303,26 +294,15 @@
 		27433EB2238D70D3004D5E3D /* UIColor+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIColor+Extension.swift"; sourceTree = "<group>"; };
 		27433EB4238D70D3004D5E3D /* UIView+Extensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIView+Extensions.swift"; sourceTree = "<group>"; };
 		27433EB5238D70D3004D5E3D /* UIViewController+Extend.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIViewController+Extend.swift"; sourceTree = "<group>"; };
-		27433EB8238D70D3004D5E3D /* JFButton+Rx.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "JFButton+Rx.swift"; sourceTree = "<group>"; };
 		27433EB9238D70D3004D5E3D /* Observable+Operators.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Observable+Operators.swift"; sourceTree = "<group>"; };
-		27433EBA238D70D3004D5E3D /* MJRefresh+Rx.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MJRefresh+Rx.swift"; sourceTree = "<group>"; };
 		27433EBC238D70D3004D5E3D /* Array+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Array+Extension.swift"; sourceTree = "<group>"; };
 		27433EBE238D70D3004D5E3D /* UIAlert+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIAlert+Extension.swift"; sourceTree = "<group>"; };
-		27433EBF238D70D3004D5E3D /* UILabel+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UILabel+Extension.swift"; sourceTree = "<group>"; };
 		27433EC0238D70D3004D5E3D /* UIButton+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIButton+Extension.swift"; sourceTree = "<group>"; };
 		27433EC1238D70D3004D5E3D /* UIImageView+Kingfisher.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIImageView+Kingfisher.swift"; sourceTree = "<group>"; };
 		27433EC2238D70D3004D5E3D /* UIImage+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIImage+Extension.swift"; sourceTree = "<group>"; };
-		27433EC3238D70D3004D5E3D /* UINavBarItem+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UINavBarItem+Extension.swift"; sourceTree = "<group>"; };
 		27433EC4238D70D3004D5E3D /* UIFont+PingFang.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIFont+PingFang.swift"; sourceTree = "<group>"; };
 		27433EC5238D70D3004D5E3D /* UITableView+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UITableView+Extension.swift"; sourceTree = "<group>"; };
-		27433EC7238D70D3004D5E3D /* ConstraintArray+Extensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "ConstraintArray+Extensions.swift"; sourceTree = "<group>"; };
-		27433EC8238D70D3004D5E3D /* ConstraintArrayDSL.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConstraintArrayDSL.swift; sourceTree = "<group>"; };
-		27433ECC238D70D3004D5E3D /* Dictionary+Exted.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Dictionary+Exted.swift"; sourceTree = "<group>"; };
 		27433F63238D70D4004D5E3D /* ErrorTracker.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ErrorTracker.swift; sourceTree = "<group>"; };
-		27433F67238D70D4004D5E3D /* NSObject+BinAdd.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSObject+BinAdd.h"; sourceTree = "<group>"; };
-		27433F68238D70D4004D5E3D /* UINavigationController+Extensions.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "UINavigationController+Extensions.m"; sourceTree = "<group>"; };
-		27433F69238D70D4004D5E3D /* NSObject+BinAdd.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSObject+BinAdd.m"; sourceTree = "<group>"; };
-		27433F6A238D70D4004D5E3D /* UINavigationController+Extensions.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UINavigationController+Extensions.h"; sourceTree = "<group>"; };
 		27433F6F238D70D4004D5E3D /* BaseViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BaseViewModel.swift; sourceTree = "<group>"; };
 		27433F70238D70D4004D5E3D /* FYBaseTabBarController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYBaseTabBarController.swift; sourceTree = "<group>"; };
 		27433F75238D70D4004D5E3D /* FYBaseNavigationController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYBaseNavigationController.swift; sourceTree = "<group>"; };
@@ -335,7 +315,6 @@
 		2B9E10F7222F752700638202 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		2B9E10F9222F752800638202 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		2BC1B0D8229134E600A5CB54 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		2E2C3B9E2228C9D300BF1C5D /* FYObjcBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FYObjcBridge.h; sourceTree = "<group>"; };
 		2E59E751222CFFCA005BC4B7 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		2E59E753222CFFD7005BC4B7 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		2ECBFDAF22269BF300871913 /* JetChat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JetChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -406,7 +385,6 @@
 		4CBE2B27281B937900FDB081 /* FYNavDropMenuCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYNavDropMenuCell.swift; sourceTree = "<group>"; };
 		4CBE2B2B281BCDE500FDB081 /* Notification+Name.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Notification+Name.swift"; sourceTree = "<group>"; };
 		4CBE2B30281BCE9500FDB081 /* FYDBQueryHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYDBQueryHelper.swift; sourceTree = "<group>"; };
-		4CBE2B31281BCE9500FDB081 /* FYMessageUserModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYMessageUserModel.swift; sourceTree = "<group>"; };
 		4CF27C17281CEFDC00DBD7EC /* FYThemeCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FYThemeCenter.swift; sourceTree = "<group>"; };
 		4CF27C19281CF04B00DBD7EC /* FYDarkTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FYDarkTheme.swift; sourceTree = "<group>"; };
 		4CF27C1B281CF05D00DBD7EC /* FYLightTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FYLightTheme.swift; sourceTree = "<group>"; };
@@ -436,7 +414,13 @@
 		4CF856BE281A4D2800F48D4D /* moments2.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = moments2.json; sourceTree = "<group>"; };
 		5858C5E76CAB64DDB07738CD /* Pods-FY-IMChat.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FY-IMChat.release.xcconfig"; path = "Target Support Files/Pods-FY-IMChat/Pods-FY-IMChat.release.xcconfig"; sourceTree = "<group>"; };
 		98E659EF05275210EC83E03D /* Pods-FY-IMChat.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FY-IMChat.debug.xcconfig"; path = "Target Support Files/Pods-FY-IMChat/Pods-FY-IMChat.debug.xcconfig"; sourceTree = "<group>"; };
+		9BA9C2FA70DFEC36423C0AFE /* Pods_FY_IMChatTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_FY_IMChatTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		B8CF7578E18D984D8C208D8E /* Pods-FY-IMChatTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FY-IMChatTests.release.xcconfig"; path = "Target Support Files/Pods-FY-IMChatTests/Pods-FY-IMChatTests.release.xcconfig"; sourceTree = "<group>"; };
+		CBE79179EE1AE927CB646698 /* Pods-FY-IMChatTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FY-IMChatTests.debug.xcconfig"; path = "Target Support Files/Pods-FY-IMChatTests/Pods-FY-IMChatTests.debug.xcconfig"; sourceTree = "<group>"; };
 		E374D4E527160347F32F8B70 /* Pods_FY_IMChat.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_FY_IMChat.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		F1E2D3C4B5A6978877665545 /* FYMediaPickerService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYMediaPickerService.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665548 /* FYDemoImageCatalog.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYDemoImageCatalog.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A697887766554A /* FYMediaLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYMediaLayout.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -453,6 +437,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				196D754A18B3F53328E3BDEB /* Pods_FY_IMChatTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -619,8 +604,6 @@
 			isa = PBXGroup;
 			children = (
 				271C02A323929B3A0041617F /* FPSLabel.swift */,
-				271C02A423929B3A0041617F /* WeakProxy.h */,
-				271C02A223929B3A0041617F /* WeakProxy.m */,
 			);
 			path = FPSLabel;
 			sourceTree = "<group>";
@@ -629,7 +612,6 @@
 			isa = PBXGroup;
 			children = (
 				271C02AB23929B3A0041617F /* LanguageManager.swift */,
-				271C02AD23929B3A0041617F /* CountDownHandy.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -638,6 +620,7 @@
 			isa = PBXGroup;
 			children = (
 				27433EA7238D70D3004D5E3D /* AppDelegate.swift */,
+				F1E2D3C4B5A697887766554C /* SceneDelegate.swift */,
 				27433EA8238D70D3004D5E3D /* AppDelegate+Wcdb.swift */,
 				27433EA9238D70D3004D5E3D /* AppDelegate+Utils.swift */,
 			);
@@ -689,9 +672,7 @@
 		27433EB6238D70D3004D5E3D /* RxSwift */ = {
 			isa = PBXGroup;
 			children = (
-				27433EB8238D70D3004D5E3D /* JFButton+Rx.swift */,
 				27433EB9238D70D3004D5E3D /* Observable+Operators.swift */,
-				27433EBA238D70D3004D5E3D /* MJRefresh+Rx.swift */,
 			);
 			path = RxSwift;
 			sourceTree = "<group>";
@@ -708,11 +689,9 @@
 			isa = PBXGroup;
 			children = (
 				27433EBE238D70D3004D5E3D /* UIAlert+Extension.swift */,
-				27433EBF238D70D3004D5E3D /* UILabel+Extension.swift */,
 				27433EC0238D70D3004D5E3D /* UIButton+Extension.swift */,
 				27433EC1238D70D3004D5E3D /* UIImageView+Kingfisher.swift */,
 				27433EC2238D70D3004D5E3D /* UIImage+Extension.swift */,
-				27433EC3238D70D3004D5E3D /* UINavBarItem+Extension.swift */,
 				27433EC4238D70D3004D5E3D /* UIFont+PingFang.swift */,
 				27433EC5238D70D3004D5E3D /* UITableView+Extension.swift */,
 			);
@@ -722,8 +701,6 @@
 		27433EC6238D70D3004D5E3D /* SnapKit */ = {
 			isa = PBXGroup;
 			children = (
-				27433EC7238D70D3004D5E3D /* ConstraintArray+Extensions.swift */,
-				27433EC8238D70D3004D5E3D /* ConstraintArrayDSL.swift */,
 			);
 			path = SnapKit;
 			sourceTree = "<group>";
@@ -731,7 +708,6 @@
 		27433ECB238D70D3004D5E3D /* Dictionary */ = {
 			isa = PBXGroup;
 			children = (
-				27433ECC238D70D3004D5E3D /* Dictionary+Exted.swift */,
 			);
 			path = Dictionary;
 			sourceTree = "<group>";
@@ -758,10 +734,6 @@
 		27433F66238D70D4004D5E3D /* NavigationHandy */ = {
 			isa = PBXGroup;
 			children = (
-				27433F67238D70D4004D5E3D /* NSObject+BinAdd.h */,
-				27433F69238D70D4004D5E3D /* NSObject+BinAdd.m */,
-				27433F68238D70D4004D5E3D /* UINavigationController+Extensions.m */,
-				27433F6A238D70D4004D5E3D /* UINavigationController+Extensions.h */,
 			);
 			path = NavigationHandy;
 			sourceTree = "<group>";
@@ -791,6 +763,7 @@
 			isa = PBXGroup;
 			children = (
 				27433F7F238D70D4004D5E3D /* AppCommon.swift */,
+				F1E2D3C4B5A6978877665548 /* FYDemoImageCatalog.swift */,
 			);
 			path = Common;
 			sourceTree = "<group>";
@@ -872,7 +845,6 @@
 				2BC1B0D8229134E600A5CB54 /* Assets.xcassets */,
 				2ECBFDE022269DBF00871913 /* Classes */,
 				2B166CED22534DFB0018AF62 /* LaunchScreen.storyboard */,
-				2E2C3B9E2228C9D300BF1C5D /* FYObjcBridge.h */,
 				2ECBFDBE22269BF400871913 /* Info.plist */,
 			);
 			path = "FY-IMChat";
@@ -1062,6 +1034,7 @@
 		4C75A41C2817D0F300E9EF54 /* ChatRoom */ = {
 			isa = PBXGroup;
 			children = (
+				F1E2D3C4B5A6978877665546 /* Service */,
 				4C75A41D2817D0F300E9EF54 /* ViewModel */,
 				4C75A41F2817D0F300E9EF54 /* Controller */,
 				4C75A4232817D0F300E9EF54 /* Model */,
@@ -1208,7 +1181,6 @@
 			isa = PBXGroup;
 			children = (
 				4CBE2B30281BCE9500FDB081 /* FYDBQueryHelper.swift */,
-				4CBE2B31281BCE9500FDB081 /* FYMessageUserModel.swift */,
 			);
 			path = DBQuery;
 			sourceTree = "<group>";
@@ -1306,6 +1278,8 @@
 			children = (
 				98E659EF05275210EC83E03D /* Pods-FY-IMChat.debug.xcconfig */,
 				5858C5E76CAB64DDB07738CD /* Pods-FY-IMChat.release.xcconfig */,
+				CBE79179EE1AE927CB646698 /* Pods-FY-IMChatTests.debug.xcconfig */,
+				B8CF7578E18D984D8C208D8E /* Pods-FY-IMChatTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -1318,8 +1292,18 @@
 				E374D4E527160347F32F8B70 /* Pods_FY_IMChat.framework */,
 				4C509CB428267AE700CE66DF /* WidgetKit.framework */,
 				4C509CB628267AE700CE66DF /* SwiftUI.framework */,
+				9BA9C2FA70DFEC36423C0AFE /* Pods_FY_IMChatTests.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		F1E2D3C4B5A6978877665546 /* Service */ = {
+			isa = PBXGroup;
+			children = (
+				F1E2D3C4B5A6978877665545 /* FYMediaPickerService.swift */,
+				F1E2D3C4B5A697887766554A /* FYMediaLayout.swift */,
+			);
+			path = Service;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1351,6 +1335,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2ECBFDDA22269BF400871913 /* Build configuration list for PBXNativeTarget "FY-IMChatTests" */;
 			buildPhases = (
+				06CC9E9839BAB526CEE6B148 /* [CP] Check Pods Manifest.lock */,
 				2ECBFDBF22269BF400871913 /* Sources */,
 				2ECBFDC022269BF400871913 /* Frameworks */,
 				2ECBFDC122269BF400871913 /* Resources */,
@@ -1538,6 +1523,28 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		06CC9E9839BAB526CEE6B148 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-FY-IMChatTests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
 		2C91F496D1EC74FC8499020A /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -1605,7 +1612,7 @@
 				4CBE2B35281BCE9500FDB081 /* FYDBQueryHelper.swift in Sources */,
 				4CF85690281A3E8100F48D4D /* FYMomentInfo.swift in Sources */,
 				27434029238D70D5004D5E3D /* AppCommon.swift in Sources */,
-				27433FAF238D70D4004D5E3D /* UINavBarItem+Extension.swift in Sources */,
+				F1E2D3C4B5A6978877665547 /* FYDemoImageCatalog.swift in Sources */,
 				4C75A44C2817D0F400E9EF54 /* FYFastGridListView.swift in Sources */,
 				27434035238D70D5004D5E3D /* MBConfiguredHUD.swift in Sources */,
 				4C75A4452817D0F400E9EF54 /* FYMessageBaseModel.swift in Sources */,
@@ -1621,7 +1628,7 @@
 				4CF856AD281A40F300F48D4D /* OperateMenuView.swift in Sources */,
 				27433F9C238D70D4004D5E3D /* AppDelegate+Wcdb.swift in Sources */,
 				27433F9B238D70D4004D5E3D /* AppDelegate.swift in Sources */,
-				2743401A238D70D5004D5E3D /* UINavigationController+Extensions.m in Sources */,
+				F1E2D3C4B5A697887766554B /* SceneDelegate.swift in Sources */,
 				4CF856AC281A40F300F48D4D /* NineImageView.swift in Sources */,
 				27434024238D70D5004D5E3D /* FYBaseViewController.swift in Sources */,
 				4CF856A7281A40D400F48D4D /* CommentContentView.swift in Sources */,
@@ -1633,7 +1640,6 @@
 				27433FAA238D70D4004D5E3D /* UIAlert+Extension.swift in Sources */,
 				4C5579622817C3C3006D8A09 /* ActivityIndicator.swift in Sources */,
 				4CF8568E281A3B8400F48D4D /* FYBaseIGListViewController.swift in Sources */,
-				271C02FD23929B3A0041617F /* CountDownHandy.swift in Sources */,
 				2743401D238D70D5004D5E3D /* BaseViewModel.swift in Sources */,
 				4CF27C1E281CF82600DBD7EC /* FYThemeColors.swift in Sources */,
 				271C02C123929B3A0041617F /* ChatMoreMenuCell.swift in Sources */,
@@ -1641,7 +1647,6 @@
 				4CBE2B28281B937900FDB081 /* FYNavPopuListMenu.swift in Sources */,
 				4C75A4492817D0F400E9EF54 /* FYMessageBaseCell.swift in Sources */,
 				4CBE2B29281B937900FDB081 /* FYNavDropMenuCell.swift in Sources */,
-				27433FB5238D70D4004D5E3D /* Dictionary+Exted.swift in Sources */,
 				4C4A1A342818DB7200CDD3B1 /* FYActionSheet.swift in Sources */,
 				4C5FB429281A974C001F70E3 /* FYLabel.swift in Sources */,
 				4C75A44B2817D0F400E9EF54 /* FYSettingViewController.swift in Sources */,
@@ -1651,10 +1656,8 @@
 				27433FAE238D70D4004D5E3D /* UIImage+Extension.swift in Sources */,
 				27433FA3238D70D4004D5E3D /* UIView+Extensions.swift in Sources */,
 				4CF856A1281A40D400F48D4D /* MomentHeaderCell.swift in Sources */,
-				2743401B238D70D5004D5E3D /* NSObject+BinAdd.m in Sources */,
 				4C5E7B192824FAB000C968D3 /* FYMomentsHeaderRefresh.swift in Sources */,
 				4C4A1A2A2818DABA00CDD3B1 /* BottomPopupNavigationController.swift in Sources */,
-				27433FA8238D70D4004D5E3D /* MJRefresh+Rx.swift in Sources */,
 				4C75A43C2817D0F400E9EF54 /* ScanQRCodeViewController.swift in Sources */,
 				4C4A1A332818DB7200CDD3B1 /* FYActionSheetCell.swift in Sources */,
 				4C75A4372817D0F400E9EF54 /* FYEditChatInfoViewController.swift in Sources */,
@@ -1662,7 +1665,6 @@
 				4C75A43F2817D0F400E9EF54 /* FYMessageViewModel.swift in Sources */,
 				4C4A1A272818DABA00CDD3B1 /* BottomPopupUtils.swift in Sources */,
 				2743401E238D70D5004D5E3D /* FYBaseTabBarController.swift in Sources */,
-				27433FB3238D70D4004D5E3D /* ConstraintArrayDSL.swift in Sources */,
 				4C15484D28362BDA00AD7400 /* WCDataBaseManager.swift in Sources */,
 				4CF85694281A3F5300F48D4D /* FYCommentInfo.swift in Sources */,
 				27433FA9238D70D4004D5E3D /* Array+Extension.swift in Sources */,
@@ -1678,17 +1680,14 @@
 				27433F9D238D70D4004D5E3D /* AppDelegate+Utils.swift in Sources */,
 				4CF8568C281A34C200F48D4D /* FYMomentNavBar.swift in Sources */,
 				27433FA4238D70D4004D5E3D /* UIViewController+Extend.swift in Sources */,
-				4CBE2B36281BCE9500FDB081 /* FYMessageUserModel.swift in Sources */,
 				27433FB1238D70D4004D5E3D /* UITableView+Extension.swift in Sources */,
 				27433FAC238D70D4004D5E3D /* UIButton+Extension.swift in Sources */,
 				4CF27C1C281CF05D00DBD7EC /* FYLightTheme.swift in Sources */,
-				27433FA6238D70D4004D5E3D /* JFButton+Rx.swift in Sources */,
 				4C75A40D2817CA3300E9EF54 /* FYCellDataConfig.swift in Sources */,
 				4C75A43B2817D0F400E9EF54 /* FYContactsTableViewCell.swift in Sources */,
 				4C75A4392817D0F400E9EF54 /* FYContactsListViewController.swift in Sources */,
 				4CF856B8281A456700F48D4D /* FYMomentBindingSection.swift in Sources */,
 				271C02F323929B3A0041617F /* ChatFindEmotion.swift in Sources */,
-				271C02F623929B3A0041617F /* WeakProxy.m in Sources */,
 				4C4A1A2E2818DABA00CDD3B1 /* BottomPopupTransitionHandler.swift in Sources */,
 				27433FA1238D70D4004D5E3D /* String+Date.swift in Sources */,
 				4C5FB42A281A974C001F70E3 /* FYLabelType.swift in Sources */,
@@ -1697,7 +1696,6 @@
 				4C4A1A2D2818DABA00CDD3B1 /* CSBottomPopupNavigationController.swift in Sources */,
 				271C02F423929B3A0041617F /* ChatEmotionHelper.swift in Sources */,
 				4CF27C18281CEFDC00DBD7EC /* FYThemeCenter.swift in Sources */,
-				27433FAB238D70D4004D5E3D /* UILabel+Extension.swift in Sources */,
 				4C75A4412817D0F400E9EF54 /* FYMessageForwardViewController.swift in Sources */,
 				4C4A1A2F2818DABA00CDD3B1 /* BottomPopupPresentationController.swift in Sources */,
 				271C02C723929B3A0041617F /* ChatGrowingTextView.swift in Sources */,
@@ -1706,9 +1704,10 @@
 				4CF27C1A281CF04B00DBD7EC /* FYDarkTheme.swift in Sources */,
 				4C509CC028267AEA00CE66DF /* JetChatWidget.intentdefinition in Sources */,
 				4C4A1A282818DABA00CDD3B1 /* BottomPopupViewController.swift in Sources */,
-				27433FB2238D70D4004D5E3D /* ConstraintArray+Extensions.swift in Sources */,
 				4C15484E28362BDA00AD7400 /* WCDataBaseTable.swift in Sources */,
 				4C75A4402817D0F400E9EF54 /* FYChatBaseViewController.swift in Sources */,
+				F1E2D3C4B5A6978877665544 /* FYMediaPickerService.swift in Sources */,
+				F1E2D3C4B5A6978877665549 /* FYMediaLayout.swift in Sources */,
 				4CF856A9281A40D400F48D4D /* MomentHeaderImageCell.swift in Sources */,
 				4C75A4432817D0F400E9EF54 /* FYMessageItem.swift in Sources */,
 				27433FA2238D70D4004D5E3D /* UIColor+Extension.swift in Sources */,
@@ -1832,6 +1831,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -1846,7 +1846,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1894,6 +1894,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -1902,7 +1903,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -1916,17 +1917,17 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 98E659EF05275210EC83E03D /* Pods-FY-IMChat.debug.xcconfig */;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = "$(inherited)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CODE_SIGN_ENTITLEMENTS = "FY-IMChat/FY-IMChat.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = Z3CD857XLC;
+				DEVELOPMENT_TEAM = 8G88B4FQDJ;
 				ENABLE_BITCODE = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = "FY-IMChat/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1938,7 +1939,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.jetchat.ios;
 				PRODUCT_NAME = JetChat;
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				SWIFT_OBJC_BRIDGING_HEADER = "FY-IMChat/FYObjcBridge.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -1948,17 +1948,17 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 5858C5E76CAB64DDB07738CD /* Pods-FY-IMChat.release.xcconfig */;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = "$(inherited)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CODE_SIGN_ENTITLEMENTS = "FY-IMChat/FY-IMChat.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = Z3CD857XLC;
+				DEVELOPMENT_TEAM = 8G88B4FQDJ;
 				ENABLE_BITCODE = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				INFOPLIST_FILE = "FY-IMChat/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1970,7 +1970,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.jetchat.ios;
 				PRODUCT_NAME = JetChat;
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				SWIFT_OBJC_BRIDGING_HEADER = "FY-IMChat/FYObjcBridge.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -1978,8 +1977,9 @@
 		};
 		2ECBFDDB22269BF400871913 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = CBE79179EE1AE927CB646698 /* Pods-FY-IMChatTests.debug.xcconfig */;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = "$(inherited)";
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
@@ -1993,16 +1993,17 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
-				SWIFT_VERSION = 4.2;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FY-IMChat.app/FY-IMChat";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JetChat.app/JetChat";
 			};
 			name = Debug;
 		};
 		2ECBFDDC22269BF400871913 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = B8CF7578E18D984D8C208D8E /* Pods-FY-IMChatTests.release.xcconfig */;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = "$(inherited)";
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
@@ -2016,16 +2017,16 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
-				SWIFT_VERSION = 4.2;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FY-IMChat.app/FY-IMChat";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/JetChat.app/JetChat";
 			};
 			name = Release;
 		};
 		2ECBFDDE22269BF400871913 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = "$(inherited)";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = "FY-IMChatUITests/Info.plist";
@@ -2038,7 +2039,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
-				SWIFT_VERSION = 4.2;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = "FY-IMChat";
 			};
@@ -2047,7 +2048,7 @@
 		2ECBFDDF22269BF400871913 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = "$(inherited)";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = "FY-IMChatUITests/Info.plist";
@@ -2060,7 +2061,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
-				SWIFT_VERSION = 4.2;
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = "FY-IMChat";
 			};
@@ -2077,12 +2078,13 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = Z3CD857XLC;
+				DEVELOPMENT_TEAM = 8G88B4FQDJ;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = JetChatWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = JetChatWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2022 Jett. All rights reserved.";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -2109,12 +2111,13 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = Z3CD857XLC;
+				DEVELOPMENT_TEAM = 8G88B4FQDJ;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = JetChatWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = JetChatWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2022 Jett. All rights reserved.";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

@@ -8,14 +8,14 @@
 
 import UIKit
 import SnapKit
-import RxTheme
+import SwiftTheme
 import RxSwift
 
 extension UIView {
-    
+
     /// x
     public var x : CGFloat {
-        
+
         get {
             return self.frame.origin.x
         }
@@ -25,11 +25,11 @@ extension UIView {
             self.frame = frame
         }
     }
-    
-    
+
+
     /// y
     public var y : CGFloat {
-        
+
         get {
             return self.frame.origin.y
         }
@@ -39,11 +39,11 @@ extension UIView {
             self.frame = frame
         }
     }
-    
-    
+
+
     /// maxX
     public var maxX : CGFloat {
-        
+
         get {
             return self.frame.maxX
         }
@@ -51,10 +51,10 @@ extension UIView {
             self.frame.origin.x = maxX - self.frame.size.width
         }
     }
-    
+
     /// maxY
     public var maxY : CGFloat {
-        
+
         get {
             return self.frame.maxY
         }
@@ -62,11 +62,11 @@ extension UIView {
             self.frame.origin.y = maxY - self.frame.size.height
         }
     }
-    
-    
+
+
     /// width
     public var width : CGFloat {
-        
+
         get {
             return self.frame.size.width
         }
@@ -76,11 +76,11 @@ extension UIView {
             self.frame = frame
         }
     }
-    
-    
+
+
     /// height
     public var height : CGFloat {
-        
+
         get {
             return self.frame.size.height
         }
@@ -90,11 +90,11 @@ extension UIView {
             self.frame = frame
         }
     }
-    
-    
+
+
     /// centerX
     public var centerX : CGFloat {
-        
+
         get {
             return self.center.x
         }
@@ -104,11 +104,11 @@ extension UIView {
             self.center = center
         }
     }
-    
-    
+
+
     /// centerY
     public var centerY : CGFloat {
-        
+
         get {
             return self.center.y
         }
@@ -118,11 +118,11 @@ extension UIView {
             self.center = center
         }
     }
-    
-    
+
+
     /// size
     public var size : CGSize {
-        
+
         get {
             return self.frame.size
         }
@@ -132,11 +132,11 @@ extension UIView {
             self.frame.size = newSize
         }
     }
-    
-    
+
+
     /// origin
     public var origin : CGPoint {
-        
+
         get {
             return self.frame.origin
         }
@@ -146,42 +146,42 @@ extension UIView {
             self.frame.origin = newOrigin
         }
     }
-    
-    
+
+
     /// cornerRadius
     public var radius: CGFloat {
-        
+
         get {
             return self.layer.cornerRadius;
         }
         set (radius){
             self.layer.cornerRadius = radius
-            
+
             guard self.layer.masksToBounds else {
                 return
             }
             self.layer.masksToBounds = true
         }
     }
-    
-    
+
+
     /// borderWidth
     public var borderWidth: CGFloat {
-        
+
         get {
             return self.layer.borderWidth
         }
         set (borderWidth){
             self.layer.borderWidth = borderWidth
-            
+
             guard self.layer.masksToBounds else {
                 return
             }
             self.layer.masksToBounds = true
         }
     }
-    
-    
+
+
     /// 指定方向设置圆角
     ///
     /// - Parameters:
@@ -191,15 +191,15 @@ extension UIView {
         guard let size = size else {
             return
         }
-        
+
         let bezierPath = UIBezierPath(roundedRect: self.bounds, byRoundingCorners: type, cornerRadii: size)
         let maskLayer = CAShapeLayer()
         maskLayer.frame = self.bounds
         maskLayer.path = bezierPath.cgPath
         self.layer.mask = maskLayer
     }
-    
-    
+
+
     /// 设置view的阴影
     ///
     /// - Parameters:
@@ -210,13 +210,13 @@ extension UIView {
         guard let size = size else {
             return
         }
-        
+
         self.layer.shadowColor = color.cgColor
         self.layer.shadowOffset = size
         self.layer.shadowRadius = radius
         self.layer.shadowOpacity = opacity //阴影透明度(默认为1 | 0为不显示)
     }
-    
+
     /// 设置view的阴影 带圆角
     ///
     /// - Parameters:
@@ -225,7 +225,7 @@ extension UIView {
     ///   - color: 阴影颜色 默认 黑色 0.5
     ///   - opacity: 阴影 渲染 默认1
     ///   - corner: 圆角 默认18
-    
+
     public func makeLayerShadowCorner(size: CGSize = CGSize(width: 0, height: 3),
                                       radius: CGFloat = 4,
                                       color: UIColor = UIColor(red: 0, green: 0, blue: 0, alpha: 0.5),
@@ -237,7 +237,7 @@ extension UIView {
         self.layer.shadowOpacity = opacity
         self.layer.cornerRadius = corner
     }
-    
+
     /// 设置view的阴影 带圆角 背景色
     ///
     /// - Parameters:
@@ -260,8 +260,8 @@ extension UIView {
         self.layer.shadowOpacity = opacity
         self.layer.backgroundColor = bgColor.cgColor
     }
-    
-    
+
+
     /// 设置view的渐变颜色背景
     ///
     /// - Parameter colors: 渐变色颜色数组
@@ -269,7 +269,7 @@ extension UIView {
         guard let colors = colors else {
             return
         }
-        
+
         let gradientLayer = CAGradientLayer()
         let sizeWidth = UIScreen.main.bounds.size.width
         gradientLayer.frame = CGRect(x: 0, y: 0, width: sizeWidth, height: self.height)
@@ -282,13 +282,13 @@ extension UIView {
         self.layer.addSublayer(gradientLayer)
         self.layer.masksToBounds = true
     }
-    
-    
+
+
     /// 设置view默认的渐变颜色(3E9EF7 ~ 185DFF)
     public func makeDefaultGradient() {
         let colors = [UIColor.colorWithHexStr("3E9EF7").cgColor,
                       UIColor.colorWithHexStr("185DFF").cgColor]
-        
+
         let gradientLayer = CAGradientLayer()
         let sizeWidth = UIScreen.main.bounds.size.width
         gradientLayer.frame = CGRect(x: 0, y: 0, width: sizeWidth, height: self.height)
@@ -301,8 +301,8 @@ extension UIView {
         self.layer.addSublayer(gradientLayer)
         self.layer.masksToBounds = true
     }
-    
-    
+
+
     /// 设置边距宽度和颜色
     func makeLayerBoards(at width: CGFloat, color: UIColor) {
         self.layer.borderWidth = width
@@ -328,12 +328,12 @@ extension ViewChainable where Self: UIView {
 
 
 extension UIView: ViewChainable {
-    
+
     func adhere(toSuperView: UIView) -> Self {
         toSuperView.addSubview(self)
         return self
     }
-    
+
     @discardableResult
     func layout(snapKitMaker: (ConstraintMaker) -> Void) -> Self {
         self.snp.makeConstraints { (make) in
@@ -344,7 +344,7 @@ extension UIView: ViewChainable {
 }
 
 extension UIView {
-    
+
     func cropView(with rect: CGRect) -> UIImage? {
         UIGraphicsBeginImageContextWithOptions(CGSize(width: rect.size.width, height: rect.size.height), _: false, _: 0.0) //currentView 当前的view  创建一个基于位图的图形上下文并指定大小为
         if let context = UIGraphicsGetCurrentContext() {
@@ -355,46 +355,21 @@ extension UIView {
         //    UIImageWriteToSavedPhotosAlbum(viewImage, nil, nil, nil);//然后将该图片保存到图片图
         return viewImage
     }
-    
+
 }
 
 // MARK: - Reactive Tap
 
 extension UIView {
-    
+
     func tapClosure(callback:(@escaping() -> ())) {
         let tapGesture = UITapGestureRecognizer()
         self.isUserInteractionEnabled = true
         self.addGestureRecognizer(tapGesture)
-        
+
         // 绑定方式实现
         tapGesture.rx.event.bind { _ in
             callback()
         }.disposed(by: rx.disposeBag)
-    }
-}
-
-// MARK: - ThemeProxy
-
-public extension ThemeProxy where Base: UITextField {
-    
-    /// (set only) bind a stream to borderColor
-    var placeholderColor: ThemeAttribute<UIColor?> {
-        get { fatalError("set only") }
-        set {
-            base.setPlaceHolderTextColor(newValue.value ?? UIColor.lightGray)
-        }
-    }
-}
-
-@available(iOS 13.0, *)
-public extension ThemeProxy where Base: UIBarAppearance {
-    
-    /// (set only) bind a stream to backgroundColor
-    var backgroundColor: ThemeAttribute<UIColor?> {
-        get { fatalError("set only") }
-        set {
-            base.backgroundColor = newValue.value ?? UIColor.gray
-        }
     }
 }

@@ -10,40 +10,90 @@ import UIKit
 import Reachability
 import SnapKit
 
-// MARK: - 常用距离
-public let kScreen  = UIScreen.main.bounds
-public let kScreenW = UIScreen.main.bounds.size.width
-public let kScreenH = UIScreen.main.bounds.size.height
+// MARK: - 动态屏幕与安全区度量引擎（全面适配 iPhone Duo 折叠/展开双屏与多窗口 Resizable Scene）
+
+/// 获取当前活跃的主窗口（基于 iOS 17.6+ UIWindowScene 与多窗口 iPhone Duo 架构）
+public var kActiveWindow: UIWindow? {
+    let scenes = UIApplication.shared.connectedScenes
+        .compactMap { $0 as? UIWindowScene }
+    if let activeScene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first {
+        if let keyWin = activeScene.windows.first(where: { $0.isKeyWindow }) ?? activeScene.windows.first(where: { $0.windowLevel == .normal }) {
+            return keyWin
+        }
+    }
+    return AppDelegate.app.window
+}
+
+/// 当前活跃窗口或主屏幕的实时边界（随 iPhone Duo 折叠/展开及旋转实时变化）
+public var kScreen: CGRect {
+    if let windowBounds = kActiveWindow?.bounds, windowBounds.width > 0, windowBounds.height > 0 {
+        return windowBounds
+    }
+    return UIScreen.main.bounds
+}
+
+/// 当前视口实时宽度（iPhone Duo 外屏 466pt / 内屏展开 669pt 或 951pt）
+public var kScreenW: CGFloat {
+    return kScreen.size.width
+}
+
+/// 当前视口实时高度
+public var kScreenH: CGFloat {
+    return kScreen.size.height
+}
+
+/// 是否处于 iPhone Duo 展开态或宽屏模式（宽度 >= 600pt）
+public var isIPhoneDuoUnfolded: Bool {
+    return kScreenW >= 600.0
+}
 
 public let kMargin = kFitScale(at: 10)
 public let kLineMargin = kFitScale(at: 1)
 
+/// 是否带有底部 Home Indicator 安全区
 public let isIphoneX = { () -> Bool in
-    var isX = false
-    if #available(iOS 11.0, *) {
-        isX = (UIApplication.shared.keyWindow?.safeAreaInsets.bottom ?? 0) > CGFloat(0.0)
-    }
-    return isX
+    return kWindowSafeAreaInset().bottom > 0.0
 }
 
+/// 动态获取当前活跃窗口的 SafeAreaInsets
 public let kWindowSafeAreaInset = { () -> UIEdgeInsets in
     var insets = UIEdgeInsets(top: 20, left: 0, bottom: 0, right: 0)
-    if #available(iOS 11.0, *) {
-        insets = UIApplication.shared.keyWindow?.safeAreaInsets ?? insets
+    if let winInsets = kActiveWindow?.safeAreaInsets, (winInsets.top > 0 || winInsets.bottom > 0) {
+        insets = winInsets
     }
     return insets
 }
 
-public let kSafeAreaTop = kWindowSafeAreaInset().top == 0 ? 20 : kWindowSafeAreaInset().top
-public let kSafeAreaBottom = kWindowSafeAreaInset().bottom
-public let kStatusH = kWindowSafeAreaInset().top
-public let kNavigaH = 44 + kStatusH
-public let kTabBarH = 49 + kSafeAreaBottom
+/// 顶部安全区高度（动态）
+public var kSafeAreaTop: CGFloat {
+    let top = kWindowSafeAreaInset().top
+    return top == 0 ? 20 : top
+}
+
+/// 底部安全区高度（动态）
+public var kSafeAreaBottom: CGFloat {
+    return kWindowSafeAreaInset().bottom
+}
+
+/// 状态栏高度（动态）
+public var kStatusH: CGFloat {
+    return kSafeAreaTop
+}
+
+/// 导航栏总高度（动态适配刘海屏、灵动岛及 iPhone Duo 展开态）
+public var kNavigaH: CGFloat {
+    return 44 + kStatusH
+}
+
+/// TabBar 总高度（动态）
+public var kTabBarH: CGFloat {
+    return 49 + kSafeAreaBottom
+}
 
 // MARK: - 动画执行时间
 let kDuration: TimeInterval = 3.0
 
-// MARK: - 偏好设置存储
+// MARK: - 偏好设置存储 Key
 /// 应用是否首次启动
 public let kAppLaunchUserDefaultsKey = "kAppLaunchUserDefaultsKey"
 /// 应用当前语言设置
@@ -51,45 +101,42 @@ public let kAppLanguageUserDefaultsKey = "kAppLanguageUserDefaultsKey"
 /// 白天夜间模式
 public let kThemeSettingUserDefaultKey = "kThemeSettingUserDefaultKey"
 
-
 // MARK: - FileManager Path
 public let cachesURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
 public let libraryURL = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
 
-
 // MARK: - 当前窗口
-let kCurrentWindow = UIApplication.shared.keyWindow
+var kCurrentWindow: UIWindow? {
+    return kActiveWindow
+}
 
 // MARK: - 自定义打印日志
-func printLog<T>(_ message: T, fileName: String = #file, methodName: String = #function, lineNumber: Int = #line){
-    //文件名、方法、行号、打印信息
+func printLog<T>(_ message: T, fileName: String = #file, methodName: String = #function, lineNumber: Int = #line) {
     #if DEBUG
-    print("方法:\(methodName)\n行号:\(lineNumber)\n打印信息:\(message)");
+    print("方法:\(methodName)\n行号:\(lineNumber)\n打印信息:\(message)")
     #endif
 }
 
-
 // MARK: - 系统信息相关
-let infoDictionary = Bundle.main.infoDictionary!
+let infoDictionary = Bundle.main.infoDictionary ?? [:]
 /// 程序名称
-let appDisplayName = infoDictionary["CFBundleDisplayName"] as! String
+let appDisplayName = (infoDictionary["CFBundleDisplayName"] as? String) ?? "JetChat"
 /// 主程序版本号
-let majorVersion = infoDictionary["CFBundleShortVersionString"] as! String
+let majorVersion = (infoDictionary["CFBundleShortVersionString"] as? String) ?? "1.0"
 
 /// 设备唯一标识码
 public let kDeviceUUID = { () -> String in
-    if let uuid = UIDevice.current.identifierForVendor?.uuidString {
-        return uuid
-    }
-    return ""
+    return UIDevice.current.identifierForVendor?.uuidString ?? ""
 }
 
-
-// MARK: - 屏幕适配375 | 6s尺寸
+// MARK: - 屏幕适配（针对 iPhone Duo 展开态限制最大放大倍率，防止字体/间距在宽屏下失真）
 func kFitScale(at ratio: CGFloat) -> CGFloat {
-    return (UIScreen.main.bounds.width / 375) * ratio
+    let clampedWidth = min(kScreenW, 466.0)
+    return (clampedWidth / 375.0) * ratio
 }
 
-// MARK: - 朋友圈
-let mImageW = (kScreenW - 156) / 3
-
+// MARK: - 朋友圈九宫格单图尺寸（随 iPhone Duo 折展状态动态计算，展开态限制最大单图宽度为 140pt）
+var mImageW: CGFloat {
+    let available = min(kScreenW - 156.0, 420.0)
+    return max(70.0, floor(available / 3.0))
+}

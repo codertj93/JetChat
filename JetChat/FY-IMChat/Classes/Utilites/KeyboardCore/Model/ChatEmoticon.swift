@@ -8,68 +8,59 @@
 
 import UIKit
 
+/// 聊天表情实体模型（兼容 Apple Emoji Unicode 码点与微信自定义 PNG 表情）
 @objcMembers
-class ChatEmoticon: NSObject {
-    
-    // MARK: - 定义属性
-    
+final class ChatEmoticon: NSObject {
+
+    // MARK: - Properties
+
     var type: String?
     var chs: String?
     var text: String?
-    
-    
-    var image: String? {   // 表情对应的图片名称
+
+    /// 表情对应的图片名称（设置后自动生成 `Expression.bundle` 完整路径）
+    var image: String? {
         didSet {
-            imgPath = Bundle.main.bundlePath + "/Expression.bundle/" + image! + ".png"
-        }
-    }
-    
-    
-    var code: String? {
-        didSet {
-            if let code = code {
-                //创建扫描器
-                let scanner = Scanner(string: code)
-                var result: UInt32 = 0
-                //利用扫描器扫出结果
-                scanner.scanHexInt32(&result)
-                //将结果转换成字符
-                let c = Character(UnicodeScalar(result)!)
-                //将字符转换成字符串
-                emojiCode = String(c)
+            if let image = image, !image.isEmpty {
+                imgPath = Bundle.main.bundlePath + "/Expression.bundle/" + image + ".png"
             }
         }
     }
-    
-    /// emoji表情解析后的code码
+
+    /// 十六进制 Emoji Unicode 编码（设置后自动解析为 Emoji 字符）
+    var code: String? {
+        didSet {
+            if let code = code, !code.isEmpty {
+                emojiCode = String.scannerEmoji(code)
+            }
+        }
+    }
+
+    /// 解析后的 Emoji 字符
     var emojiCode: String?
-    
-    /// 图片的绝对路径
+    /// 本地表情图片绝对路径
     var imgPath: String?
-    
-    /// 是否是移除键
+    /// 是否为删除回退键
     var isDelete: Bool = false
-    /// 是否是空格
+    /// 是否为占位空白格
     var isSpace: Bool = false
-    
-     init(dict: [String: String]) {
+
+    // MARK: - Initializers
+
+    init(dict: [String: String]) {
         super.init()
-        
         setValuesForKeys(dict)
     }
-    
+
     init(isDelete: Bool) {
         super.init()
-        self.isDelete = true
+        self.isDelete = isDelete
     }
-    
+
     init(isSpace: Bool) {
         super.init()
-        self.isSpace = true
+        self.isSpace = isSpace
     }
-    
-    override func setValue(_ value: Any?, forUndefinedKey key: String) {
-        
-    }
-}
 
+    override func setValue(_ value: Any?, forUndefinedKey key: String) {}
+}

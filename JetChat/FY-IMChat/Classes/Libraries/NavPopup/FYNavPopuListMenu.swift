@@ -18,32 +18,32 @@ extension FYPopListMenuDelegate {
 }
 
 class FYNavPopuListMenu: UIView {
-    
+
     let kMaxCount: CGFloat = 6
     let kCellHeight: CGFloat = 50
     let triangleHeight: CGFloat = 12
-    
+
     var tableH: CGFloat = 0
     let tableW: CGFloat = 140
-    
+
     let xSpace: CGFloat = 15
     var ySpace: CGFloat = kNavigaH + 1
-    
+
     var didClosedClosure : (()->Void)?
-    
+
     var didSelectedClosure : ((Int, FYCellDataConfig)->Void)?
-    
+
     var dataSource: [FYCellDataConfig] = []
-    
+
     /// 设置代理
     var delegate: FYPopListMenuDelegate?
-    
+
     /// 尖角
     var triangleView: UIView?
     var triangleFrame: CGRect?
-    
+
     // MARK: - var lazy
-    
+
     private lazy var tapGesture: UITapGestureRecognizer = {
         let tap = UITapGestureRecognizer.init(target: self, action: #selector(dismiss))
         tap.numberOfTapsRequired = 1
@@ -58,7 +58,7 @@ class FYNavPopuListMenu: UIView {
         maskView.alpha = 0
         return maskView
     }()
-    
+
     private lazy var tableView: UITableView = {
         let table = UITableView.init()
         table.delegate = self
@@ -74,7 +74,7 @@ class FYNavPopuListMenu: UIView {
         table.register(FYNavDropMenuCell.self, forCellReuseIdentifier: "kPopMenuCellIdentifier")
         return table
     }()
-    
+
     private lazy var contentView: UIView = {
         let content = UIView.init()
         content.backgroundColor = UIColor.clear
@@ -82,52 +82,52 @@ class FYNavPopuListMenu: UIView {
         content.alpha = 0
         return content
     }()
-    
-    
+
+
     // MARK: - Life cycle
-    
+
     convenience init(dataSource: [FYCellDataConfig], ySpace: CGFloat = kNavigaH + 1) {
         self.init()
         self.ySpace = ySpace
         self.dataSource = dataSource
-        
+
         makeUI()
     }
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
-        
+
         makeUI()
     }
-    
+
     required init?(coder aDecoder: NSCoder) {
         super.init(coder: aDecoder)
-        
+
         makeUI()
     }
-    
+
     func makeUI() {
         self.frame = UIScreen.main.bounds
         self.backgroundColor = UIColor.clear
         guard dataSource.count > 0 else {
             return
         }
-        
+
         self.menuMaskView.frame = self.bounds
         self.addSubview(menuMaskView)
-        
+
         tableH = dataSource.count > Int(kMaxCount) ? kMaxCount : CGFloat(dataSource.count) * kCellHeight
-        
+
         contentView.frame = CGRect(x: kScreenW - tableW - xSpace, y: ySpace, width: tableW, height: tableH + triangleHeight)
         addSubview(contentView)
-        
+
         triangleFrame = CGRect(x: tableW - 25, y: 0, width: 16, height: triangleHeight)
         drawTriangleView()
-        
+
         tableView.frame = CGRect(x: 0, y: triangleHeight, width: tableW, height: tableH)
         contentView.addSubview(tableView)
     }
-    
+
     // 绘制三角形尖角
     func drawTriangleView() {
         if triangleView == nil {
@@ -136,17 +136,17 @@ class FYNavPopuListMenu: UIView {
             triangleView?.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V12 }
             contentView.addSubview(triangleView!)
         }
-        
+
         triangleFrame = CGRect(x: self.triangleFrame!.minX, y: triangleFrame!.minY, width: triangleFrame!.width, height: triangleFrame!.height)
         triangleView?.frame = triangleFrame!
-        
+
         let shaperLayer = CAShapeLayer()
         let path = CGMutablePath()
         path.move(to: CGPoint(x: triangleFrame!.width * 0.5, y: 0), transform: .identity)
         path.addLine(to: CGPoint(x: 0, y: triangleFrame!.height), transform: .identity)
         path.addLine(to: CGPoint(x: triangleFrame!.width, y: triangleFrame!.height), transform: .identity)
         shaperLayer.path = path
-        
+
         triangleView?.layer.mask = shaperLayer
     }
 }
@@ -155,13 +155,13 @@ class FYNavPopuListMenu: UIView {
 // MARK: - Action
 
 extension FYNavPopuListMenu {
-    
+
     func show() {
         self.contentView.alpha   = 1.0
         self.menuMaskView.alpha  = 1.0
         self.triangleView?.alpha = 1.0
-        UIApplication.shared.keyWindow?.addSubview(self)
-        
+        kActiveWindow?.addSubview(self)
+
         let animation = CAKeyframeAnimation(keyPath: "transform")
         animation.duration = CFTimeInterval(0.2) //动画时间
         var values = [AnyHashable]()
@@ -171,11 +171,11 @@ extension FYNavPopuListMenu {
         animation.values = values
         self.contentView.layer.add(animation, forKey: nil)
     }
-    
+
     @objc func dismiss(_ isAnimate: Bool = true) {
         // 关闭
         self.didClosedClosure?()
-        
+
         self.contentView.layer.removeAllAnimations()
         UIView.animate(withDuration: 0.25, animations: { [unowned self] in
             self.triangleView?.alpha = 0
@@ -191,11 +191,11 @@ extension FYNavPopuListMenu {
 // MARK: - UITableViewDataSource && Delegate
 
 extension FYNavPopuListMenu: UITableViewDataSource, UITableViewDelegate {
-    
+
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return dataSource.count
     }
-    
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "kPopMenuCellIdentifier", for: indexPath) as! FYNavDropMenuCell
         if let model = dataSource[safe: indexPath.row] {
@@ -203,7 +203,7 @@ extension FYNavPopuListMenu: UITableViewDataSource, UITableViewDelegate {
         }
         return cell
     }
- 
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if let model = dataSource[safe: indexPath.row] {
             delegate?.menu(model, didSelectRowAt: indexPath.row)
@@ -212,10 +212,10 @@ extension FYNavPopuListMenu: UITableViewDataSource, UITableViewDelegate {
                 didSelectedClosure?(indexPath.row, model)
             }
         }
-        
+
         dismiss()
     }
-    
+
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return kCellHeight
     }

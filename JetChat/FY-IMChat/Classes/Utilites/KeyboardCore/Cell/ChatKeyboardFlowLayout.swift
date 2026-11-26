@@ -1,5 +1,5 @@
 //
-//  ChatMoreViewFlowLayout.swift
+//  ChatKeyboardFlowLayout.swift
 //  FY-JetChat
 //
 //  Created by iOS.Jet on 2019/11/16.
@@ -8,74 +8,87 @@
 
 import UIKit
 
-class ChatKeyboardFlowLayout: UICollectionViewFlowLayout {
-    // 保存所有item
-    fileprivate var attributesArr: [UICollectionViewLayoutAttributes] = []
-    fileprivate var col: Int = 0
-    fileprivate var row: Int = 0
-    
+/// 聊天底部面板（表情网格 / 更多菜单）横向分页流水布局
+final class ChatKeyboardFlowLayout: UICollectionViewFlowLayout {
+
+    /// 缓存所有 Cell 的布局属性
+    private var attributesArr: [UICollectionViewLayoutAttributes] = []
+    /// 每页列数
+    private var col: Int = 0
+    /// 每页行数
+    private var row: Int = 0
+
     init(column: Int, row: Int) {
         super.init()
         self.col = column
         self.row = row
     }
-    
+
     required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
-    // MARK: - 重新布局
+
     override func prepare() {
         super.prepare()
-        
-        let itemWH: CGFloat = kScreenW / CGFloat(col)
-        
-        // 设置itemSize
-        itemSize = CGSize(width: itemWH, height: itemWH)
+        attributesArr.removeAll()
+
+        guard let collectionView = collectionView, col > 0, row > 0 else {
+            return
+        }
+        let collectionW = collectionView.bounds.width > 0 ? collectionView.bounds.width : kScreenW
+        let collectionH = collectionView.bounds.height > 0 ? collectionView.bounds.height : 180.0
+
+        let itemW: CGFloat = collectionW / CGFloat(col)
+        let itemH: CGFloat = min(itemW, collectionH / CGFloat(row))
+
+        itemSize = CGSize(width: itemW, height: itemH)
         minimumLineSpacing = 0
         minimumInteritemSpacing = 0
         scrollDirection = .horizontal
-        
-        // 设置collectionView属性
-        collectionView?.isPagingEnabled = true
-        collectionView?.showsHorizontalScrollIndicator = false
-        collectionView?.showsVerticalScrollIndicator = true
-        let insertMargin = (collectionView!.bounds.height - CGFloat(row) * itemWH) * 0.5
-        collectionView?.contentInset = UIEdgeInsets(top: insertMargin, left: 0, bottom: insertMargin, right: 0)
-        
-        var page = 0
-        let itemsCount = collectionView?.numberOfItems(inSection: 0) ?? 0
+
+        collectionView.isPagingEnabled = true
+        collectionView.showsHorizontalScrollIndicator = false
+        collectionView.showsVerticalScrollIndicator = false
+
+        let verticalMargin = max(0, (collectionH - CGFloat(row) * itemH) * 0.5)
+
+        let itemsCount = collectionView.numberOfItems(inSection: 0)
+        let itemsPerPage = col * row
+
         for itemIndex in 0..<itemsCount {
             let indexPath = IndexPath(item: itemIndex, section: 0)
             let attributes = UICollectionViewLayoutAttributes(forCellWith: indexPath)
-            
-            page = itemIndex / (col * row)
-            // 通过一系列计算, 得到x, y值
-            let x = itemSize.width * CGFloat(itemIndex % Int(col)) + (CGFloat(page) * kScreenW)
-            let y = itemSize.height * CGFloat((itemIndex - page * row * col) / col)
-            
-            attributes.frame = CGRect(x: x, y: y, width: itemSize.width, height: itemSize.height)
-            // 把每一个新的属性保存起来
+
+            let page = itemIndex / itemsPerPage
+            let indexInPage = itemIndex % itemsPerPage
+            let columnIndex = indexInPage % col
+            let rowIndex = indexInPage / col
+
+            let x = itemW * CGFloat(columnIndex) + CGFloat(page) * collectionW
+            let y = verticalMargin + itemH * CGFloat(rowIndex)
+
+            attributes.frame = CGRect(x: x, y: y, width: itemW, height: itemH)
             attributesArr.append(attributes)
         }
-        
     }
-    
+
     override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
-        var rectAttributes: [UICollectionViewLayoutAttributes] = []
-        _ = attributesArr.map({
-            if rect.contains($0.frame) {
-                rectAttributes.append($0)
-            }
-        })
-        return rectAttributes
+        return attributesArr.filter { rect.intersects($0.frame) }
     }
-    
+
     override var collectionViewContentSize: CGSize {
-        let size: CGSize = super.collectionViewContentSize
-        let collectionViewWidth: CGFloat = self.collectionView!.frame.size.width
-        let nbOfScreen: Int = Int(ceil(size.width / collectionViewWidth))
-        let newSize: CGSize = CGSize(width: collectionViewWidth * CGFloat(nbOfScreen), height: size.height)
-        return newSize
+        guard let collectionView = collectionView, col > 0, row > 0 else {
+            return .zero
+        }
+        let collectionW = collectionView.bounds.width > 0 ? collectionView.bounds.width : kScreenW
+        let itemsCount = collectionView.numberOfItems(inSection: 0)
+        let itemsPerPage = col * row
+        let pageCount = (itemsCount + itemsPerPage - 1) / itemsPerPage
+        return CGSize(width: collectionW * CGFloat(max(1, pageCount)), height: collectionView.bounds.height)
+    }
+
+    override func shouldInvalidateLayout(forBoundsChange newBounds: CGRect) -> Bool {
+        guard let oldBounds = collectionView?.bounds else { return false }
+        return oldBounds.size != newBounds.size
     }
 }

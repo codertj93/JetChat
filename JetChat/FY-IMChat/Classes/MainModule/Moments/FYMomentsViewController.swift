@@ -10,13 +10,20 @@ import UIKit
 import IGListKit
 import IGListDiffKit
 import MJRefresh
+import OSLog
 
 class FYMomentsViewController: FYBaseIGListViewController {
 
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "JetChat",
+        category: "Moments"
+    )
+
     // MARK: - lazy var
-    
+
     fileprivate var contentOffsetY: CGFloat = 0
-    
+    fileprivate var nextMomentSeedId: Int = 1000
+
     fileprivate var publish: NSObjectProtocol?
     fileprivate var location: NSObjectProtocol?
     fileprivate var delete: NSObjectProtocol?
@@ -24,7 +31,7 @@ class FYMomentsViewController: FYBaseIGListViewController {
     fileprivate var push: NSObjectProtocol?
     fileprivate var openURL: NSObjectProtocol?
     fileprivate var page: Int = 1
-    
+
     private lazy var momentNavBar: FYMomentNavBar = {
         let nav = FYMomentNavBar(frame: CGRect(x: 0, y: 0, width: kScreenW, height: kNavigaH))
         nav.onClick = { [weak self] index in
@@ -37,46 +44,53 @@ class FYMomentsViewController: FYBaseIGListViewController {
         }
         return nav
     }()
-    
+
     // MARK: - life cycle
-    
+
     override func listAdapter(_ listAdapter: ListAdapter, sectionControllerFor object: Any) -> ListSectionController {
         switch object {
         case is FYMomentInfo:
             let section = FYMomentBindingSection()
             return section
         default:
-            fatalError()
+            return ListSectionController()
         }
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "朋友圈".rLocalized()
-        
+
+        notification()
         addRefreshing()
         loadData()
     }
-    
+
+    deinit {
+        [publish, location, delete, contentOffset, push, openURL].compactMap { $0 }.forEach {
+            NotificationCenter.default.removeObserver($0)
+        }
+    }
+
     override func makeUI() {
         super.makeUI()
         adapter.scrollViewDelegate = self
-        
+
         view.addSubview(momentNavBar)
         momentNavBar.snp.makeConstraints { make in
             make.left.top.right.equalTo(self.view);
             make.height.equalTo(kNavigaH)
         }
     }
-    
+
     private func addRefreshing() {
-        
+
         collectionView.mj_header = FYMomentsHeaderRefresh(refreshingBlock: {[weak self] in
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 self?.collectionView.mj_header?.endRefreshing()
             }
         })
-        
+
         collectionView.mj_footer = MJRefreshAutoNormalFooter(refreshingBlock: {[weak self] in
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 self?.loadData("moments2")
@@ -84,46 +98,40 @@ class FYMomentsViewController: FYBaseIGListViewController {
             }
         })
     }
-    
+
     private func loadData(_ resource: String = "moments1") {
-        do {
-            let url = Bundle.main.url(forResource: resource, withExtension: "json")!
-            do {
-                let data = try Data(contentsOf: url)
-                let jsonData: Any = try JSONSerialization.jsonObject(with: data, options: JSONSerialization.ReadingOptions.mutableContainers)
-                
-                if let jsonArray = jsonData as? NSArray {
-                    if let modelArray = [FYMomentInfo].deserialize(from: jsonArray) {
-                        for info in modelArray {
-                            info?.id = Int(arc4random_uniform(255))
-                            self.objects.append(info!)
-                        }
-                    }
-                    
-                    adapter.performUpdates(animated: true, completion: nil)
-                }
-                
-            } catch  {
-                print("decode failure")
-            }
+        guard let url = Bundle.main.url(forResource: resource, withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let jsonArray = (try? JSONSerialization.jsonObject(with: data, options: .mutableContainers)) as? NSArray,
+              let modelArray = [FYMomentInfo].deserialize(from: jsonArray) else {
+            print("decode failure")
+            return
         }
+        for info in modelArray.compactMap({ $0 }) {
+            nextMomentSeedId += 1
+            info.id = nextMomentSeedId
+            self.objects.append(info)
+        }
+        requestAdapterUpdate(animated: true)
     }
 }
 
 fileprivate extension FYMomentsViewController {
-    
+
     func notification() {
         publish = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.publish, object: nil, queue: OperationQueue.main) {[weak self] (noti) in
             self?.loadData()
         }
-        
-        location = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.location, object: nil, queue: OperationQueue.main) { [weak self] (noti) in
+
+        location = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.location, object: nil, queue: OperationQueue.main) { (noti) in
             guard let object = noti.object as? FYMomentInfo else {
                 return
             }
-            print("click location", object)
+            FYMomentsViewController.logger.debug(
+                "Moment location selected: \(object.location, privacy: .public)"
+            )
         }
-        
+
         delete = NotificationCenter.default.addObserver(forName: Notification.Name.list.delete, object: nil, queue: OperationQueue.main) {[weak self] (noti) in
             guard let object = noti.object as? FYMomentInfo, let self = self else {
                 return
@@ -134,9 +142,9 @@ fileprivate extension FYMomentsViewController {
                 }
                 return ele.id == object.id
             }
-            self.adapter.performUpdates(animated: true, completion: nil)
+            self.requestAdapterUpdate(animated: true)
         }
-        
+
         contentOffset = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.contentOffset, object: nil, queue: OperationQueue.main, using: {[weak self] (noti) in
             guard let offset = noti.object as? CGFloat, let self = self else {
                 return
@@ -144,19 +152,21 @@ fileprivate extension FYMomentsViewController {
             if offset < 0 { return }
             self.collectionView.setContentOffset(CGPoint(x: 0, y: offset), animated: false)
         })
-        
-        push = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.push, object: nil, queue: OperationQueue.main, using: {[weak self] (noti) in
-            guard let userId = noti.object as? Int, let self = self else {
+
+        push = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.push, object: nil, queue: OperationQueue.main, using: { (noti) in
+            guard let userId = noti.object as? Int else {
                 return
             }
-            print(userId)
+            FYMomentsViewController.logger.debug("Moment profile selected: \(userId)")
         })
-        
-        openURL = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.openURL, object: nil, queue: OperationQueue.main, using: {[weak self] (noti) in
-            guard let url = noti.object as? URL, let self = self else {
+
+        openURL = NotificationCenter.default.addObserver(forName: Notification.Name.list.openURL, object: nil, queue: OperationQueue.main, using: { (noti) in
+            guard let url = noti.object as? URL else {
                 return
             }
-            print(url)
+            FYMomentsViewController.logger.debug(
+                "Moment URL selected: \(url.absoluteString, privacy: .public)"
+            )
         })
     }
 }
@@ -164,10 +174,10 @@ fileprivate extension FYMomentsViewController {
 // MARK: - <UIScrollViewDelegate>
 
 extension FYMomentsViewController: UIScrollViewDelegate {
-    
+
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         contentOffsetY = scrollView.contentOffset.y
-        
+
         momentNavBar.navBarView.alpha = contentOffsetY / 150
         momentNavBar.titleLabel.alpha = contentOffsetY / 150
 

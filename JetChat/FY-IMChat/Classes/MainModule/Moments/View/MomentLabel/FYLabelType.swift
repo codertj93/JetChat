@@ -34,7 +34,9 @@ public struct FYLabelRegex {
     
     static func getMatches(type: FYLabelType, from textString: String, range: NSRange) -> [NSTextCheckingResult]{
         let pattern = type.pattern
-        let regex = try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            return []
+        }
         let matches = regex.matches(in: textString, options: [], range: range)
         
         return matches

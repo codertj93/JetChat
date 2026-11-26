@@ -7,7 +7,7 @@
 //
 
 import XCTest
-@testable import FY_IMChat
+@testable import JetChat
 
 class FY_IMChatTests: XCTestCase {
 
@@ -19,16 +19,40 @@ class FY_IMChatTests: XCTestCase {
         // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
-    func testExample() {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+    func testLegacySampleImageUsesBundledFallback() {
+        let image = FYDemoImageCatalog.localImage(
+            for: "http://img2.woyaogexing.com/2022/04/28/demo!400x400.jpeg",
+            style: .content
+        )
+        XCTAssertNotNil(image)
     }
 
-    func testPerformanceExample() {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
-        }
+    func testSceneLifecycleIsConfigured() {
+        let manifest = Bundle.main.object(forInfoDictionaryKey: "UIApplicationSceneManifest")
+            as? [String: Any]
+        XCTAssertNotNil(manifest)
+
+        let configurations = manifest?["UISceneConfigurations"] as? [String: Any]
+        let applicationConfigurations = configurations?["UIWindowSceneSessionRoleApplication"]
+            as? [[String: Any]]
+        XCTAssertEqual(applicationConfigurations?.count, 1)
+        XCTAssertNotNil(applicationConfigurations?.first?["UISceneDelegateClassName"])
     }
 
+    func testMediaLayoutPreservesWideAspectRatio() {
+        let size = FYMediaLayout.displaySize(
+            imageURL: "https://example.com/video_1920x1080.mp4",
+            availableWidth: 375
+        )
+        XCTAssertEqual(size.width / size.height, 16.0 / 9.0, accuracy: 0.02)
+    }
+
+    func testMediaLayoutCapsPortraitHeight() {
+        let size = FYMediaLayout.displaySize(
+            imageURL: "https://example.com/photo_900x1600.jpg",
+            availableWidth: 375
+        )
+        XCTAssertLessThanOrEqual(size.height, 320)
+        XCTAssertEqual(size.width / size.height, 9.0 / 16.0, accuracy: 0.02)
+    }
 }

@@ -514,7 +514,7 @@ struct R: Rswift.Validatable {
     fileprivate init() {}
   }
 
-  /// This `R.image` struct is generated, and contains static references to 69 images.
+  /// This `R.image` struct is generated, and contains static references to 84 images.
   struct image {
     /// Image `LaunchImage`.
     static let launchImage = Rswift.ImageResource(bundle: R.hostingBundle, name: "LaunchImage")
@@ -540,6 +540,36 @@ struct R: Rswift.Validatable {
     static let typeSelectorBtnHL_Black = Rswift.ImageResource(bundle: R.hostingBundle, name: "TypeSelectorBtnHL_Black")
     /// Image `TypeSelectorBtn_Black`.
     static let typeSelectorBtn_Black = Rswift.ImageResource(bundle: R.hostingBundle, name: "TypeSelectorBtn_Black")
+    /// Image `demo_avatar_1`.
+    static let demo_avatar_1 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_avatar_1")
+    /// Image `demo_avatar_2`.
+    static let demo_avatar_2 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_avatar_2")
+    /// Image `demo_avatar_3`.
+    static let demo_avatar_3 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_avatar_3")
+    /// Image `demo_avatar_4`.
+    static let demo_avatar_4 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_avatar_4")
+    /// Image `demo_avatar_5`.
+    static let demo_avatar_5 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_avatar_5")
+    /// Image `demo_avatar_6`.
+    static let demo_avatar_6 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_avatar_6")
+    /// Image `demo_moment_1`.
+    static let demo_moment_1 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_moment_1")
+    /// Image `demo_moment_2`.
+    static let demo_moment_2 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_moment_2")
+    /// Image `demo_moment_3`.
+    static let demo_moment_3 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_moment_3")
+    /// Image `demo_moment_4`.
+    static let demo_moment_4 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_moment_4")
+    /// Image `demo_moment_5`.
+    static let demo_moment_5 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_moment_5")
+    /// Image `demo_moment_6`.
+    static let demo_moment_6 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_moment_6")
+    /// Image `demo_moment_7`.
+    static let demo_moment_7 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_moment_7")
+    /// Image `demo_moment_8`.
+    static let demo_moment_8 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_moment_8")
+    /// Image `demo_moment_9`.
+    static let demo_moment_9 = Rswift.ImageResource(bundle: R.hostingBundle, name: "demo_moment_9")
     /// Image `ic_album_reflash`.
     static let ic_album_reflash = Rswift.ImageResource(bundle: R.hostingBundle, name: "ic_album_reflash")
     /// Image `ic_avatar_placeholder`.
@@ -736,6 +766,111 @@ struct R: Rswift.Validatable {
     /// `UIImage(named: "TypeSelectorBtn_Black", bundle: ..., traitCollection: ...)`
     static func typeSelectorBtn_Black(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
       return UIKit.UIImage(resource: R.image.typeSelectorBtn_Black, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_avatar_1", bundle: ..., traitCollection: ...)`
+    static func demo_avatar_1(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_avatar_1, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_avatar_2", bundle: ..., traitCollection: ...)`
+    static func demo_avatar_2(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_avatar_2, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_avatar_3", bundle: ..., traitCollection: ...)`
+    static func demo_avatar_3(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_avatar_3, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_avatar_4", bundle: ..., traitCollection: ...)`
+    static func demo_avatar_4(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_avatar_4, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_avatar_5", bundle: ..., traitCollection: ...)`
+    static func demo_avatar_5(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_avatar_5, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_avatar_6", bundle: ..., traitCollection: ...)`
+    static func demo_avatar_6(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_avatar_6, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_moment_1", bundle: ..., traitCollection: ...)`
+    static func demo_moment_1(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_moment_1, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_moment_2", bundle: ..., traitCollection: ...)`
+    static func demo_moment_2(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_moment_2, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_moment_3", bundle: ..., traitCollection: ...)`
+    static func demo_moment_3(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_moment_3, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_moment_4", bundle: ..., traitCollection: ...)`
+    static func demo_moment_4(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_moment_4, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_moment_5", bundle: ..., traitCollection: ...)`
+    static func demo_moment_5(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_moment_5, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_moment_6", bundle: ..., traitCollection: ...)`
+    static func demo_moment_6(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_moment_6, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_moment_7", bundle: ..., traitCollection: ...)`
+    static func demo_moment_7(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_moment_7, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_moment_8", bundle: ..., traitCollection: ...)`
+    static func demo_moment_8(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_moment_8, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "demo_moment_9", bundle: ..., traitCollection: ...)`
+    static func demo_moment_9(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.demo_moment_9, compatibleWith: traitCollection)
     }
     #endif
 
@@ -1137,6 +1272,36 @@ struct R: Rswift.Validatable {
       return UIKit.UIImage(resource: R.image.player_suspend_button, compatibleWith: traitCollection)
     }
     #endif
+
+    fileprivate init() {}
+  }
+
+  /// This `R.info` struct is generated, and contains static references to 1 properties.
+  struct info {
+    struct uiApplicationSceneManifest {
+      static let _key = "UIApplicationSceneManifest"
+      static let uiApplicationSupportsMultipleScenes = false
+
+      struct uiSceneConfigurations {
+        static let _key = "UISceneConfigurations"
+
+        struct uiWindowSceneSessionRoleApplication {
+          struct defaultConfiguration {
+            static let _key = "Default Configuration"
+            static let uiSceneConfigurationName = infoPlistString(path: ["UIApplicationSceneManifest", "UISceneConfigurations", "UIWindowSceneSessionRoleApplication", "Default Configuration"], key: "UISceneConfigurationName") ?? "Default Configuration"
+            static let uiSceneDelegateClassName = infoPlistString(path: ["UIApplicationSceneManifest", "UISceneConfigurations", "UIWindowSceneSessionRoleApplication", "Default Configuration"], key: "UISceneDelegateClassName") ?? "$(PRODUCT_MODULE_NAME).SceneDelegate"
+
+            fileprivate init() {}
+          }
+
+          fileprivate init() {}
+        }
+
+        fileprivate init() {}
+      }
+
+      fileprivate init() {}
+    }
 
     fileprivate init() {}
   }

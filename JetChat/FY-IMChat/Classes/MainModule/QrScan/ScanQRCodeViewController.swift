@@ -10,32 +10,42 @@ import UIKit
 import AVFoundation
 
 class ScanQRCodeViewController: UIViewController {
-    
+
     final let borderW = CGFloat(240)
     final let borderY = (UIScreen.main.bounds.size.height - 240) * 0.5;
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "扫一扫".rLocalized()
         view.backgroundColor = .white
-        
+
         self.extendedLayoutIncludesOpaqueBars = true;
-        
-        let authStatus = AVCaptureDevice.authorizationStatus(for: AVMediaType(rawValue: convertFromAVMediaType(AVMediaType.video)))
-        if(authStatus == .restricted || authStatus == .denied){
-            let alertView = UIAlertView(title: "无法访问相机", message: "请在设备的设置-趣阅中允许访问相机。",delegate: self, cancelButtonTitle: "好的", otherButtonTitles: "去设置")
-            alertView.show()
-            return;
+
+        let authStatus = AVCaptureDevice.authorizationStatus(for: .video)
+        if authStatus == .restricted || authStatus == .denied {
+            let alert = UIAlertController(
+                title: "无法访问相机".rLocalized(),
+                message: "请在设备的设置中允许访问相机。".rLocalized(),
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "取消".rLocalized(), style: .cancel))
+            alert.addAction(UIAlertAction(title: "去设置".rLocalized(), style: .default) { _ in
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                }
+            })
+            present(alert, animated: true)
+            return
         }
-        
+
         previewLayer.frame = view.frame
         view.layer.addSublayer(previewLayer)
         session.startRunning()
-        
+
         let borderView = UIImageView(frame: CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW))
         borderView.image = UIImage(named: "icon_qrc_border")
         view.addSubview(borderView)
-        
+
         qrcLine = UIImageView(frame: CGRect(x: (view.width - 190) / 2, y: borderY, width: 190, height: 6))
         qrcLine.image = UIImage(named: "icon_qrc_line")
         view.addSubview(qrcLine)
@@ -43,7 +53,7 @@ class ScanQRCodeViewController: UIViewController {
         let imageView = UIImageView(frame: view.frame)
         imageView.image = _getBackgroundImage()
         view.addSubview(imageView)
-        
+
         let tipsLabel = UILabel(frame: CGRect(x: 10, y: borderY + borderW + 17.5, width: view.width - 20, height: 20))
         tipsLabel.font = UIFont.systemFont(ofSize: 14)
         tipsLabel.text = "将取景框对准二维码，即可自动扫描".rLocalized()
@@ -51,19 +61,19 @@ class ScanQRCodeViewController: UIViewController {
         tipsLabel.textAlignment = .center
         tipsLabel.numberOfLines = 2
         view.addSubview(tipsLabel)
-        
+
         NotificationCenter.default.addObserver(self, selector: #selector(startQRCAnimate), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
-    
+
     var qrcLine: UIImageView!
     var isStopAnimate = false
-    
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.navigationBar.setBackgroundImage(UIImage(), for: .default)
         navigationController?.navigationBar.shadowImage = UIImage()
     }
-        
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         session.startRunning()
@@ -71,49 +81,51 @@ class ScanQRCodeViewController: UIViewController {
         isAnimating = false
         startQRCAnimate()
     }
-    
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        isStopAnimate = true
+        session.stopRunning()
         navigationController?.navigationBar.setBackgroundImage(nil, for: .default)
         navigationController?.navigationBar.shadowImage = nil
-        navigationController?.navigationBar.barTintColor = UIColor(netHex: 0x2dd0cf)
-        self.qrcLine.layer.removeAllAnimations()
+        self.qrcLine?.layer.removeAllAnimations()
     }
-    
+
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
-        
+
     }
-    
+
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
-    
+
     fileprivate lazy var session: AVCaptureSession = {
         var session = AVCaptureSession()
         var device = AVCaptureDevice.default(for: AVMediaType(rawValue: convertFromAVMediaType(AVMediaType.video)))
         var input: AVCaptureDeviceInput?
         do {
-            input = try AVCaptureDeviceInput(device: device!)
+            guard let device = device else { return AVCaptureSession() }
+            input = try AVCaptureDeviceInput(device: device)
         } catch {
             print(error)
         }
-        if input != nil {
-            session.addInput(input!)
+        if let input = input {
+            session.addInput(input)
         }
         var output = AVCaptureMetadataOutput()
         session.addOutput(output)
         output.metadataObjectTypes = [AVMetadataObject.ObjectType.qr]
         output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
-        
+
         return session
     }()
-    
+
     fileprivate lazy var previewLayer: AVCaptureVideoPreviewLayer = {
         var previewLayer = AVCaptureVideoPreviewLayer(session: self.session)
         return previewLayer
     }()
-    
+
     private func _getBackgroundImage() -> UIImage? {
         UIGraphicsBeginImageContext(view.frame.size)
         guard let ctx = UIGraphicsGetCurrentContext() else {
@@ -129,21 +141,23 @@ class ScanQRCodeViewController: UIViewController {
         UIGraphicsEndImageContext()
         return image
     }
-    
+
     var isAnimating = false
-    
+
     @objc func startQRCAnimate() {
-        if isStopAnimate || isAnimating {
+        if isStopAnimate || isAnimating || qrcLine == nil {
             return
         }
         isAnimating = true
         qrcLine.frame = CGRect(x: (self.view.width - 190) / 2, y: borderY, width: 190, height: 6)
-        UIView.animate(withDuration: 2.5, animations: {
+        UIView.animate(withDuration: 2.5, animations: { [weak self] in
+            guard let self = self else { return }
             self.qrcLine.frame = CGRect(x: (self.view.width - 190) / 2, y: self.borderY + self.borderW - 5, width: 190, height: 6)
-        }) { (finish) in
+        }) { [weak self] finish in
+            guard let self = self else { return }
             self.isAnimating = false
             self.qrcLine.frame = CGRect(x: (self.view.width - 190) / 2, y: self.borderY, width: 190, height: 6)
-            if finish {
+            if finish && !self.isStopAnimate {
                 self.startQRCAnimate()
             }
         }
@@ -153,38 +167,38 @@ class ScanQRCodeViewController: UIViewController {
 // MARK: - AVCaptureMetadataOutputObjectsDelegate
 
 extension ScanQRCodeViewController: AVCaptureMetadataOutputObjectsDelegate {
-    
+
     func metadataOutput(_ captureOutput: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
         for metadataObject in metadataObjects {
             guard let object = metadataObject as? AVMetadataMachineReadableCodeObject else {
                 return
             }
-            
+
             let barCodeObject = previewLayer.transformedMetadataObject(for: object)
             let frame = barCodeObject!.bounds
-            
+
             let validFrame = CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW)
             if frame.origin.x < validFrame.origin.x || frame.origin.x + frame.size.width > validFrame.origin.x + validFrame.size.width {
                 return
             }
-            
+
             if frame.size.width > validFrame.size.width {
                 return
             }
-            
+
             if frame.origin.y < validFrame.origin.y || frame.origin.y + frame.size.height > validFrame.origin.y + validFrame.size.height {
                 return
             }
-            
+
             if frame.size.height > validFrame.size.height {
                 return
             }
-            
+
             if object.type.rawValue == convertFromAVMetadataObjectObjectType(AVMetadataObject.ObjectType.qr) {
                 guard let url = object.stringValue else {
                     return
                 }
-                
+
                 if let openURL = URL(string: url) {
                     if UIApplication.shared.canOpenURL(openURL) {
                         UIApplication.shared.open(openURL, options: [:], completionHandler: nil)
@@ -192,16 +206,16 @@ extension ScanQRCodeViewController: AVCaptureMetadataOutputObjectsDelegate {
                         guard let safeURL = URL(string: "https://" + url) else {
                             return
                         }
-                        
+
                         UIApplication.shared.open(safeURL, options: [:], completionHandler: nil)
                     }
                     return
                 }
-            
-                let jsonData: Data = url.data(using: .utf8)!
+
+                let jsonData = Data(url.utf8)
 
                 let dict = try? JSONSerialization.jsonObject(with: jsonData, options: .mutableContainers)
-                guard let info = dict as? NSDictionary else {
+                guard dict is NSDictionary else {
                     return
                 }
 
@@ -209,7 +223,7 @@ extension ScanQRCodeViewController: AVCaptureMetadataOutputObjectsDelegate {
             }
         }
     }
-    
+
 
     func convertStringToDictionary(text: String) -> [String : AnyObject]? {
         if let data = text.data(using: .utf8) {
@@ -222,16 +236,6 @@ extension ScanQRCodeViewController: AVCaptureMetadataOutputObjectsDelegate {
         return nil
     }
 }
-
-extension ScanQRCodeViewController: UIAlertViewDelegate {
-    
-    func alertView(_ alertView: UIAlertView, clickedButtonAt buttonIndex: Int) {
-        if buttonIndex == 1 {
-            
-        }
-    }
-}
-
 
 // Helper function inserted by Swift 4.2 migrator.
 fileprivate func convertFromAVMediaType(_ input: AVMediaType) -> String {

@@ -7,18 +7,22 @@
 //
 
 import Kingfisher
-import YBImageBrowser
+import JXPhotoBrowser
 import UIKit
+import IGListKit
 
 /// 多张图片显示
 class MomentHeaderCell: UICollectionViewCell {
-    
+
     var onClick: ((Int)->Void)?
-    
+
     static let padding: CGFloat = 16
-    static let contentLeft = padding+10+50
-    static let contentW = kScreenW-padding-contentLeft
-    
+    static let contentLeft = padding + 10 + 50
+    /// 动态计算朋友圈正文区宽度（自适应 iPhone Duo 折叠态与展开态）
+    static var contentW: CGFloat {
+        return kScreenW - padding - contentLeft
+    }
+
     fileprivate lazy var avatarImageView: UIImageView = {
         let iv = UIImageView()
         iv.frame = CGRect(x: MomentHeaderCell.padding, y: 10, width: 50, height: 50)
@@ -29,7 +33,7 @@ class MomentHeaderCell: UICollectionViewCell {
         iv.addGestureRecognizer(tap)
         return iv
     }()
-    
+
     fileprivate lazy var usernameLb: UILabel = {
         let lb = UILabel()
         lb.frame = CGRect(x: avatarImageView.frame.maxX+10, y: avatarImageView.frame.minY+2, width: MomentHeaderCell.contentW, height: 20)
@@ -37,7 +41,7 @@ class MomentHeaderCell: UICollectionViewCell {
         lb.font = UIFont.boldSystemFont(ofSize: 17)
         return lb
     }()
-    
+
     fileprivate lazy var contentLb: FYLabel = {
         let lb = FYLabel()
         lb.frame = CGRect(x: usernameLb.frame.minX, y: usernameLb.frame.maxY+5, width: MomentHeaderCell.contentW, height: 0)
@@ -49,7 +53,7 @@ class MomentHeaderCell: UICollectionViewCell {
         }
         return lb
     }()
-    
+
     fileprivate lazy var expendBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.setTitle("展开".rLocalized(), for: .normal)
@@ -62,7 +66,7 @@ class MomentHeaderCell: UICollectionViewCell {
         btn.isHidden = true
         return btn
     }()
-    
+
     fileprivate lazy var nineImageView: NineImageView = {
         let view = NineImageView(frame: .zero)
         view.frame = contentLb.frame
@@ -72,7 +76,7 @@ class MomentHeaderCell: UICollectionViewCell {
         }
         return view
     }()
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         setup()
@@ -82,32 +86,26 @@ class MomentHeaderCell: UICollectionViewCell {
         super.init(coder: coder)
         setup()
     }
-    
+
     var viewModel: FYMomentInfo?
-    
-    
+
+
     func browserImages(_ images: [String], index: Int, sourceView: UIView? = nil) {
-        guard images.count > 0 else { return }
-        
-        var imageDatas: [YBIBImageData] = []
-        for imageUrl in images {
-            let data = YBIBImageData()
-            data.imageURL = URL(string: imageUrl)
-            imageDatas.append(data)
+        guard !images.isEmpty else { return }
+        FYPhotoBrowserManager.shared.presentImages(urls: images, initialIndex: index) { [weak self] pageIdx in
+            if let cell = self?.nineImageView.cellForItem(at: IndexPath(item: pageIdx, section: 0)) as? NineImageViewCell {
+                return cell.imageView
+            }
+            return sourceView
         }
-        
-        let browser = YBImageBrowser()
-        browser.dataSourceArray = imageDatas
-        browser.currentPage = index
-        browser.show()
     }
 }
 
 extension MomentHeaderCell {
-    
+
     func setup() {
         self.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V5 }
-        
+
         addSubview(avatarImageView)
         addSubview(usernameLb)
         addSubview(contentLb)
@@ -115,20 +113,20 @@ extension MomentHeaderCell {
         addSubview(nineImageView)
         setupLabel()
     }
-    
+
     func setupLabel() {
         contentLb.enabledTypes = [.URL, .phone]
         contentLb.handleURLTap { (text) in
             NotificationCenter.default.post(name: NSNotification.Name.list.openURL, object: URL(string: text))
         }
-        
+
         contentLb.handlePhoneTap { (phone) in
             if let url = NSURL(string: "tel://\(phone)") as? URL {
                 UIApplication.shared.open(url, options: [:], completionHandler: nil)
             }
         }
     }
-    
+
     @objc func previewImage(_ ges: UIGestureRecognizer) {
         switch ges.view?.tag {
         case 0:
@@ -137,45 +135,52 @@ extension MomentHeaderCell {
             break
         }
     }
-    
+
     @objc func click(_ btn: UIButton) {
         onClick?(btn.tag)
     }
 }
 
 extension MomentHeaderCell: ListBindable {
-    
+
     func bindViewModel(_ viewModel: Any) {
         guard let viewModel = viewModel as? FYMomentInfo else { return }
         self.viewModel = viewModel
 
         if (viewModel.avatar.length > 0) {
-            avatarImageView.setImageWithURL(viewModel.avatar, placeholder: R.image.ic_avatar_placeholder()!)
+            avatarImageView.setImageWithURL(
+                viewModel.avatar,
+                placeholder: R.image.ic_avatar_placeholder()!,
+                style: .avatar
+            )
         }
-        
+
         if (viewModel.userName.length > 0) {
             usernameLb.text = viewModel.userName
         }
-        
+
         if (viewModel.content.length > 0) {
             contentLb.text = viewModel.content
         }
-        
+
+        usernameLb.frame.size.width = MomentHeaderCell.contentW
+        contentLb.frame.size.width = MomentHeaderCell.contentW
         contentLb.frame.size.height = viewModel.textHeight
-        
+
         if viewModel.isNeedExpend {
             expendBtn.isSelected = viewModel.isTextExpend
             contentLb.numberOfLines = viewModel.isTextExpend ? 0 : 3
             expendBtn.frame.origin = CGPoint(x: contentLb.frame.minX, y: contentLb.frame.maxY)
         }
-        
+
         expendBtn.isHidden = !viewModel.isNeedExpend
-        
+
         // 不能通过if判断切换同一位置的显示视图
         if viewModel.images.count > 0 {
             let maxY = contentLb.frame.maxY + 10 + (!expendBtn.isHidden ? expendBtn.frame.height : 0)
             nineImageView.images = viewModel.images
             nineImageView.frame.origin.y = maxY
+            nineImageView.frame.size.width = min(MomentHeaderCell.contentW - 50, mImageW * 3 + 15)
             nineImageView.frame.size.height = viewModel.momentPicsHeight(viewModel.images.count)
         }else {
             nineImageView.frame.size.height = 0

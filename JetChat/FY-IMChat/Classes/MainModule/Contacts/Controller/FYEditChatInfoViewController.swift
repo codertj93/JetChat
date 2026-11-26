@@ -10,13 +10,13 @@ import UIKit
 import RxSwift
 
 class FYEditChatInfoViewController: FYBaseViewController {
-    
+
     var chatModel: FYMessageChatModel? {
         didSet {
             guard let model = chatModel else {
                 return
             }
-            
+
             if let nickName = model.nickName {
                 if !nickName.isBlank {
                     myTextField.text = nickName
@@ -24,9 +24,9 @@ class FYEditChatInfoViewController: FYBaseViewController {
             }
         }
     }
-    
+
     // MARK: - lazy var
-    
+
     private lazy var saveButton: UIButton = {
         let button = UIButton(type: .custom)
         button.setTitle("保存".rLocalized(), for: .normal)
@@ -39,7 +39,7 @@ class FYEditChatInfoViewController: FYBaseViewController {
         }
         return button
     }()
-    
+
     private lazy var myTextField: UITextField = {
         let textField = UITextField()
         let leftView = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 40))
@@ -56,33 +56,33 @@ class FYEditChatInfoViewController: FYBaseViewController {
         textField.borderWidth = 1
         return textField
     }()
-    
+
     // MARK: - life cycle
-    
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        
+
         myTextField.becomeFirstResponder()
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+
         navigationItem.title = "修改备注名称".rLocalized()
     }
-    
+
     override func makeUI() {
         super.makeUI()
-        
+
         let rightBarButtonItem = UIBarButtonItem(customView: saveButton)
         navigationItem.rightBarButtonItem = rightBarButtonItem
-        
+
         myTextField.rx.text.orEmpty
         .map { $0.count == 0 }
         .share(replay: 1)
         .bind(to: saveButton.rx.isHidden)
         .disposed(by: rx.disposeBag)
-        
+
         view.addSubview(myTextField)
         myTextField.snp.makeConstraints { (make) in
             make.top.equalToSuperview().offset(kSafeAreaTop + 50)
@@ -97,47 +97,36 @@ class FYEditChatInfoViewController: FYBaseViewController {
 // MARK: - UITextFieldDelegate
 
 extension FYEditChatInfoViewController: UITextFieldDelegate {
-    
+
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-        
-        if (range.length == 1 && string.count == 0)
-        {
+        if string.isEmpty {
             return true
         }
-        if range.location >= 12
-        {
+        let currentText = textField.text ?? ""
+        guard let stringRange = Range(range, in: currentText) else {
             return false
         }
-                
-        return true
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+        return updatedText.count <= 12
     }
-    
+
     // MARK: - Action
-    
+
     private func saveEditing() {
         myTextField.resignFirstResponder()
         chatModel?.nickName = myTextField.text ?? ""
-        
+
         if let model = chatModel, let uid = model.uid {
             FYDBQueryHelper.shared.updateFromChatModel(model, uid: uid)
-            
-            let messages = FYDBQueryHelper.shared.qureyFromMessagesWithChatId(uid)
-            for msgItem in messages {
-                if msgItem.sendType == 1 {
-                    if let message = FYDBQueryHelper.shared.queryMessageWithMsgId(msgItem.messageId!) {
-                        message.nickName = myTextField.text ?? ""
-                        FYDBQueryHelper.shared.updateMessageWithMsgId(message: message, messageId: message.messageId!)
-                    }
-                }
-            }
-            
+            FYDBQueryHelper.shared.updatePeerMessagesNickName(myTextField.text ?? "", forChatId: uid)
+
             NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
             NotificationCenter.default.post(name: .kNeedRefreshChatInfoList, object: nil)
-            
+
             MBHUD.showStatus("正在保存...".rLocalized())
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.25) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
                 MBHUD.hide()
-                self.navigationController?.popToRootViewController(animated: true)
+                self?.navigationController?.popToRootViewController(animated: true)
             }
         }
     }

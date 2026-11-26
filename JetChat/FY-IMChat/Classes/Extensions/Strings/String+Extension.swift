@@ -8,12 +8,13 @@
 //
 
 import Foundation
-import CommonCrypto
+import CryptoKit
 import UIKit
+import AttributedString
 
 
 extension String {
-    
+
     /// 截取第一个到第任意位置
     ///
     /// - Parameter end: 结束的位值
@@ -23,7 +24,7 @@ extension String {
         let sInde = index(startIndex, offsetBy: end)
         return String(self[..<sInde])
     }
-    
+
     /// 截取任意位置到结束
     ///
     /// - Parameter end:
@@ -33,7 +34,7 @@ extension String {
         let sRang = index(startIndex, offsetBy: star)..<endIndex
         return String(self[sRang])
     }
-    
+
     /// 截取最后几位
     ///
     /// - Parameter last:
@@ -43,7 +44,7 @@ extension String {
         let sRang = index(endIndex, offsetBy: -last)..<endIndex
         return String(self[sRang])
     }
-    
+
     /// 字符串任意位置插入
     ///
     /// - Parameters:
@@ -56,69 +57,61 @@ extension String {
         let str2 = stringCutToEnd(star: locat)
         return str1 + content + str2
     }
-    
-    
+
+
     /// JSON字符串转字典
     ///
     /// - Parameter jsonString: json字符串
     /// - Returns: 转成后的字典
-    func getDictionaryFromJSONString(_ jsonString: String) ->NSDictionary {
-        let jsonData:Data = jsonString.data(using: .utf8)!
-        let dict = try? JSONSerialization.jsonObject(with: jsonData, options: .mutableContainers)
-        if dict != nil {
-            return dict as! NSDictionary
+    func getDictionaryFromJSONString(_ jsonString: String) -> NSDictionary {
+        guard let jsonData = jsonString.data(using: .utf8),
+              let dict = try? JSONSerialization.jsonObject(with: jsonData, options: .mutableContainers) as? NSDictionary else {
+            return NSDictionary()
         }
-        return NSDictionary()
+        return dict
     }
-    
-    
+
+
     /// JSON字符串转数组
     ///
     /// - Parameter jsonString: json字符串
     /// - Returns: 转成后的数组
-    func getArrayFromJSONString(jsonString:String) ->NSArray{
-        
-        let jsonData:Data = jsonString.data(using: .utf8)!
-        
-        let array = try? JSONSerialization.jsonObject(with: jsonData, options: .mutableContainers)
-        if array != nil {
-            return array as! NSArray
+    func getArrayFromJSONString(jsonString: String) -> NSArray {
+        guard let jsonData = jsonString.data(using: .utf8),
+              let array = try? JSONSerialization.jsonObject(with: jsonData, options: .mutableContainers) as? NSArray else {
+            return NSArray()
         }
-        return array as! NSArray
+        return array
     }
-    
-    
+
+
     /// 字典转成JSON字符串
     ///
     /// - Parameter dictionary: 字典
     /// - Returns: 转成后的字符串
     func getJSONStringFromDictionary(_ dictionary: NSDictionary) -> String {
-        if (!JSONSerialization.isValidJSONObject(dictionary)) {
-            print("无法解析出JSONString")
+        guard JSONSerialization.isValidJSONObject(dictionary),
+              let data = try? JSONSerialization.data(withJSONObject: dictionary, options: []),
+              let jsonString = String(data: data, encoding: .utf8) else {
             return ""
         }
-        let data : NSData! = try? JSONSerialization.data(withJSONObject: dictionary, options: []) as NSData
-        let JSONString = NSString(data:data as Data, encoding: String.Encoding.utf8.rawValue)
-        return JSONString! as String
+        return jsonString
     }
-    
-    
+
+
     /// 数组转JSON字符串
     ///
     /// - Parameter array: 数组
     /// - Returns: 转成后的字符串
-    func getJSONStringFromArray(array:NSArray) -> String {
-        if (!JSONSerialization.isValidJSONObject(array)) {
-            print("无法解析出JSONString")
+    func getJSONStringFromArray(array: NSArray) -> String {
+        guard JSONSerialization.isValidJSONObject(array),
+              let data = try? JSONSerialization.data(withJSONObject: array, options: []),
+              let jsonString = String(data: data, encoding: .utf8) else {
             return ""
         }
-        
-        let data : Data = try! JSONSerialization.data(withJSONObject: array, options: []) as Data
-        let JSONString = NSString(data:data as Data,encoding: String.Encoding.utf8.rawValue)
-        return JSONString! as String
-        
+        return jsonString
     }
-    
+
     /// 计算字符串的尺寸
     ///
     /// - Parameters:
@@ -132,11 +125,11 @@ extension String {
         let rect = str.boundingRect(with: rectSize, options: NSStringDrawingOptions.usesLineFragmentOrigin, attributes: [NSAttributedString.Key.font: UIFont.systemFont(ofSize: fontSize)], context: nil)
         return CGSize(width: ceil(rect.width), height: ceil(rect.height))
     }
-    
+
     public func getStringSize(fontSize: CGFloat) -> CGSize {
         return self.getStringSize(rectSize: CGSize(width: CGFloat(MAXFLOAT), height: CGFloat(MAXFLOAT)), fontSize: fontSize)
     }
-    
+
     /// 输入字符串 输出数组
     /// e.g  "qwert" -> ["q","w","e","r","t"]
     /// - Returns: ["q","w","e","r","t"]
@@ -150,7 +143,7 @@ extension String {
         }
         return arr
     }
-    
+
     /// 字符串截取         3  6
     /// e.g let aaa = "abcdefghijklmnopqrstuvwxyz"  -> "cdef"
     /// - Parameters:
@@ -166,7 +159,7 @@ extension String {
         }
         return tempStr
     }
-    
+
     /// 字符串修改部分为密文
     ///
     /// - Parameters:
@@ -176,14 +169,14 @@ extension String {
     func stringAddSecret(start: Int, end: Int) -> String{
         if !(end < count) || start > end { return "取值范围错误" }
         let startI = self.index(self.startIndex, offsetBy: start)
-        
+
         let offset = count - start - end
         let endI = self.index(startI, offsetBy: offset)
         let secret = String.init(repeating: "*", count: offset)
         let string = self.replacingCharacters(in: startI..<endI, with: secret)
         return string
     }
-    
+
     /// 字符URL格式化,中文路径encoding
     ///
     /// - Returns: 格式化的 url
@@ -191,7 +184,7 @@ extension String {
         let url = self.addingPercentEncoding(withAllowedCharacters: CharacterSet.urlQueryAllowed)
         return url!
     }
-    
+
     /// 字符URL格式化,防止被转义
     ///
     /// - Returns: 格式化的 url
@@ -200,32 +193,22 @@ extension String {
         let result = url.removingPercentEncoding ?? ""
         return result
     }
-    
+
     /// 是否包含字符串
     public func containsIgnoringCase(find: String) -> Bool{
         return self.range(of: find, options: .caseInsensitive) != nil
     }
-    
+
     /// 去除字符串中空格
     public func trimming() -> String {
         return self.replacingOccurrences(of: " ", with: "").trimmingCharacters(in: CharacterSet.urlPathAllowed)
     }
-    
-    /// MD5加密1
+
+    /// MD5 摘要计算（基于 Apple 原生 CryptoKit 实现，零弃用告警）
     public func md51() -> String {
-        let str = self.cString(using: String.Encoding.utf8)
-        let strLen = CUnsignedInt(self.lengthOfBytes(using: String.Encoding.utf8))
-        let digestLen = Int(CC_MD5_DIGEST_LENGTH)
-        let result = UnsafeMutablePointer<UInt8>.allocate(capacity: 16) //16位加密
-        CC_MD5(str!, strLen, result)
-        let hash = NSMutableString()
-        for i in 0 ..< digestLen {
-            hash.appendFormat("%02x", result[i])
-        }
-        free(result)
-        return String(format: hash as String)
+        return ios_md5
     }
-    
+
 
     /// 限制设置为整数
     ///
@@ -241,22 +224,10 @@ extension String {
 }
 
 extension String {
-    /// MD5加密
-    var ios_md5 : String{
-        let str = self.cString(using: String.Encoding.utf8)
-        let strLen = CC_LONG(self.lengthOfBytes(using: String.Encoding.utf8))
-        let digestLen = Int(CC_MD5_DIGEST_LENGTH)
-        let result = UnsafeMutablePointer<CUnsignedChar>.allocate(capacity: digestLen)
-        
-        CC_MD5(str!, strLen, result)
-        
-        let hash = NSMutableString()
-        for i in 0 ..< digestLen {
-            hash.appendFormat("%02x", result[i])
-        }
-        result.deinitialize(count: 16)
-        
-        return String(format: hash as String)
+    /// MD5 摘要计算（基于 iOS 17.6+ CryptoKit.Insecure.MD5 实现）
+    var ios_md5: String {
+        guard let data = self.data(using: .utf8) else { return "" }
+        return Insecure.MD5.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 }
 
@@ -280,7 +251,7 @@ extension String {
         }
         return mutable
     }
-    
+
     /// 修改字符串中数字样式,将其加粗,变黑,加大4个字号,同时修改行间距
     ///
     /// - Parameters:
@@ -304,7 +275,7 @@ extension String {
         }
         return AttributedStr
     }
-    
+
     /// 给字符串中数字变样式
     ///
     /// - Parameters:
@@ -326,24 +297,20 @@ extension String {
         }
         return AttributedStr
     }
-    
-    
-    /// 字符串修改行间距和字间距
+
+
+    /// 字符串修改行间距和字间距（基于 AttributedString 库实现）
     ///
     /// - Parameters:
     ///   - lineSpace: 行间距
     ///   - wordSpace: 字间距
     /// - Returns: 修改完成字符串
-    public func attributeChangeSpace(lineSpace:CGFloat, wordSpace:CGFloat) -> NSMutableAttributedString {
-
-        let attributedString = NSMutableAttributedString.init(string: self, attributes: [NSAttributedString.Key.kern:wordSpace])
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.lineSpacing = lineSpace
-        attributedString.addAttribute(NSAttributedString.Key.paragraphStyle, value: paragraphStyle, range: .init(location: 0, length: self.count))
-        return attributedString
+    public func attributeChangeSpace(lineSpace: CGFloat, wordSpace: CGFloat) -> NSMutableAttributedString {
+        let asText: ASAttributedString = "\(self, .kern(wordSpace), .paragraph(.lineSpacing(lineSpace)))"
+        return NSMutableAttributedString(attributedString: asText.value)
     }
 
-    
+
     /// 指定文本内容字体变色
     ///
     /// - Parameters:
@@ -357,25 +324,26 @@ extension String {
         guard normalContent.length > 0, richContent.length > 0 else {
             return NSMutableAttributedString.init()
         }
-        
+
         // 所有文本内容
-        let allContent = normalContent
+        let allContent = normalContent.contains(richContent) ? normalContent : (normalContent + richContent)
         let attributedStr = NSMutableAttributedString(string: allContent)
-        
-        let range1: NSRange = NSRange(location: (attributedStr.string as NSString).range(of: normalContent).location, length: (attributedStr.string as NSString).range(of: normalContent).length)
-        
-        let range2: NSRange = NSRange(location: (attributedStr.string as NSString).range(of: richContent).location, length: (attributedStr.string as NSString).range(of: richContent).length)
-        
-        attributedStr.addAttributes([NSAttributedString.Key.font: font,
-                                     NSAttributedString.Key.foregroundColor : originalColor], range: range1)
-        
-        attributedStr.addAttributes([NSAttributedString.Key.font: font,
-                                     NSAttributedString.Key.foregroundColor : changedColor], range: range2)
-        
-        return attributedStr;
+        let fullNSString = attributedStr.string as NSString
+
+        let range1 = fullNSString.range(of: normalContent)
+        let range2 = fullNSString.range(of: richContent)
+
+        if range1.location != NSNotFound {
+            attributedStr.addAttributes([.font: font, .foregroundColor: originalColor], range: range1)
+        }
+        if range2.location != NSNotFound {
+            attributedStr.addAttributes([.font: font, .foregroundColor: changedColor], range: range2)
+        }
+
+        return attributedStr
     }
-    
-    
+
+
     /// 替换手机号中间四位
     ///
     /// - Returns: 替换后的值
@@ -473,10 +441,10 @@ extension String{
 
 // MARK: - 通用正则处理
 extension String {
-    
+
     // MARK: -  字符输入长度限制
     func trimAll(_ trim: String, rangeCount: Int) -> Bool {
-        
+
         if (trim.lengthOfBytes(using: String.Encoding.utf8) == rangeCount) {
             printLog("输入限制为%d个字符")
             return false
@@ -484,46 +452,46 @@ extension String {
             return true
         }
     }
-    
+
     // MARK: 用户名正则表达式
     func validateUserName() -> Bool {
         let phoneRegex = try? NSRegularExpression(pattern: "^[A-Za-z0-9]{3,20}$", options: NSRegularExpression.Options.caseInsensitive)
         return phoneRegex?.firstMatch(in: self, options: [], range: NSMakeRange(0, self.length)) != nil
     }
-    
+
     // MARK: 手机号正则表达式
     func validateMobile() -> Bool {
         let phoneRegex = try? NSRegularExpression(pattern: "^1(3[0-9]|5[0-35-9]|8[02345-9]|70|77)\\d{8}$", options: NSRegularExpression.Options.caseInsensitive)
         return phoneRegex?.firstMatch(in: self, options: [], range: NSMakeRange(0, self.length)) != nil
     }
-    
+
     // MARK: - 图形验证码正则表达式
     func validatePicture() -> Bool {
         let pictureCodeRegex: String = "^(?![0-9]+$)(?![a-zA-Z]+$)[a-zA-Z0-9]{4}"
         let pictureCodeTest = NSPredicate(format: "SELF MATCHES", pictureCodeRegex)
         return pictureCodeTest.evaluate(with: self)
     }
-    
+
     // MARK: 邮箱正则表达式
     func validateEmail() -> Bool {
         let emailRegex = try? NSRegularExpression(pattern: "[\\w!#$%&'*+/=?^_`{|}~-]+(?:\\.[\\w!#$%&'*+/=?^_`{|}~-]+)*@(?:[\\w](?:[\\w-]*[\\w])?\\.)+[\\w](?:[\\w-]*[\\w])?", options: NSRegularExpression.Options.caseInsensitive)
         return emailRegex?.firstMatch(in: self, options: [], range: NSMakeRange(0, self.length)) != nil
     }
-    
+
     // MARK: 密码正则表达式（6-16位密码且包含英文字母和数字组合，不能使用特殊字符）
     func validatePassword() -> Bool {
         let passwordRegex: String = "^(?![0-9]+$)(?![a-zA-Z]+$)[a-zA-Z0-9]{8,16}"
         let passwordTest = NSPredicate(format: "SELF MATCHES %@", passwordRegex)
         return passwordTest.evaluate(with: self)
     }
-    
+
     // MARK: 邮政编码正则表达式（中国邮政编码为6位数字）
     func validateZipCode() -> Bool {// [1-9]\d{5}(?!\d)$
         let zipCodeRegex: String = "[1-9]\\d{5}(?!\\d)$"
         let zipCodeTest = NSPredicate(format: "SELF MATCHES %@", zipCodeRegex)
         return zipCodeTest.evaluate(with: self)
     }
-    
+
     // MARK: 纯数字正则表达式
     func validateShouldNum() -> Bool {
         if self.length <= 0 {
@@ -533,16 +501,16 @@ extension String {
         let shouldNumTest = NSPredicate(format: "SELF MATCHES %@", shouldNumRegex)
         return shouldNumTest.evaluate(with: self)
     }
-    
+
     // MARK: 身份证正则表达式
     func validIDCardNumber() -> Bool{
         do {
             let pattern = "(^[0-9]{15}$)|([0-9]{17}([0-9]|X)$)"
             let regex = try NSRegularExpression(pattern: pattern, options: NSRegularExpression.Options.caseInsensitive)
             let results = regex.matches(in: self, options: NSRegularExpression.MatchingOptions(rawValue: 0), range: NSMakeRange(0, self.length))
-            
+
             return results.count > 0
-            
+
         }catch {
             return false
         }
@@ -553,14 +521,14 @@ extension String {
 // MARK: - 字符复制
 
 extension String {
-    
+
     /// 字符串复制
     public func stringGeneral() {
         guard self.length > 0 else {
             printLog("复制内容不能为空")
             return
         }
-        
+
         UIPasteboard.general.string = self
         MBConfiguredHUD.showSuccess("复制成功")
     }
@@ -569,12 +537,12 @@ extension String {
 
 
 extension String {
-    
+
     /// 拓展方法
     var utf8Encoded: Data {
         return data(using: .utf8)!
     }
-    
+
     func urlEncoded() -> String {
         let encodeUrlString = self.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
         return encodeUrlString ?? ""
@@ -607,7 +575,7 @@ extension Optional where Wrapped == String {
 
 
 extension String {
-    
+
     /// 获取文字的宽高 空字符串高度为字体高度
     ///
     /// - Parameters:
@@ -619,7 +587,7 @@ extension String {
         let rect = self.boundingRect(with: constraint, options: ([.usesLineFragmentOrigin]), attributes: [NSAttributedString.Key.font: font], context: nil)
         return CGSize(width: ceil(rect.width), height: ceil(rect.height))
     }
-    
+
     /// 获取文字的每一行字符串 空字符串为空数组
     ///
     /// - Parameters:
@@ -628,26 +596,26 @@ extension String {
     /// - Returns: 返回计算好的行字符串
     func textLines(_ maxWidth: CGFloat, font: UIFont) -> [String] {
         let myFont = CTFontCreateWithName(font.fontName as CFString, font.pointSize, nil)
-        
+
         let attStr = NSMutableAttributedString(string: self)
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.lineBreakMode = .byCharWrapping
-        
+
         attStr.addAttribute(.paragraphStyle, value: paragraphStyle, range: NSRange(location: 0, length: attStr.length))
         attStr.addAttribute(NSAttributedString.Key(kCTFontAttributeName as String), value: myFont, range: NSRange(location: 0, length: attStr.length))
         let frameSetter = CTFramesetterCreateWithAttributedString(attStr)
-        
+
         let path = CGMutablePath()
         path.addRect(CGRect(x: 0, y: 0, width:maxWidth, height: 100000), transform: .identity)
-        
+
         let frame = CTFramesetterCreateFrame(frameSetter, CFRangeMake(CFIndex(0), CFIndex(0)), path, nil)
         let lines = CTFrameGetLines(frame) as? [AnyHashable]
         var linesArray: [String] = []
-        
+
         for line in lines ?? [] {
             let lineRange = CTLineGetStringRange(line as! CTLine)
             let range = NSRange(location: lineRange.location, length: lineRange.length)
-            
+
             let lineString = (self as NSString).substring(with: range)
             CFAttributedStringSetAttribute(attStr, lineRange, kCTKernAttributeName, (NSNumber(value: 0.0)))
             linesArray.append(lineString)

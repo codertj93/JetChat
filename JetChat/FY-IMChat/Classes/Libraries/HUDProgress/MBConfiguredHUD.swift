@@ -18,24 +18,23 @@ fileprivate let kAfterDelay: TimeInterval = 1.5
 class MBConfiguredHUD: NSObject {
 
     fileprivate static let kRegularFont = UIFont.PingFangRegular(14)
-    
-    /// 获取用于显示提示框的view
+
+    /// 获取用于显示提示框的活跃主窗口（基于 iOS 17.6+ UIWindowScene）
     class func hudWindow() -> UIWindow {
-        var window = UIApplication.shared.keyWindow
-        if window?.windowLevel != UIWindow.Level.normal {
-            let windowArray = UIApplication.shared.windows
-            for newWindow in windowArray {
-                if newWindow.windowLevel == UIWindow.Level.normal {
-                    window = newWindow
-                    break
-                }
+        if let activeWin = kActiveWindow, activeWin.windowLevel == .normal {
+            return activeWin
+        }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        for scene in scenes {
+            if let normalWindow = scene.windows.first(where: { $0.windowLevel == .normal }) {
+                return normalWindow
             }
         }
-        return window!
+        return AppDelegate.app.window ?? UIWindow()
     }
-    
+
     // MARK: - 具体样式设置
-    
+
     /// 普通的菊花HUD(需要手动隐藏)
     class func show() {
         DispatchQueue.main.async {
@@ -55,7 +54,7 @@ class MBConfiguredHUD: NSObject {
             hud.removeFromSuperViewOnHide = true
         }
     }
-    
+
     /// 带文字的菊花HUD（需手动隐藏）
     class func showStatus(_ status: String, view: UIView = hudWindow()) {
         DispatchQueue.main.async {
@@ -77,7 +76,7 @@ class MBConfiguredHUD: NSObject {
             hud.removeFromSuperViewOnHide = true
         }
     }
-    
+
     /// 普通文本提示HUD（自动隐藏）
     class func showMessage(_ message: String) {
         DispatchQueue.main.async {
@@ -100,7 +99,7 @@ class MBConfiguredHUD: NSObject {
             hud.hide(animated: true, afterDelay: kAfterDelay)
         }
     }
-    
+
     /// 长类型文本提示HUD（自动隐藏）
     class func showLongMessage(_ message: String) {
         DispatchQueue.main.async {
@@ -124,7 +123,7 @@ class MBConfiguredHUD: NSObject {
             hud.hide(animated: true, afterDelay: kAfterDelay)
         }
     }
-    
+
     /// 成功提示HUD + 图片
     class func showSuccess(_ success: String) {
         DispatchQueue.main.async {
@@ -149,7 +148,7 @@ class MBConfiguredHUD: NSObject {
             hud.hide(animated: true, afterDelay: kAfterDelay)
         }
     }
-    
+
     /// 失败提示HUD + 图片
     class func showFailure(_ success: String) {
         DispatchQueue.main.async {
@@ -174,7 +173,7 @@ class MBConfiguredHUD: NSObject {
             hud.hide(animated: true, afterDelay: kAfterDelay)
         }
     }
-    
+
     /// 错误提示HUD + 图片
     class func showImageError(_ error: String) {
         DispatchQueue.main.async {
@@ -198,8 +197,8 @@ class MBConfiguredHUD: NSObject {
             hud.hide(animated: true, afterDelay: kAfterDelay)
         }
     }
-    
-    
+
+
     /// HUD立即消失
     class func hide(_ view: UIView = hudWindow()) {
         DispatchQueue.main.async {
@@ -207,7 +206,7 @@ class MBConfiguredHUD: NSObject {
             MBProgressHUD.hide(for: view, animated: true)
         }
     }
-    
+
     /// HUD指定时间消失
     class func hideWithDelay(_ view: UIView = hudWindow(), delay: TimeInterval = kAfterDelay) {
         DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + delay) {
@@ -219,7 +218,7 @@ class MBConfiguredHUD: NSObject {
 
 
 extension MBConfiguredHUD {
-    
+
     /// 指定父视图提示HUD
     class func showMessageInView(_ message: String, view: UIView) {
         DispatchQueue.main.async {
@@ -241,7 +240,7 @@ extension MBConfiguredHUD {
             hud.hide(animated: true, afterDelay: kAfterDelay)
         }
     }
-    
+
     /// 指定父视图成功提示HUD
     class func showSuccessInView(_ success: String, view: UIView) {
         MBConfiguredHUD.hide()

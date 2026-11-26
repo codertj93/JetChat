@@ -19,7 +19,9 @@ class FYNavDropMenuCell: UITableViewCell {
             }
             
             titleLabel.text = model.title
-            leftImageView.image = UIImage(named: model.image!)
+            if let imageName = model.image {
+                leftImageView.image = UIImage(named: imageName)
+            }
             lineView.isHidden = !model.isShow
             
             if model.image.isBlank {
