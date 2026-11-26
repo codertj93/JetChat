@@ -23,7 +23,7 @@ import RxSwift
  }
  .adhere(toSuperView: self.view)
  .layout(snapKitMaker: { make in
- make.top.equalTo(self.view)
+ make.top.equalTo(self.view.safeAreaLayoutGuide.snp.top)
  make.left.right.equalTo(self.view)
  make.height.equalTo(50)
  })

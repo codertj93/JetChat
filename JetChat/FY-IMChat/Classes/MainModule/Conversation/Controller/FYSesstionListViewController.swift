@@ -68,7 +68,8 @@ class FYSesstionListViewController: FYBaseViewController {
         plainTabView.register(FYConversationCell.self, forCellReuseIdentifier: kSessionsCellReuseIdentifier)
         view.addSubview(plainTabView)
         plainTabView.snp.makeConstraints { (make) in
-            make.top.left.right.equalTo(self.view)
+            make.top.equalTo(self.view.safeAreaLayoutGuide.snp.top)
+            make.left.right.equalTo(self.view)
             make.bottom.equalTo(self.view.safeAreaLayoutGuide.snp.bottom)
         }
     }

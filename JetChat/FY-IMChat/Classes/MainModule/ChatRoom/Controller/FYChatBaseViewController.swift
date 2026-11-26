@@ -135,8 +135,9 @@ class FYChatBaseViewController: FYBaseViewController {
     override func makeUI() {
         super.makeUI()
 
-        let initialTableHeight = max(0, kScreenH - (kToolBarDefaultH + kSafeAreaBottom + kNavigaH))
-        plainTabView.frame = CGRect(x: 0, y: 0, width: kScreenW, height: initialTableHeight)
+        let topInset = view.safeAreaInsets.top
+        let initialTableHeight = max(0, kScreenH - topInset - (kToolBarDefaultH + kSafeAreaBottom))
+        plainTabView.frame = CGRect(x: 0, y: topInset, width: kScreenW, height: initialTableHeight)
         plainTabView.dataSource = self
         plainTabView.delegate = self
         plainTabView.separatorStyle = .none
@@ -165,7 +166,13 @@ class FYChatBaseViewController: FYBaseViewController {
 
         // 适配容器首次布局及 iPhone Duo 折叠/展开或旋转时的动态尺寸重排
         keyboardView.adaptToContainerSize(currentSize)
-        plainTabView.frame = CGRect(x: 0, y: 0, width: currentSize.width, height: max(0, keyboardView.y))
+        let topInset = view.safeAreaInsets.top
+        plainTabView.frame = CGRect(
+            x: 0,
+            y: topInset,
+            width: currentSize.width,
+            height: max(0, keyboardView.y - topInset)
+        )
         if widthChanged {
             plainTabView.reloadData()
         }
@@ -291,7 +298,13 @@ extension FYChatBaseViewController: ChatKeyboardViewDelegate {
     private func syncTableViewWithKeyboardTop(_ offsetY: CGFloat) {
         let targetHeight = max(0, offsetY)
         let currentWidth = view.bounds.width > 0 ? view.bounds.width : kScreenW
-        plainTabView.frame = CGRect(x: 0, y: 0, width: currentWidth, height: targetHeight)
+        let topInset = view.safeAreaInsets.top
+        plainTabView.frame = CGRect(
+            x: 0,
+            y: topInset,
+            width: currentWidth,
+            height: max(0, targetHeight - topInset)
+        )
 
         if !dataSource.isEmpty && isBecome {
             scrollToBottom(false)
