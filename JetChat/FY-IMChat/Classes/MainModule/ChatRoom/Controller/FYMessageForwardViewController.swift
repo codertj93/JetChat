@@ -86,7 +86,7 @@ class FYMessageForwardViewController: FYBaseViewController {
                     msgItem.sendType = 0 //始终是发送方
                     msgItem.name = message.name
                     msgItem.avatar = message.avatar
-                    msgItem.date = Date().string(withFormat: "yyyy-MM-dd HH:mm:ss")
+                    msgItem.date = Date().fyTimestampString
                     msgItem.msgType = message.msgType
                     msgItem.chatType = message.chatType
                     if (message.msgType == 2) {

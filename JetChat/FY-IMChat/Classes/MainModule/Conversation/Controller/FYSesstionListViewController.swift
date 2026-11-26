@@ -48,6 +48,11 @@ class FYSesstionListViewController: FYBaseViewController {
         registerSessionNoti()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadSesstionData()
+    }
+
     override func makeUI() {
         super.makeUI()
 
@@ -81,16 +86,8 @@ class FYSesstionListViewController: FYBaseViewController {
     }
 
     @objc func readAllAction() {
-        let lastSesstions = FYDBQueryHelper.shared.qureyFromLastSesstions()
-        if lastSesstions.count > 0 {
-            for item in lastSesstions {
-                guard let chatId = item.chatId else { continue }
-                let chat = FYDBQueryHelper.shared.qureyFromChatId(chatId)
-                guard let uid = chat.uid else { continue }
-                chat.unReadCount = 0
-                FYDBQueryHelper.shared.updateFromChatModel(chat, uid: uid)
-            }
-
+        if FYDBQueryHelper.shared.queryFromSesstionsUnReadCount() > 0 {
+            FYDBQueryHelper.shared.clearAllUnreadCounts()
             reloadSesstionData()
             MBHUD.showSuccess("已清除全部未读消息数".rLocalized())
         }
@@ -121,12 +118,10 @@ class FYSesstionListViewController: FYBaseViewController {
 
     /// 清空角标
     private func clearCurrentBadge(_ user: FYMessageChatModel) {
-        if FYDBQueryHelper.shared.queryFromSesstionsUnReadCount() > 0 {
-            if let uid = user.uid {
-                user.unReadCount = 0
-                FYDBQueryHelper.shared.updateFromChatModel(user, uid: uid)
-                reloadSesstionData()
-            }
+        if let uid = user.uid, (user.unReadCount ?? 0) > 0 {
+            user.unReadCount = 0
+            FYDBQueryHelper.shared.updateFromChatModel(user, uid: uid)
+            reloadSesstionData()
         }
     }
 
@@ -175,7 +170,11 @@ extension FYSesstionListViewController: UITableViewDataSource, UITableViewDelega
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: kSessionsCellReuseIdentifier) as! FYConversationCell
+        guard let cell = tableView.dequeueReusableCell(
+            withIdentifier: kSessionsCellReuseIdentifier
+        ) as? FYConversationCell else {
+            return UITableViewCell()
+        }
         if let model = dataSource[safe: indexPath.row] {
             cell.model = model
             cell.avatarOnClick = { [weak self] in

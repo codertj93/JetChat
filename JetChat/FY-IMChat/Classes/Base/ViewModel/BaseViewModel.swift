@@ -32,11 +32,11 @@ class BaseViewModel: NSObject {
         super.init()
         
         error.asDriver().drive(onNext: { (error) in
-            printLog("ViewModel error：\(error.localizedDescription)")
+            fyLogError("ViewModel 错误：\(error.localizedDescription)")
         }).disposed(by: rx.disposeBag)
     }
     
     deinit {
-        print("\(type(of: self)):Deinited")
+        fyLogDebug("\(type(of: self)) 已释放")
     }
 }

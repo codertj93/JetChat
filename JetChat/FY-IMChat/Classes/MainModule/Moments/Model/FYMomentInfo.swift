@@ -15,21 +15,43 @@ class FYMomentInfo: HandyJSON {
     var id: Int = 0
     var avatar: String = ""
     var userName: String = ""
-    var content: String = ""
+    var content: String = "" {
+        didSet {
+            invalidateTextMetrics()
+        }
+    }
     var location: String = ""
     var publicTime: String = ""
 
     /// 图片组
-    var limage: String = ""
+    var limage: String = "" {
+        didSet {
+            cachedImages = nil
+        }
+    }
 
     /// 个人信息
     var userInfo: FYMoUserInfo?
 
     /// 评论数据
-    var comments: [FYCommentInfo] = []
+    var comments: [FYCommentInfo] = [] {
+        didSet {
+            cachedContentHeight = nil
+        }
+    }
 
     /// 文字是否展开
-    var isTextExpend: Bool = false
+    var isTextExpend: Bool = false {
+        didSet {
+            invalidateTextMetrics()
+        }
+    }
+
+    private var cachedImages: [String]?
+    private var cachedTextWidth: CGFloat = 0
+    private var cachedTextNeedsExpansion = false
+    private var cachedTextHeight: CGFloat?
+    private var cachedContentHeight: CGFloat?
 
     required init() { }
 }
@@ -38,7 +60,15 @@ extension FYMomentInfo {
 
     /// 图片数组
     var images: [String] {
-        return limage.split(separator: ",").map({String($0)})
+        if let cachedImages {
+            return cachedImages
+        }
+        let images = limage
+            .split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        cachedImages = images
+        return images
     }
 
     var cellHeight: CGFloat {
@@ -59,14 +89,13 @@ extension FYMomentInfo {
 
     /// 文字是否需要展开
     var isNeedExpend: Bool {
-        let lines = content.textLines(MomentHeaderCell.contentW, font: UIFont.systemFont(ofSize: 17))
-        return lines.count > 3
+        refreshTextMetricsIfNeeded()
+        return cachedTextNeedsExpansion
     }
 
     var textHeight: CGFloat {
-        let lines = content.textLines(MomentHeaderCell.contentW, font: UIFont.systemFont(ofSize: 17))
-
-        return UIFont.systemFont(ofSize: 17).lineHeight * CGFloat((lines.count > 3 && !isTextExpend ? 3 : lines.count))
+        refreshTextMetricsIfNeeded()
+        return cachedTextHeight ?? 0
     }
 
     func momentPicsHeight(_ picCount: Int) -> CGFloat {
@@ -96,7 +125,30 @@ extension FYMomentInfo {
     }
 
     var contentHeight: CGFloat {
-        return thumbsHeight + commentHeight
+        if let cachedContentHeight {
+            return cachedContentHeight
+        }
+        let height = thumbsHeight + commentHeight
+        cachedContentHeight = height
+        return height
+    }
+
+    private func refreshTextMetricsIfNeeded() {
+        let width = MomentHeaderCell.contentW
+        guard cachedTextHeight == nil || abs(cachedTextWidth - width) > 0.5 else {
+            return
+        }
+
+        let font = UIFont.systemFont(ofSize: 17)
+        let lines = content.textLines(width, font: font)
+        cachedTextWidth = width
+        cachedTextNeedsExpansion = lines.count > 3
+        let visibleLineCount = cachedTextNeedsExpansion && !isTextExpend ? 3 : lines.count
+        cachedTextHeight = font.lineHeight * CGFloat(visibleLineCount)
+    }
+
+    private func invalidateTextMetrics() {
+        cachedTextHeight = nil
     }
 }
 

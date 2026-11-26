@@ -270,7 +270,7 @@ extension FYMessageViewModel {
                 msgItem.avatar = "https://img2.woyaogexing.com/2019/11/27/d1dddb1e1faf4b578f12b28a08b04174!400x400.jpeg"
             }
 
-            msgItem.date = Date().string(withFormat: "yyyy-MM-dd HH:mm:ss")
+            msgItem.date = Date().fyTimestampString
             msgItem.msgType = 1 //文字
             msgItem.chatType = self.chatModel?.chatType
 
@@ -305,7 +305,7 @@ extension FYMessageViewModel {
                 msgItem.avatar = "https://img2.woyaogexing.com/2019/11/27/d1dddb1e1faf4b578f12b28a08b04174!400x400.jpeg"
             }
 
-            msgItem.date = Date().string(withFormat: "yyyy-MM-dd HH:mm:ss")
+            msgItem.date = Date().fyTimestampString
             if let customImageURL = self.pickedImageURL.value, !customImageURL.isEmpty {
                 msgItem.image = customImageURL
                 msgItem.sendType = 0
@@ -350,7 +350,7 @@ extension FYMessageViewModel {
                 msgItem.avatar = "https://img2.woyaogexing.com/2019/11/27/d1dddb1e1faf4b578f12b28a08b04174!400x400.jpeg"
             }
 
-            msgItem.date = Date().string(withFormat: "yyyy-MM-dd HH:mm:ss")
+            msgItem.date = Date().fyTimestampString
             if let customVideoURL = self.pickedVideoURL.value, !customVideoURL.isEmpty {
                 msgItem.video = customVideoURL
                 msgItem.image = self.pickedVideoCoverURL.value
@@ -388,7 +388,7 @@ extension FYMessageViewModel {
             msgItem.sendType = 1
             msgItem.name = random % 2 == 0 ? "彩虹天堂🌈" : "惊鸿一面🍎"
             msgItem.avatar = random % 2 == 0 ? "https://img2.woyaogexing.com/2019/11/23/593796f9c01c43ca8c44b6501a45db90!400x400.jpeg" : "https://img2.woyaogexing.com/2019/11/11/4f3352cc750c4648a1c7e320cf045fbc!400x400.jpeg"
-            msgItem.date = Date().string(withFormat: "yyyy-MM-dd HH:mm:ss")
+            msgItem.date = Date().fyTimestampString
             msgItem.msgType = 1 //文字
             msgItem.chatType = self.chatModel?.chatType
 

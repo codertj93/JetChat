@@ -29,7 +29,7 @@ extension AppDelegate {
         do {
             try reachability.startNotifier()
         } catch {
-            print("could not start reachability notifier")
+            fyLogError("网络状态监听启动失败：\(error.localizedDescription)")
         }
     }
 
@@ -37,11 +37,11 @@ extension AppDelegate {
         guard let curReachability = note.object as? Reachability else { return }
         switch curReachability.connection {
         case .wifi:
-            printLog("Reachable via WiFi")
+            fyLogInfo("网络状态：Wi-Fi")
         case .cellular:
-            printLog("Reachable via Cellular")
+            fyLogInfo("网络状态：蜂窝网络")
         case .unavailable:
-            printLog("Network unavailable")
+            fyLogInfo("网络状态：不可用")
             showReachability("当前网络已断开".rLocalized())
         }
     }
@@ -89,10 +89,19 @@ extension AppDelegate {
         FYThemeCenter.shared.applyTheme(mode: lastThemeMode)
     }
 
-    // 刷新Widget数据
-    func reloadWidgetData() {
-        WidgetCenter.shared.reloadAllTimelines()
-        WidgetCenter.shared.reloadTimelines(ofKind: "JetChatWidget")
+    /// 合并短时间内的 Widget 刷新请求，避免连续消息触发重复扩展启动。
+    /// - Parameter immediately: 进入后台时立即提交，其他业务场景默认做轻量防抖。
+    func reloadWidgetData(immediately: Bool = false) {
+        pendingWidgetReload?.cancel()
+        let workItem = DispatchWorkItem {
+            WidgetCenter.shared.reloadTimelines(ofKind: "JetChatWidget")
+        }
+        pendingWidgetReload = workItem
+        if immediately {
+            workItem.perform()
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: workItem)
+        }
     }
 
     // FPS
@@ -120,8 +129,6 @@ extension AppDelegate {
         appearanceSetting()
         networkStatusListener()
         LanguageManager.manager.initConfig()
-        // 刷新Widget组件数据
-        reloadWidgetData()
     }
 }
 

@@ -88,9 +88,11 @@ class ChatEmotionHelper: NSObject {
     }
 
     class func getImagePath(emotionName: String?) -> String? {
-        if emotionName == nil {
-            return nil
-        }
-        return Bundle.main.bundlePath + "/Expression.bundle/" + emotionName! + ".png"
+        guard let emotionName, !emotionName.isEmpty else { return nil }
+        return Bundle.main.path(
+            forResource: emotionName,
+            ofType: "png",
+            inDirectory: "Expression.bundle"
+        )
     }
 }

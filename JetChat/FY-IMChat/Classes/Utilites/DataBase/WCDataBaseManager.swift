@@ -13,9 +13,16 @@ import WCDBSwift
 
 fileprivate struct WCDataBasePath {
 
-    let dbPath = NSSearchPathForDirectoriesInDomains(.documentDirectory,
-                                                     .userDomainMask,
-                                                     true).last! + "/WCDB/FYIM.db"
+    let dbPath: String = {
+        let baseURL = FileManager.default.urls(
+            for: .documentDirectory,
+            in: .userDomainMask
+        ).first ?? URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
+        return baseURL
+            .appendingPathComponent("WCDB", isDirectory: true)
+            .appendingPathComponent("FYIM.db", isDirectory: false)
+            .path
+    }()
 }
 
 class WCDataBaseManager: NSObject {
@@ -29,12 +36,16 @@ class WCDataBaseManager: NSObject {
     private override init() {
         super.init()
 
+        try? FileManager.default.createDirectory(
+            at: dataBasePath.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
         dataBase = createDb()
     }
 
     ///创建库
     private func createDb() -> Database {
-        debugPrint("数据库路径==\(dataBasePath.absoluteString)")
+        fyLogInfo("数据库路径：\(dataBasePath.path)")
         return Database(withFileURL: dataBasePath)
     }
 
@@ -44,7 +55,7 @@ class WCDataBaseManager: NSObject {
         do {
             try dataBase?.create(table: table, of:ttype)
         } catch let error {
-            debugPrint("create table error \(error.localizedDescription)")
+            fyLogError("创建数据表失败：\(error.localizedDescription)")
         }
     }
 
@@ -54,7 +65,7 @@ class WCDataBaseManager: NSObject {
         do {
             try dataBase?.insert(objects: objects, intoTable: table)
         } catch let error {
-            debugPrint(" insert obj error \(error.localizedDescription)")
+            fyLogError("数据库写入失败：\(error.localizedDescription)")
         }
     }
 
@@ -63,7 +74,7 @@ class WCDataBaseManager: NSObject {
         do {
             try dataBase?.update(table: table, on: propertys, with: object, where: condition)
         } catch let error {
-            debugPrint(" update obj error \(error.localizedDescription)")
+            fyLogError("数据库更新失败：\(error.localizedDescription)")
         }
     }
 
@@ -72,7 +83,7 @@ class WCDataBaseManager: NSObject {
         do {
             try dataBase?.delete(fromTable: fromTable, where:condition)
         } catch let error {
-            debugPrint("delete error \(error.localizedDescription)")
+            fyLogError("数据库删除失败：\(error.localizedDescription)")
         }
     }
 
@@ -82,7 +93,7 @@ class WCDataBaseManager: NSObject {
             let allObjects: [T]? = try dataBase?.getObjects(fromTable: fromTable, where: condition, orderBy: orderList, limit: limit, offset: offset)
             return allObjects
         } catch let error {
-            debugPrint("no data find \(error.localizedDescription)")
+            fyLogError("数据库列表查询失败：\(error.localizedDescription)")
         }
         return nil
     }
@@ -93,9 +104,29 @@ class WCDataBaseManager: NSObject {
             let object: T? = try dataBase?.getObject(fromTable: fromTable, where: condition, orderBy: orderList, offset: offset)
             return object
         } catch let error {
-            debugPrint("no data find \(error.localizedDescription)")
+            fyLogError("数据库单对象查询失败：\(error.localizedDescription)")
         }
         return nil
+    }
+
+    /// 对指定列执行整数求和。
+    /// - Parameters:
+    ///   - table: 数据表名称。
+    ///   - column: 需要聚合的列表达式。
+    ///   - condition: 可选过滤条件。
+    /// - Returns: 聚合结果；查询失败时返回零。
+    func sum(fromTable table: String, column: ColumnResultConvertible, where condition: Condition? = nil) -> Int {
+        do {
+            let value = try dataBase?.getValue(
+                on: column,
+                fromTable: table,
+                where: condition
+            )
+            return Int(value?.int64Value ?? 0)
+        } catch let error {
+            fyLogError("数据库聚合查询失败：\(error.localizedDescription)")
+            return 0
+        }
     }
 
     ///删除数据表
@@ -103,7 +134,7 @@ class WCDataBaseManager: NSObject {
         do {
             try dataBase?.drop(table: table)
         } catch let error {
-            debugPrint("drop table error \(error)")
+            fyLogError("删除数据表失败：\(error.localizedDescription)")
         }
     }
 
@@ -114,7 +145,7 @@ class WCDataBaseManager: NSObject {
                 try dataBase?.removeFiles()
             })
         } catch let error {
-            debugPrint("not close db \(error)")
+            fyLogError("关闭数据库失败：\(error.localizedDescription)")
         }
     }
 

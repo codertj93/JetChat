@@ -124,7 +124,7 @@ extension MomentHeaderImageCell {
         case 0:
             NotificationCenter.default.post(name: NSNotification.Name.list.push, object: viewModel?.userInfo)
         case 10:
-            print("预览图片")
+            fyLogDebug("打开朋友圈单图预览")
             if let images = self.viewModel?.images {
                 singleBrowserImages(images, index: 0, sourceView: singleImageView)
             }

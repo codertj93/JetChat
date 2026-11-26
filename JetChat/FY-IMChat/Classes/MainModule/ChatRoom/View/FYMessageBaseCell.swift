@@ -36,6 +36,9 @@ extension FYMessageBaseCellDelegate {
 
 class FYMessageBaseCell: UITableViewCell {
 
+    private var allowsCopyInMenu = true
+    private lazy var editMenuInteraction = UIEditMenuInteraction(delegate: self)
+
     var model: FYMessageItem? {
         didSet {
             guard let _ = model else {
@@ -116,6 +119,7 @@ class FYMessageBaseCell: UITableViewCell {
         contentView.addSubview(bubbleView)
         contentView.addSubview(nameLabel)
         contentView.addSubview(activityIndicatorView)
+        addInteraction(editMenuInteraction)
     }
 
     /// 提供子类调用
@@ -130,7 +134,7 @@ class FYMessageBaseCell: UITableViewCell {
             return
         }
 
-        let nowDate = Date().string(withFormat: "yyyy-MM-dd HH:mm:ss")
+        let nowDate = Date().fyTimestampString
         if ((nowDate.stringToTimeStamp().doubleValue - sendDate.stringToTimeStamp().doubleValue) <= 1) {
             self.activityIndicatorView.isHidden = false
             self.activityIndicatorView.startAnimating()
@@ -144,12 +148,11 @@ class FYMessageBaseCell: UITableViewCell {
     /// 提供子类调用
     /// - Parameter cellType: cell类型
     open func setupLabelLongPressGes(cellType: RootCellType) {
-        var longPressGes = UILongPressGestureRecognizer.init()
-        if (cellType == .textCell) {
-            longPressGes = UILongPressGestureRecognizer(target: self, action: #selector(showMenu1Controller))
-        }else {
-            longPressGes = UILongPressGestureRecognizer(target: self, action: #selector(showMenu2Controller))
-        }
+        allowsCopyInMenu = cellType == .textCell
+        let longPressGes = UILongPressGestureRecognizer(
+            target: self,
+            action: #selector(handleLongPress(_:))
+        )
 
         longPressGes.minimumPressDuration = 1
         //longPressGes.numberOfTapsRequired = 1
@@ -160,53 +163,15 @@ class FYMessageBaseCell: UITableViewCell {
         self.addGestureRecognizer(longPressGes)
     }
 
-    @objc func showMenu1Controller() {
-        if (UIMenuController.shared.isMenuVisible){
+    @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began else {
             return
         }
-
-        let sendType = model?.sendType
-
-        self.becomeFirstResponder()
-        let menu = UIMenuController.shared
-        let item1 = UIMenuItem(title: "转发".rLocalized(), action: #selector(menuShareAction))
-        let item2 = UIMenuItem(title: "复制".rLocalized(), action: #selector(menuCopyAction))
-        let item3 = UIMenuItem(title: "删除".rLocalized(), action: #selector(menuDeleteAction))
-        menu.menuItems = [item1, item2, item3]
-        // 设置箭头方向
-        menu.arrowDirection = .default
-        if sendType == 0 {
-            let rect = CGRect(x: 40, y: 40, width: self.width, height: self.height)
-            menu.setTargetRect(rect, in: self)
-        }else {
-            let rect = CGRect(x: -60, y: 60, width: self.width, height: self.height)
-            menu.setTargetRect(rect, in: self)
-        }
-        menu.setMenuVisible(true, animated: true)
-    }
-
-    @objc func showMenu2Controller() {
-        if (UIMenuController.shared.isMenuVisible){
-            return
-        }
-
-        let sendType = model?.sendType
-
-        self.becomeFirstResponder()
-        let menu = UIMenuController.shared
-        let item1 = UIMenuItem(title: "转发".rLocalized(), action: #selector(menuShareAction))
-        let item3 = UIMenuItem(title: "删除".rLocalized(), action: #selector(menuDeleteAction))
-        menu.menuItems = [item1, item3]
-        // 设置箭头方向
-        menu.arrowDirection = .default
-        if sendType == 0 {
-            let rect = CGRect(x: 40, y: 40, width: self.width, height: self.height)
-            menu.setTargetRect(rect, in: self)
-        }else {
-            let rect = CGRect(x: -60, y: 60, width: self.width, height: self.height)
-            menu.setTargetRect(rect, in: self)
-        }
-        menu.setMenuVisible(true, animated: true)
+        let configuration = UIEditMenuConfiguration(
+            identifier: nil,
+            sourcePoint: gesture.location(in: self)
+        )
+        editMenuInteraction.presentEditMenu(with: configuration)
     }
 
     required init?(coder: NSCoder) {
@@ -214,7 +179,7 @@ class FYMessageBaseCell: UITableViewCell {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        UIMenuController.shared.hideMenu()
+        editMenuInteraction.dismissMenu()
     }
 
     // MARK: - Action
@@ -249,15 +214,45 @@ class FYMessageBaseCell: UITableViewCell {
         }
     }
 
-    override var canBecomeFirstResponder: Bool {
-        return true
-    }
+}
 
-    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
-        if [#selector(menuShareAction), #selector(menuCopyAction), #selector(menuDeleteAction)].contains(action) {
-            return true
+extension FYMessageBaseCell: UIEditMenuInteractionDelegate {
+    func editMenuInteraction(
+        _ interaction: UIEditMenuInteraction,
+        menuFor configuration: UIEditMenuConfiguration,
+        defaultMenu: UIMenu?
+    ) -> UIMenu? {
+        var actions = [
+            UIAction(title: "转发".rLocalized(), image: UIImage(systemName: "arrowshape.turn.up.right")) {
+                [weak self] _ in
+                self?.menuShareAction()
+            }
+        ]
+        if allowsCopyInMenu {
+            actions.insert(
+                UIAction(title: "复制".rLocalized(), image: UIImage(systemName: "doc.on.doc")) {
+                    [weak self] _ in
+                    self?.menuCopyAction()
+                },
+                at: 1
+            )
         }
-        return false
+        actions.append(
+            UIAction(
+                title: "删除".rLocalized(),
+                image: UIImage(systemName: "trash"),
+                attributes: .destructive
+            ) { [weak self] _ in
+                self?.menuDeleteAction()
+            }
+        )
+        return UIMenu(children: actions)
     }
 
+    func editMenuInteraction(
+        _ interaction: UIEditMenuInteraction,
+        targetRectFor configuration: UIEditMenuConfiguration
+    ) -> CGRect {
+        bubbleView.frame.isEmpty ? bounds : bubbleView.frame
+    }
 }

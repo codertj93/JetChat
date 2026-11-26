@@ -15,8 +15,6 @@ enum ViewModelEnum: String {
 }
 
 class FYMomentBindingSection: ListBindingSectionController<ListDiffable> {
-    var momentInfo: FYMomentInfo!
-
     override init() {
         super.init()
         dataSource = self
@@ -25,7 +23,6 @@ class FYMomentBindingSection: ListBindingSectionController<ListDiffable> {
 
     override func didUpdate(to object: Any) {
         guard let obj = object as? FYMomentInfo else { return }
-        momentInfo = obj
         super.didUpdate(to: obj)
     }
 
@@ -274,32 +271,30 @@ fileprivate extension FYMomentBindingSection {
         }, completion: nil)
     }
     func toSaveDraft(_ text: String) {
-        print("comment draft: \(text)")
+        fyLogDebug("朋友圈评论文本已更新")
     }
 }
 
 extension FYMomentBindingSection: MomentCommentDelegate {
 
     func contentDidSelected(_ model: FYCommentInfo, action: CommentContentClickAction) {
-        print(action, model)
         switch action {
         case .avatar:
-            print("点击头像")
+            break
         case .title:
-            print("点击title")
+            break
         case .reply:
-            print("回复的标题")
-        case .bg(let isSelf):
-            print("点击背景 \(isSelf)")
+            break
+        case .bg:
+            break
         case .comment(let text):
-            print("评论: \(text)")
             toComment(text, replyTo: model.person)
         case .commentDraft(let text):
-            print("评论草稿: \(text)")
+            toSaveDraft(text)
         }
     }
 
     func thumbDidSelected(_ model: FYCommentInfo) {
-        print(model)
+        fyLogDebug("朋友圈点赞头像被选中")
     }
 }

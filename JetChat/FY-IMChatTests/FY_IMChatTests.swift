@@ -11,14 +11,6 @@ import XCTest
 
 class FY_IMChatTests: XCTestCase {
 
-    override func setUp() {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-    }
-
-    override func tearDown() {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
     func testLegacySampleImageUsesBundledFallback() {
         let image = FYDemoImageCatalog.localImage(
             for: "http://img2.woyaogexing.com/2022/04/28/demo!400x400.jpeg",
@@ -64,5 +56,80 @@ class FY_IMChatTests: XCTestCase {
         )
         XCTAssertLessThanOrEqual(size.height, 320)
         XCTAssertEqual(size.width / size.height, 9.0 / 16.0, accuracy: 0.02)
+    }
+
+    func testMessageRowLayoutIsStableAndRespondsToWidth() {
+        FYMessageRowLayout.clearCache()
+        let message = FYMessageItem()
+        message.messageId = 42
+        message.chatId = 10000
+        message.msgType = 1
+        message.sendType = 1
+        message.message = String(repeating: "性能优化需要稳定且可验证的布局结果。", count: 12)
+
+        let firstHeight = FYMessageRowLayout.rowHeight(for: message, availableWidth: 375)
+        let cachedHeight = FYMessageRowLayout.rowHeight(for: message, availableWidth: 375)
+        let wideHeight = FYMessageRowLayout.rowHeight(for: message, availableWidth: 900)
+
+        XCTAssertEqual(firstHeight, cachedHeight, accuracy: 0.01)
+        XCTAssertLessThanOrEqual(wideHeight, firstHeight)
+    }
+
+    func testMessageRowLayoutKeepsMediaAspectContract() {
+        let message = FYMessageItem()
+        message.messageId = 43
+        message.msgType = 2
+        message.sendType = 0
+        message.image = "https://example.com/photo_1920x1080.jpg"
+
+        let height = FYMessageRowLayout.rowHeight(for: message, availableWidth: 375)
+        let mediaSize = FYMediaLayout.displaySize(
+            imageURL: message.image,
+            availableWidth: 375
+        )
+
+        XCTAssertEqual(height, FYMediaLayout.rowHeight(
+            mediaHeight: mediaSize.height,
+            sendType: message.sendType
+        ), accuracy: 0.01)
+    }
+
+    func testMomentFeedLoaderLoadsBundlePage() async throws {
+        let moments = try await FYMomentFeedLoader().load(resource: "moments1")
+        XCTAssertFalse(moments.isEmpty)
+    }
+
+    func testMomentFeedLoaderRejectsMissingPage() async {
+        do {
+            _ = try await FYMomentFeedLoader().load(resource: "missing_moments")
+            XCTFail("缺失资源应抛出明确错误")
+        } catch let error as FYMomentFeedLoaderError {
+            guard case .resourceNotFound = error else {
+                return XCTFail("错误类型不符合预期")
+            }
+        } catch {
+            XCTFail("错误类型不符合预期：\(error)")
+        }
+    }
+
+    func testMomentDerivedLayoutInvalidatesAfterMutation() {
+        let moment = FYMomentInfo()
+        moment.limage = "one.jpg,two.jpg"
+        XCTAssertEqual(moment.images, ["one.jpg", "two.jpg"])
+
+        moment.limage = "three.jpg"
+        XCTAssertEqual(moment.images, ["three.jpg"])
+
+        moment.content = "短文本"
+        let shortHeight = moment.textHeight
+        moment.content = String(repeating: "长文本内容", count: 80)
+        XCTAssertGreaterThan(moment.textHeight, shortHeight)
+
+        let emptyCommentHeight = moment.contentHeight
+        let comment = FYCommentInfo()
+        comment.person = "测试用户"
+        comment.comment = "新增评论"
+        moment.comments.append(comment)
+        XCTAssertGreaterThan(moment.contentHeight, emptyCommentHeight)
     }
 }

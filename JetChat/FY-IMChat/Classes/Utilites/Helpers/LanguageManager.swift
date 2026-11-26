@@ -74,7 +74,6 @@ class LanguageManager: NSObject {
         }
 
         UserDefaults.standard.set(languageType.rawValue, forKey: kAppLanguageUserDefaultsKey)
-        UserDefaults.standard.synchronize()
 
         LanguageManager.manager.selectedLanguage = languageType
         Localize.setCurrentLanguage(languageType.rawValue)

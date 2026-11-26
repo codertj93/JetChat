@@ -165,32 +165,32 @@ class FYBaseTabBarController: UITabBarController {
         addChildModule(
             sessionVC,
             title: "会话".rLocalized(),
-            image: R.image.ic_tabbar01_normal()!,
-            selectedImage: R.image.ic_tabbar01_selected()!
+            image: R.image.ic_tabbar01_normal() ?? UIImage(),
+            selectedImage: R.image.ic_tabbar01_selected() ?? UIImage()
         )
 
         let groupVC = FYChatRoomListViewController()
         addChildModule(
             groupVC,
             title: "群组".rLocalized(),
-            image: R.image.ic_tabbar02_normal()!,
-            selectedImage: R.image.ic_tabbar02_selected()!
+            image: R.image.ic_tabbar02_normal() ?? UIImage(),
+            selectedImage: R.image.ic_tabbar02_selected() ?? UIImage()
         )
 
         let contactsVC = FYContactsListViewController()
         addChildModule(
             contactsVC,
             title: "好友".rLocalized(),
-            image: R.image.ic_tabbar03_normal()!,
-            selectedImage: R.image.ic_tabbar03_selected()!
+            image: R.image.ic_tabbar03_normal() ?? UIImage(),
+            selectedImage: R.image.ic_tabbar03_selected() ?? UIImage()
         )
 
         let mineVC = FYMineViewController()
         addChildModule(
             mineVC,
             title: "我".rLocalized(),
-            image: R.image.ic_tabbar04_normal()!,
-            selectedImage: R.image.ic_tabbar04_selected()!
+            image: R.image.ic_tabbar04_normal() ?? UIImage(),
+            selectedImage: R.image.ic_tabbar04_selected() ?? UIImage()
         )
     }
 

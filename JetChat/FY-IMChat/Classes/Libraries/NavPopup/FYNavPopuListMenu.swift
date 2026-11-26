@@ -107,7 +107,7 @@ class FYNavPopuListMenu: UIView {
     }
 
     func makeUI() {
-        self.frame = UIScreen.main.bounds
+        self.frame = kActiveWindow?.bounds ?? kScreen
         self.backgroundColor = UIColor.clear
         guard dataSource.count > 0 else {
             return
@@ -118,7 +118,7 @@ class FYNavPopuListMenu: UIView {
 
         tableH = dataSource.count > Int(kMaxCount) ? kMaxCount : CGFloat(dataSource.count) * kCellHeight
 
-        contentView.frame = CGRect(x: kScreenW - tableW - xSpace, y: ySpace, width: tableW, height: tableH + triangleHeight)
+        contentView.frame = CGRect(x: bounds.width - tableW - xSpace, y: ySpace, width: tableW, height: tableH + triangleHeight)
         addSubview(contentView)
 
         triangleFrame = CGRect(x: tableW - 25, y: 0, width: 16, height: triangleHeight)

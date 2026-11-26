@@ -20,8 +20,14 @@ final class BottomPopupDismissAnimator: NSObject, UIViewControllerAnimatedTransi
     }
     
     func animateTransition(using transitionContext: UIViewControllerContextTransitioning) {
-        let fromVC = transitionContext.viewController(forKey: .from)!
-        let dismissFrame = CGRect(origin: CGPoint(x: 0, y: UIScreen.main.bounds.size.height), size: fromVC.view.frame.size)
+        guard let fromVC = transitionContext.viewController(forKey: .from) else {
+            transitionContext.completeTransition(false)
+            return
+        }
+        let dismissFrame = CGRect(
+            origin: CGPoint(x: fromVC.view.frame.minX, y: transitionContext.containerView.bounds.maxY),
+            size: fromVC.view.frame.size
+        )
         
         UIView.animate(withDuration: transitionDuration(using: transitionContext), animations: {
             fromVC.view.frame = dismissFrame

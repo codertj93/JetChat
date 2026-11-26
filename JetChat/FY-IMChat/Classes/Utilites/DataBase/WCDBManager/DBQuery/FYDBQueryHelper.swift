@@ -140,49 +140,47 @@ class FYDBQueryHelper: NSObject {
     }
 
 
-    /// 查询当前的消息会话列表（每个会话仅查最新 1 条消息并按时间倒序）
+    /// 查询当前的消息会话列表。
+    ///
+    /// `sessionTable` 已保存每个会话的最新消息快照，因此这里只执行两次批量查询，
+    /// 避免会话数量增长后产生 N+1 次数据库访问。
     func qureyFromLastSesstions() -> [FYMessageItem] {
-        let chats = queryFromAllChats()
-        guard !chats.isEmpty else { return [] }
-
-        var sessionsWithTimestamp: [(item: FYMessageItem, ts: Double)] = []
-        sessionsWithTimestamp.reserveCapacity(chats.count)
-
-        for chat in chats {
+        var chatsById: [Int: FYMessageChatModel] = [:]
+        for chat in queryFromAllChats() {
             guard let chatId = chat.uid else { continue }
-            let query = FYMessageItem.Properties.chatId == chatId
-            if let lastMsg = WCDataBaseManager.shared.qureyObjectFromDb(
-                fromTable: kTABLE.message,
-                cls: FYMessageItem.self,
-                where: query,
-                orderBy: [FYMessageItem.Properties.messageId.asOrder(by: .descending)]
-            ) {
-                lastMsg.name = chat.name
-                lastMsg.nickName = chat.nickName
-                lastMsg.avatar = chat.avatar
-                lastMsg.chatType = chat.chatType
-                lastMsg.unReadCount = chat.unReadCount
-                let ts = lastMsg.date?.stringToTimeStamp().doubleValue ?? 0
-                sessionsWithTimestamp.append((lastMsg, ts))
-            }
+            chatsById[chatId] = chat
         }
 
-        return sessionsWithTimestamp
-            .sorted { $0.ts >= $1.ts }
+        let sessions = WCDataBaseManager.shared.qureyObjectsFromDb(
+            fromTable: kTABLE.session,
+            cls: FYMessageItem.self
+        ) ?? []
+
+        return sessions
+            .compactMap { session -> (item: FYMessageItem, timestamp: TimeInterval)? in
+                guard let chatId = session.chatId, let chat = chatsById[chatId] else {
+                    return nil
+                }
+
+                session.name = chat.name
+                session.nickName = chat.nickName
+                session.avatar = chat.avatar
+                session.chatType = chat.chatType
+                session.unReadCount = chat.unReadCount
+                let timestamp = TimeInterval(session.date?.stringToTimeStamp() ?? "0") ?? 0
+                return (session, timestamp)
+            }
+            .sorted { $0.timestamp > $1.timestamp }
             .map { $0.item }
     }
 
 
     /// 获取当前的未读消息总数
     func queryFromSesstionsUnReadCount() -> Int {
-        var badge: Int = 0
-        let chats = FYDBQueryHelper.shared.queryFromAllChats()
-        for chat in chats {
-            if let unReadCount = chat.unReadCount {
-                badge += unReadCount
-            }
-        }
-        return badge
+        WCDataBaseManager.shared.sum(
+            fromTable: kTABLE.chat,
+            column: FYMessageChatModel.Properties.unReadCount.sum()
+        )
     }
 
     // MARK: - 用户或者群列表缓存处理
@@ -201,6 +199,18 @@ class FYDBQueryHelper: NSObject {
     func updateFromChatModel(_ chat: FYMessageChatModel, uid: Int) {
         let query = FYMessageChatModel.Properties.uid == uid
         WCDataBaseManager.shared.updateToDb(table: kTABLE.chat, on: FYMessageChatModel.Properties.all, with: chat, where: query)
+    }
+
+    /// 原子清空所有会话未读数，避免会话数量增加后逐条更新。
+    func clearAllUnreadCounts() {
+        let sample = FYMessageChatModel()
+        sample.unReadCount = 0
+        WCDataBaseManager.shared.updateToDb(
+            table: kTABLE.chat,
+            on: [FYMessageChatModel.Properties.unReadCount],
+            with: sample,
+            where: FYMessageChatModel.Properties.unReadCount > 0
+        )
     }
 
     /// 删除所有单聊用户或者群聊

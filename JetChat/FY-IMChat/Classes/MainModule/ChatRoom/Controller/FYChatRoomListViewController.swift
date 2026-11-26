@@ -149,7 +149,11 @@ extension FYChatRoomListViewController: UITableViewDataSource, UITableViewDelega
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: kGroupedChatCellIdentifier) as! FYContactsTableViewCell
+        guard let cell = tableView.dequeueReusableCell(
+            withIdentifier: kGroupedChatCellIdentifier
+        ) as? FYContactsTableViewCell else {
+            return UITableViewCell()
+        }
         if let model = dataSource[safe: indexPath.row] {
             cell.model = model
             cell.didAvatarCallClosure = { [weak self] groupModel in
@@ -197,14 +201,10 @@ extension FYChatRoomListViewController: UITableViewDataSource, UITableViewDelega
 
     /// 清空角标
     private func clearCurrentBadge(_ group: FYMessageChatModel) {
-
-        if FYDBQueryHelper.shared.queryFromSesstionsUnReadCount() > 0 {
-            if let uid = group.uid {
-                group.unReadCount = 0
-                FYDBQueryHelper.shared.updateFromChatModel(group, uid: uid)
-                // 刷新会话列表
-                NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
-            }
+        if let uid = group.uid, (group.unReadCount ?? 0) > 0 {
+            group.unReadCount = 0
+            FYDBQueryHelper.shared.updateFromChatModel(group, uid: uid)
+            NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
         }
     }
 

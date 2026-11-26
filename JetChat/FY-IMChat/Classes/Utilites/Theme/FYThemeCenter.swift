@@ -392,7 +392,7 @@ class FYThemeCenter: NSObject {
             updateWindowUserInterfaceStyle(.dark)
         case .system:
             updateWindowUserInterfaceStyle(.unspecified)
-            let systemStyle = UIScreen.main.traitCollection.userInterfaceStyle
+            let systemStyle = kActiveWindow?.traitCollection.userInterfaceStyle ?? .light
             themeService.switch(systemStyle == .dark ? .dark : .light)
         }
     }

@@ -37,7 +37,11 @@ extension UIImageView {
         }
 
         let fallbackImage = FYDemoImageCatalog.fallbackImage(for: url, style: style)
-        kf.setImage(with: imageURL, placeholder: fallbackImage) { [weak self] result in
+        kf.setImage(
+            with: imageURL,
+            placeholder: fallbackImage,
+            options: imageLoadingOptions(for: style)
+        ) { [weak self] result in
             if case let .failure(error) = result, !error.isTaskCancelled {
                 self?.image = fallbackImage
             }
@@ -67,7 +71,11 @@ extension UIImageView {
         }
 
         let fallbackImage = FYDemoImageCatalog.fallbackImage(for: url, style: style)
-        kf.setImage(with: imageURL, placeholder: placeholder) { [weak self] result in
+        kf.setImage(
+            with: imageURL,
+            placeholder: placeholder,
+            options: imageLoadingOptions(for: style)
+        ) { [weak self] result in
             if case let .failure(error) = result, !error.isTaskCancelled {
                 self?.image = fallbackImage
             }
@@ -96,7 +104,11 @@ extension UIImageView {
         }
 
         let fallbackImage = FYDemoImageCatalog.fallbackImage(for: url, style: style)
-        kf.setImage(with: imageURL, placeholder: UIImage(named: placeholder)) { [weak self] result in
+        kf.setImage(
+            with: imageURL,
+            placeholder: UIImage(named: placeholder),
+            options: imageLoadingOptions(for: style)
+        ) { [weak self] result in
             if case let .failure(error) = result, !error.isTaskCancelled {
                 self?.image = fallbackImage
             }
@@ -104,40 +116,61 @@ extension UIImageView {
     }
 
     func setPlaceholderImage(_ image: UIImage) {
-        DispatchQueue.main.async {
+        guard !Thread.isMainThread else {
             self.image = image
+            return
+        }
+        DispatchQueue.main.async { [weak self] in
+            self?.image = image
         }
     }
 
     func setPlaceholderImageNamed(_ named: String) {
-        DispatchQueue.main.async {
-            if let placeholder = UIImage(named: named) {
-                self.image = placeholder
-            }
-        }
+        guard let placeholder = UIImage(named: named) else { return }
+        setPlaceholderImage(placeholder)
     }
 
-    /// 下载网络图片资源
+    /// 根据图片用途生成降采样参数，避免将原图完整解码进内存。
+    private func imageLoadingOptions(for style: FYImagePresentationStyle) -> KingfisherOptionsInfo {
+        let maxPixelSize: CGFloat = style == .avatar ? 144 : 1_024
+        return [
+            .processor(DownsamplingImageProcessor(size: CGSize(
+                width: maxPixelSize,
+                height: maxPixelSize
+            ))),
+            .cacheOriginalImage,
+            .transition(.fade(0.15))
+        ]
+    }
+
+    /// 下载图片并返回降采样后的结果。
     ///
     /// - Parameters:
-    ///   - url: 网络图片资源url
-    ///   - placeholder: 占位图片名称
-    ///   - callback: 下载完成回调
-    func downloadImageWithURL(_ url: String,
-                              placeholder: UIImage = UIImage(),
-                              callback:(@escaping (ImageResult) -> ())) {
+    ///   - url: 图片地址。
+    ///   - placeholder: 占位图片。
+    ///   - callback: 成功或失败回调。
+    func downloadImageWithURL(
+        _ url: String,
+        placeholder: UIImage = UIImage(),
+        callback: @escaping (ImageResult) -> Void
+    ) {
         guard let imageURL = URL(string: url) else {
+            callback(.failure("图片地址无效"))
             return
         }
 
-        kf.setImage(with: imageURL, options: [.memoryCacheExpiration(.expired)]) { result in
+        kf.setImage(
+            with: imageURL,
+            placeholder: placeholder,
+            options: imageLoadingOptions(for: .content)
+        ) { result in
             switch result {
-            case .success(let value):
-                printLog("Task done for: \(value.source.url?.absoluteString ?? "")")
-                callback(ImageResult.success(value.image))
-            case .failure(let error):
-                printLog("Job failed: \(error.localizedDescription)")
-                callback(ImageResult.failure("Job failed: \(error.localizedDescription)"))
+            case let .success(value):
+                fyLogDebug("图片加载完成：\(value.source.url?.absoluteString ?? "")")
+                callback(.success(value.image))
+            case let .failure(error):
+                fyLogError("图片加载失败：\(error.localizedDescription)")
+                callback(.failure(error.localizedDescription))
             }
         }
     }

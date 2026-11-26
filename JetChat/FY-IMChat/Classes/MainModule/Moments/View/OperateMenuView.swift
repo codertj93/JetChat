@@ -14,8 +14,12 @@ class OperateMenuView: UIView {
 
     fileprivate lazy var thumbupBtn: UIButton = {
         let btn = UIButton(type: .custom)
+        var configuration = UIButton.Configuration.plain()
+        configuration.imagePadding = 3
+        configuration.contentInsets = .zero
+        configuration.baseForegroundColor = .white
+        btn.configuration = configuration
         btn.setImage(R.image.ic_star_normal(), for: .normal)
-        btn.titleEdgeInsets = UIEdgeInsets(top: 0, left: 3, bottom: 0, right: 0)
         btn.setTitle("赞".rLocalized(), for: .normal)
         btn.setTitle("取消".rLocalized(), for: .selected)
         btn.titleLabel?.font = UIFont.systemFont(ofSize: 14)
@@ -26,9 +30,13 @@ class OperateMenuView: UIView {
 
     fileprivate lazy var commentBtn: UIButton = {
         let btn = UIButton(type: .custom)
+        var configuration = UIButton.Configuration.plain()
+        configuration.imagePadding = 3
+        configuration.contentInsets = .zero
+        configuration.baseForegroundColor = .white
+        btn.configuration = configuration
         btn.setImage(R.image.ic_comment_normal(), for: .normal)
         btn.setTitle("评论".rLocalized(), for: .normal)
-        btn.titleEdgeInsets = UIEdgeInsets(top: 0, left: 3, bottom: 0, right: 0)
         btn.titleLabel?.font = UIFont.systemFont(ofSize: 14)
         btn.setTitleColor(.white, for: .normal)
         btn.addTarget(self, action: #selector(click(_:)), for: .touchUpInside)
@@ -62,7 +70,7 @@ class OperateMenuView: UIView {
     fileprivate var completed: ((Int)->Void)?
     fileprivate var canComment = true
     private init(_ isLiked: Bool, canComment: Bool, completed: ((Int)->Void)?) {
-        super.init(frame: UIScreen.main.bounds)
+        super.init(frame: kScreen)
         self.completed = completed
         thumbupBtn.isSelected = isLiked
         self.canComment = canComment

@@ -31,16 +31,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
-    func sceneDidBecomeActive(_ scene: UIScene) {
-        AppDelegate.app.reloadWidgetData()
-    }
-
-    func sceneWillResignActive(_ scene: UIScene) {
-        AppDelegate.app.reloadWidgetData()
-    }
-
     func sceneDidEnterBackground(_ scene: UIScene) {
-        AppDelegate.app.reloadWidgetData()
+        // 仅在数据已经稳定落盘后刷新一次，避免前后台切换期间多次重建时间线。
+        AppDelegate.app.reloadWidgetData(immediately: true)
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

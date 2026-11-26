@@ -21,6 +21,7 @@ JetChat 是一个使用 Swift 5 构建的即时聊天示例工程，包含单聊
 - 中英文语言切换
 - Widget 最近聊天小/中尺寸布局，支持未读状态、隐私保护与点击直达会话
 - iPhone 与 iPhone Duo 折叠、半展开和展开态自适应
+- 聊天增量刷新、朋友圈异步分页、数据库批量查询和图片降采样
 
 ## 技术栈
 
@@ -72,6 +73,7 @@ JetChat/
 ├── JetChatWidget/               # Widget 小组件
 ├── FY-IMChatTests/              # 单元测试
 ├── FY-IMChatUITests/            # UI 测试
+├── docs/                        # 性能与架构实施记录
 └── Podfile
 ```
 
@@ -93,7 +95,27 @@ xcodebuild \
   test
 ```
 
-当前工程已覆盖 iPhone 17 Pro 与 iPhone Duo（iOS 27.2）的启动、导航、朋友圈、折叠、半展开和展开态切换验证。
+当前工程已覆盖 iPhone 17 Pro 与 iPhone Duo（iOS 27.2）的启动、导航、朋友圈、聊天发送、折叠、半展开和展开态切换验证。Duo 的多屏模拟器不会向 XCUITest 暴露业务 App 辅助树，因此 Duo 上保留全部单元测试，UI 自动化测试会明确跳过并由构建、截图和手工交互回归覆盖。
+
+## 性能与稳定性
+
+- 会话列表使用两次批量查询替代逐会话 N+1 查询，未读总数通过数据库 `SUM` 聚合。
+- 聊天消息追加只插入新增行，不再整表刷新；文本行高使用有界缓存，历史消息查询移出主线程。
+- 朋友圈文件读取与 JSON 解析在后台任务执行，下拉刷新替换首页，上拉分页只执行一次并阻止重复追加。
+- 朋友圈图片拆分、文本排版和评论高度使用输入失效缓存，降低滚动期间的重复测量。
+- Kingfisher 对头像和内容图片执行固定上限降采样，降低解码内存与滚动卡顿。
+- 应用日志统一使用 `OSLog`，生产代码不再直接使用 `print` 或 `debugPrint`。
+- Widget 刷新请求做轻量防抖，生命周期只保留必要的前后台刷新入口。
+- 构建缓存与模拟器运行数据不进入版本控制；工程内历史上残留的 `DerivedData` 已清理。
+
+最终验证结果：
+
+- iPhone 17 Pro：Debug 构建、Release 构建、12 项单元/UI 测试全部通过。
+- iPhone Duo：Debug 构建和启动通过，10 项单元测试通过；2 项双屏 UI 自动化测试按环境限制明确跳过。
+- Xcode 静态分析：手写源码无 analyzer 问题，仅保留 R.swift 生成代码的弃用提示。
+- 启动流程 memgraph：0 leaks / 0 bytes。
+
+本次性能架构实施记录见 [性能与架构优化计划](docs/superpowers/plans/2026-11-26-performance-architecture-optimization.md)。
 
 ## 代码同步
 

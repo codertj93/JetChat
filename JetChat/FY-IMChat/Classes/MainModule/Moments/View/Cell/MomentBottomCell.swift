@@ -143,7 +143,7 @@ extension MomentBottomCell: CommentInputViewDelegate {
     }
 
     func onTextChanged(_ text: String) {
-        print("comment draft: \(text)")
+        fyLogDebug("朋友圈评论草稿已更新")
         self.onClick?(.commentDraft(text))
     }
 

@@ -68,7 +68,7 @@ class CommentInputView: UIView {
     }()
 
     init() {
-        super.init(frame: UIScreen.main.bounds)
+        super.init(frame: kScreen)
         setup()
     }
 
@@ -134,7 +134,7 @@ fileprivate extension CommentInputView {
 
     func updateTop(rect: CGRect, duration: Double) {
         var keyboardH: CGFloat = 0
-        if rect.origin.y == UIScreen.main.bounds.height {
+        if rect.origin.y >= kScreenH - 0.5 {
             keyboardH = 0
         } else {
             keyboardH = rect.size.height

@@ -181,8 +181,7 @@ extension String {
     ///
     /// - Returns: 格式化的 url
     public func stringEncoding() -> String {
-        let url = self.addingPercentEncoding(withAllowedCharacters: CharacterSet.urlQueryAllowed)
-        return url!
+        addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? self
     }
 
     /// 字符URL格式化,防止被转义
@@ -408,14 +407,16 @@ extension String{
      将当前字符串拼接到cache目录后面
      */
     public func cacheDir() -> String{
-        let path = NSSearchPathForDirectoriesInDomains(FileManager.SearchPathDirectory.cachesDirectory, FileManager.SearchPathDomainMask.userDomainMask, true).last!
+        let path = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .path ?? NSTemporaryDirectory()
         return (path as NSString).appendingPathComponent((self as NSString).lastPathComponent)
     }
     /**
      将当前字符串拼接到doc目录后面
      */
     public func docDir() -> String{
-        let path = NSSearchPathForDirectoriesInDomains(FileManager.SearchPathDirectory.documentDirectory, FileManager.SearchPathDomainMask.userDomainMask, true).first!
+        let path = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
+            .path ?? NSTemporaryDirectory()
         return (path as NSString).appendingPathComponent((self as NSString).lastPathComponent)
     }
     /**
@@ -540,7 +541,7 @@ extension String {
 
     /// 拓展方法
     var utf8Encoded: Data {
-        return data(using: .utf8)!
+        Data(utf8)
     }
 
     func urlEncoded() -> String {

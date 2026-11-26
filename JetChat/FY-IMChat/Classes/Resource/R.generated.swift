@@ -1375,324 +1375,324 @@ struct R: Rswift.Validatable {
     struct localizable {
       /// en translation: Add Friends
       ///
-      /// Locales: en
-      static let 添加好友 = Rswift.StringResource(key: "添加好友", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 添加好友 = Rswift.StringResource(key: "添加好友", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Add Friends
       ///
-      /// Locales: en
-      static let 添加朋友 = Rswift.StringResource(key: "添加朋友", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 添加朋友 = Rswift.StringResource(key: "添加朋友", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: After deletion, the session record will also be cleared
       ///
-      /// Locales: en
-      static let 删除后会话记录也将清除 = Rswift.StringResource(key: "删除后，会话记录也将清除", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 删除后会话记录也将清除 = Rswift.StringResource(key: "删除后，会话记录也将清除", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Aim the viewfinder at the QR code and it can be scanned automatically
       ///
-      /// Locales: en
-      static let 将取景框对准二维码即可自动扫描 = Rswift.StringResource(key: "将取景框对准二维码，即可自动扫描", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 将取景框对准二维码即可自动扫描 = Rswift.StringResource(key: "将取景框对准二维码，即可自动扫描", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Album
       ///
-      /// Locales: en
-      static let 图片 = Rswift.StringResource(key: "图片", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 图片 = Rswift.StringResource(key: "图片", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: All unread messages cleared
       ///
-      /// Locales: en
-      static let 已清除全部未读消息数 = Rswift.StringResource(key: "已清除全部未读消息数", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 已清除全部未读消息数 = Rswift.StringResource(key: "已清除全部未读消息数", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Are you sure to delete all friends?
       ///
-      /// Locales: en
-      static let 确定删除全部好友吗 = Rswift.StringResource(key: "确定删除全部好友吗？", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 确定删除全部好友吗 = Rswift.StringResource(key: "确定删除全部好友吗？", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Are you sure to delete all groups?
       ///
-      /// Locales: en
-      static let 确定删除全部群组吗 = Rswift.StringResource(key: "确定删除全部群组吗？", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 确定删除全部群组吗 = Rswift.StringResource(key: "确定删除全部群组吗？", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Are you sure to delete this friend?
       ///
-      /// Locales: en
-      static let 确定删除该好友吗 = Rswift.StringResource(key: "确定删除该好友吗？", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 确定删除该好友吗 = Rswift.StringResource(key: "确定删除该好友吗？", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Are you sure you want to leave the current group?
       ///
-      /// Locales: en
-      static let 确定退出当前群组吗 = Rswift.StringResource(key: "确定退出当前群组吗？", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 确定退出当前群组吗 = Rswift.StringResource(key: "确定退出当前群组吗？", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Author GitHub
       ///
-      /// Locales: en
-      static let 作者github = Rswift.StringResource(key: "作者github", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 作者github = Rswift.StringResource(key: "作者github", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Camera
       ///
-      /// Locales: en
-      static let 拍照 = Rswift.StringResource(key: "拍照", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 拍照 = Rswift.StringResource(key: "拍照", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Cancel
       ///
-      /// Locales: en
-      static let 取消 = Rswift.StringResource(key: "取消", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 取消 = Rswift.StringResource(key: "取消", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Card
       ///
-      /// Locales: en
-      static let 名片 = Rswift.StringResource(key: "名片", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 名片 = Rswift.StringResource(key: "名片", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Chinese
       ///
-      /// Locales: en
-      static let 简体中文 = Rswift.StringResource(key: "简体中文", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 简体中文 = Rswift.StringResource(key: "简体中文", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Clear picture cache
       ///
-      /// Locales: en
-      static let 清除图片缓存 = Rswift.StringResource(key: "清除图片缓存", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 清除图片缓存 = Rswift.StringResource(key: "清除图片缓存", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Cleared success
       ///
-      /// Locales: en
-      static let 清除成功 = Rswift.StringResource(key: "清除成功", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 清除成功 = Rswift.StringResource(key: "清除成功", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Collection
       ///
-      /// Locales: en
-      static let 收藏 = Rswift.StringResource(key: "收藏", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 收藏 = Rswift.StringResource(key: "收藏", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Comment
       ///
-      /// Locales: en
-      static let 评论 = Rswift.StringResource(key: "评论", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 评论 = Rswift.StringResource(key: "评论", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Confirm
       ///
-      /// Locales: en
-      static let 确定 = Rswift.StringResource(key: "确定", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 确定 = Rswift.StringResource(key: "确定", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Copy
       ///
-      /// Locales: en
-      static let 复制 = Rswift.StringResource(key: "复制", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 复制 = Rswift.StringResource(key: "复制", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Dark
+      ///
+      /// Locales: en, zh-Hans
+      static let 黑夜模式 = Rswift.StringResource(key: "黑夜模式", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Delete
       ///
-      /// Locales: en
-      static let 删除 = Rswift.StringResource(key: "删除", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 删除 = Rswift.StringResource(key: "删除", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Delete all
       ///
-      /// Locales: en
-      static let 删除所有好友 = Rswift.StringResource(key: "删除所有好友", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 删除所有好友 = Rswift.StringResource(key: "删除所有好友", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Delete all
       ///
-      /// Locales: en
-      static let 删除所有群组 = Rswift.StringResource(key: "删除所有群组", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
-      /// en translation: Drak
-      ///
-      /// Locales: en
-      static let 黑夜模式 = Rswift.StringResource(key: "黑夜模式", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 删除所有群组 = Rswift.StringResource(key: "删除所有群组", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: English
       ///
-      /// Locales: en
-      static let 英文 = Rswift.StringResource(key: "英文", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 英文 = Rswift.StringResource(key: "英文", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Exit group
       ///
-      /// Locales: en
-      static let 退出群 = Rswift.StringResource(key: "退出群", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 退出群 = Rswift.StringResource(key: "退出群", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Follow system
       ///
-      /// Locales: en
-      static let 跟随系统 = Rswift.StringResource(key: "跟随系统", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 跟随系统 = Rswift.StringResource(key: "跟随系统", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Follow system setting
       ///
-      /// Locales: en
-      static let 选取后将跟随系统设定模式 = Rswift.StringResource(key: "选取后，将跟随系统设定模式", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 选取后将跟随系统设定模式 = Rswift.StringResource(key: "选取后，将跟随系统设定模式", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Forward
       ///
-      /// Locales: en
-      static let 消息转发 = Rswift.StringResource(key: "消息转发", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 消息转发 = Rswift.StringResource(key: "消息转发", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Forward
       ///
-      /// Locales: en
-      static let 转发 = Rswift.StringResource(key: "转发", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 转发 = Rswift.StringResource(key: "转发", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Friday
       ///
-      /// Locales: en
-      static let 星期五 = Rswift.StringResource(key: "星期五", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 星期五 = Rswift.StringResource(key: "星期五", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Friends
       ///
-      /// Locales: en
-      static let 好友 = Rswift.StringResource(key: "好友", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 好友 = Rswift.StringResource(key: "好友", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Group
       ///
-      /// Locales: en
-      static let 群组 = Rswift.StringResource(key: "群组", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 群组 = Rswift.StringResource(key: "群组", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Group chat
       ///
-      /// Locales: en
-      static let 发起群聊 = Rswift.StringResource(key: "发起群聊", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 发起群聊 = Rswift.StringResource(key: "发起群聊", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Group chat
       ///
-      /// Locales: en
-      static let 群聊 = Rswift.StringResource(key: "群聊", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 群聊 = Rswift.StringResource(key: "群聊", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Hide
       ///
-      /// Locales: en
-      static let 隐藏 = Rswift.StringResource(key: "隐藏", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 隐藏 = Rswift.StringResource(key: "隐藏", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Is the latest version
       ///
-      /// Locales: en
-      static let 已是最新版本 = Rswift.StringResource(key: "已是最新版本", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 已是最新版本 = Rswift.StringResource(key: "已是最新版本", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Join group
       ///
-      /// Locales: en
-      static let 加入群 = Rswift.StringResource(key: "加入群", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 加入群 = Rswift.StringResource(key: "加入群", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Language settings
       ///
-      /// Locales: en
-      static let 语言设置 = Rswift.StringResource(key: "语言设置", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 语言设置 = Rswift.StringResource(key: "语言设置", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Light
       ///
-      /// Locales: en
-      static let 白天模式 = Rswift.StringResource(key: "白天模式", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 白天模式 = Rswift.StringResource(key: "白天模式", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Location
       ///
-      /// Locales: en
-      static let 位置 = Rswift.StringResource(key: "位置", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 位置 = Rswift.StringResource(key: "位置", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Mine
       ///
-      /// Locales: en
-      static let 我 = Rswift.StringResource(key: "我", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 我 = Rswift.StringResource(key: "我", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Modify remark name
       ///
-      /// Locales: en
-      static let 修改备注名称 = Rswift.StringResource(key: "修改备注名称", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 修改备注名称 = Rswift.StringResource(key: "修改备注名称", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Monday
       ///
-      /// Locales: en
-      static let 星期一 = Rswift.StringResource(key: "星期一", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 星期一 = Rswift.StringResource(key: "星期一", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Network disconnected
       ///
-      /// Locales: en
-      static let 当前网络已断开 = Rswift.StringResource(key: "当前网络已断开", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 当前网络已断开 = Rswift.StringResource(key: "当前网络已断开", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Personal information
       ///
-      /// Locales: en
-      static let 个人信息 = Rswift.StringResource(key: "个人信息", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 个人信息 = Rswift.StringResource(key: "个人信息", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Please enter...
       ///
-      /// Locales: en
-      static let 请输入 = Rswift.StringResource(key: "请输入...", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 请输入 = Rswift.StringResource(key: "请输入...", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Read all
       ///
-      /// Locales: en
-      static let 全部已读 = Rswift.StringResource(key: "全部已读", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 全部已读 = Rswift.StringResource(key: "全部已读", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Remark name no more than 12 words
       ///
-      /// Locales: en
-      static let 备注名称不超过12个字 = Rswift.StringResource(key: "备注名称不超过12个字", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 备注名称不超过12个字 = Rswift.StringResource(key: "备注名称不超过12个字", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Remark name:
       ///
-      /// Locales: en
-      static let 备注名 = Rswift.StringResource(key: "备注名：", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 备注名 = Rswift.StringResource(key: "备注名：", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Saturday
       ///
-      /// Locales: en
-      static let 星期六 = Rswift.StringResource(key: "星期六", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 星期六 = Rswift.StringResource(key: "星期六", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Save
       ///
-      /// Locales: en
-      static let 保存 = Rswift.StringResource(key: "保存", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 保存 = Rswift.StringResource(key: "保存", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Saving
       ///
-      /// Locales: en
-      static let 正在保存 = Rswift.StringResource(key: "正在保存...", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 正在保存 = Rswift.StringResource(key: "正在保存...", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Scan
       ///
-      /// Locales: en
-      static let 扫一扫 = Rswift.StringResource(key: "扫一扫", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 扫一扫 = Rswift.StringResource(key: "扫一扫", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Send
       ///
-      /// Locales: en
-      static let 发送 = Rswift.StringResource(key: "发送", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 发送 = Rswift.StringResource(key: "发送", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Sending
       ///
-      /// Locales: en
-      static let 发消息 = Rswift.StringResource(key: "发消息", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 发消息 = Rswift.StringResource(key: "发消息", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Session
       ///
-      /// Locales: en
-      static let 会话 = Rswift.StringResource(key: "会话", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 会话 = Rswift.StringResource(key: "会话", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Setting remark name
       ///
-      /// Locales: en
-      static let 设置备注名 = Rswift.StringResource(key: "设置备注名", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 设置备注名 = Rswift.StringResource(key: "设置备注名", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Settings
       ///
-      /// Locales: en
-      static let 设置 = Rswift.StringResource(key: "设置", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 设置 = Rswift.StringResource(key: "设置", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Single chat
       ///
-      /// Locales: en
-      static let 发起单聊 = Rswift.StringResource(key: "发起单聊", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 发起单聊 = Rswift.StringResource(key: "发起单聊", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Star
       ///
-      /// Locales: en
-      static let 赞 = Rswift.StringResource(key: "赞", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 赞 = Rswift.StringResource(key: "赞", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Sunday
       ///
-      /// Locales: en
-      static let 星期日 = Rswift.StringResource(key: "星期日", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 星期日 = Rswift.StringResource(key: "星期日", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Theme mode
       ///
-      /// Locales: en
-      static let 主题模式 = Rswift.StringResource(key: "主题模式", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 主题模式 = Rswift.StringResource(key: "主题模式", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Thursday
       ///
-      /// Locales: en
-      static let 星期四 = Rswift.StringResource(key: "星期四", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 星期四 = Rswift.StringResource(key: "星期四", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Tips
       ///
-      /// Locales: en
-      static let 温馨提示 = Rswift.StringResource(key: "温馨提示", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 温馨提示 = Rswift.StringResource(key: "温馨提示", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Today
       ///
-      /// Locales: en
-      static let 今天 = Rswift.StringResource(key: "今天", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 今天 = Rswift.StringResource(key: "今天", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Transfer
       ///
-      /// Locales: en
-      static let 转账 = Rswift.StringResource(key: "转账", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 转账 = Rswift.StringResource(key: "转账", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Tuesday
       ///
-      /// Locales: en
-      static let 星期二 = Rswift.StringResource(key: "星期二", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 星期二 = Rswift.StringResource(key: "星期二", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Username:
       ///
-      /// Locales: en
-      static let 用户名 = Rswift.StringResource(key: "用户名：", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 用户名 = Rswift.StringResource(key: "用户名：", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Version
       ///
-      /// Locales: en
-      static let 版本 = Rswift.StringResource(key: "版本", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 版本 = Rswift.StringResource(key: "版本", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Version number:
       ///
-      /// Locales: en
-      static let 版本号 = Rswift.StringResource(key: "版本号:", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 版本号 = Rswift.StringResource(key: "版本号:", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Video
       ///
-      /// Locales: en
-      static let 视频 = Rswift.StringResource(key: "视频", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 视频 = Rswift.StringResource(key: "视频", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Voice
       ///
-      /// Locales: en
-      static let 语音 = Rswift.StringResource(key: "语音", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 语音 = Rswift.StringResource(key: "语音", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Wallet
       ///
-      /// Locales: en
-      static let 钱包 = Rswift.StringResource(key: "钱包", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 钱包 = Rswift.StringResource(key: "钱包", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Wechat Moments
       ///
-      /// Locales: en
-      static let 朋友圈 = Rswift.StringResource(key: "朋友圈", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 朋友圈 = Rswift.StringResource(key: "朋友圈", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Wednesday
       ///
-      /// Locales: en
-      static let 星期三 = Rswift.StringResource(key: "星期三", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 星期三 = Rswift.StringResource(key: "星期三", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Yesterday
       ///
-      /// Locales: en
-      static let 昨天 = Rswift.StringResource(key: "昨天", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 昨天 = Rswift.StringResource(key: "昨天", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: You have quit %@ group chat
       ///
-      /// Locales: en
-      static let 你已退出群聊 = Rswift.StringResource(key: "你已退出%@群聊", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en"], comment: nil)
+      /// Locales: en, zh-Hans
+      static let 你已退出群聊 = Rswift.StringResource(key: "你已退出%@群聊", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
 
       /// en translation: Add Friends
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 添加好友(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("添加好友", bundle: hostingBundle, comment: "")
@@ -1707,7 +1707,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Add Friends
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 添加朋友(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("添加朋友", bundle: hostingBundle, comment: "")
@@ -1722,7 +1722,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: After deletion, the session record will also be cleared
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 删除后会话记录也将清除(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("删除后，会话记录也将清除", bundle: hostingBundle, comment: "")
@@ -1737,7 +1737,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Aim the viewfinder at the QR code and it can be scanned automatically
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 将取景框对准二维码即可自动扫描(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("将取景框对准二维码，即可自动扫描", bundle: hostingBundle, comment: "")
@@ -1752,7 +1752,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Album
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 图片(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("图片", bundle: hostingBundle, comment: "")
@@ -1767,7 +1767,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: All unread messages cleared
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 已清除全部未读消息数(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("已清除全部未读消息数", bundle: hostingBundle, comment: "")
@@ -1782,7 +1782,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Are you sure to delete all friends?
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 确定删除全部好友吗(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("确定删除全部好友吗？", bundle: hostingBundle, comment: "")
@@ -1797,7 +1797,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Are you sure to delete all groups?
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 确定删除全部群组吗(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("确定删除全部群组吗？", bundle: hostingBundle, comment: "")
@@ -1812,7 +1812,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Are you sure to delete this friend?
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 确定删除该好友吗(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("确定删除该好友吗？", bundle: hostingBundle, comment: "")
@@ -1827,7 +1827,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Are you sure you want to leave the current group?
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 确定退出当前群组吗(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("确定退出当前群组吗？", bundle: hostingBundle, comment: "")
@@ -1842,7 +1842,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Author GitHub
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 作者github(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("作者github", bundle: hostingBundle, comment: "")
@@ -1857,7 +1857,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Camera
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 拍照(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("拍照", bundle: hostingBundle, comment: "")
@@ -1872,7 +1872,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Cancel
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 取消(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("取消", bundle: hostingBundle, comment: "")
@@ -1887,7 +1887,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Card
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 名片(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("名片", bundle: hostingBundle, comment: "")
@@ -1902,7 +1902,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Chinese
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 简体中文(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("简体中文", bundle: hostingBundle, comment: "")
@@ -1917,7 +1917,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Clear picture cache
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 清除图片缓存(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("清除图片缓存", bundle: hostingBundle, comment: "")
@@ -1932,7 +1932,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Cleared success
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 清除成功(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("清除成功", bundle: hostingBundle, comment: "")
@@ -1947,7 +1947,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Collection
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 收藏(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("收藏", bundle: hostingBundle, comment: "")
@@ -1962,7 +1962,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Comment
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 评论(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("评论", bundle: hostingBundle, comment: "")
@@ -1977,7 +1977,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Confirm
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 确定(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("确定", bundle: hostingBundle, comment: "")
@@ -1992,7 +1992,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Copy
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 复制(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("复制", bundle: hostingBundle, comment: "")
@@ -2005,9 +2005,24 @@ struct R: Rswift.Validatable {
         return NSLocalizedString("复制", bundle: bundle, comment: "")
       }
 
+      /// en translation: Dark
+      ///
+      /// Locales: en, zh-Hans
+      static func 黑夜模式(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("黑夜模式", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "黑夜模式"
+        }
+
+        return NSLocalizedString("黑夜模式", bundle: bundle, comment: "")
+      }
+
       /// en translation: Delete
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 删除(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("删除", bundle: hostingBundle, comment: "")
@@ -2022,7 +2037,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Delete all
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 删除所有好友(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("删除所有好友", bundle: hostingBundle, comment: "")
@@ -2037,7 +2052,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Delete all
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 删除所有群组(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("删除所有群组", bundle: hostingBundle, comment: "")
@@ -2050,24 +2065,9 @@ struct R: Rswift.Validatable {
         return NSLocalizedString("删除所有群组", bundle: bundle, comment: "")
       }
 
-      /// en translation: Drak
-      ///
-      /// Locales: en
-      static func 黑夜模式(preferredLanguages: [String]? = nil) -> String {
-        guard let preferredLanguages = preferredLanguages else {
-          return NSLocalizedString("黑夜模式", bundle: hostingBundle, comment: "")
-        }
-
-        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
-          return "黑夜模式"
-        }
-
-        return NSLocalizedString("黑夜模式", bundle: bundle, comment: "")
-      }
-
       /// en translation: English
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 英文(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("英文", bundle: hostingBundle, comment: "")
@@ -2082,7 +2082,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Exit group
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 退出群(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("退出群", bundle: hostingBundle, comment: "")
@@ -2097,7 +2097,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Follow system
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 跟随系统(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("跟随系统", bundle: hostingBundle, comment: "")
@@ -2112,7 +2112,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Follow system setting
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 选取后将跟随系统设定模式(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("选取后，将跟随系统设定模式", bundle: hostingBundle, comment: "")
@@ -2127,7 +2127,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Forward
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 消息转发(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("消息转发", bundle: hostingBundle, comment: "")
@@ -2142,7 +2142,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Forward
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 转发(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("转发", bundle: hostingBundle, comment: "")
@@ -2157,7 +2157,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Friday
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 星期五(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("星期五", bundle: hostingBundle, comment: "")
@@ -2172,7 +2172,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Friends
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 好友(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("好友", bundle: hostingBundle, comment: "")
@@ -2187,7 +2187,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Group
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 群组(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("群组", bundle: hostingBundle, comment: "")
@@ -2202,7 +2202,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Group chat
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 发起群聊(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("发起群聊", bundle: hostingBundle, comment: "")
@@ -2217,7 +2217,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Group chat
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 群聊(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("群聊", bundle: hostingBundle, comment: "")
@@ -2232,7 +2232,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Hide
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 隐藏(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("隐藏", bundle: hostingBundle, comment: "")
@@ -2247,7 +2247,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Is the latest version
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 已是最新版本(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("已是最新版本", bundle: hostingBundle, comment: "")
@@ -2262,7 +2262,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Join group
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 加入群(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("加入群", bundle: hostingBundle, comment: "")
@@ -2277,7 +2277,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Language settings
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 语言设置(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("语言设置", bundle: hostingBundle, comment: "")
@@ -2292,7 +2292,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Light
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 白天模式(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("白天模式", bundle: hostingBundle, comment: "")
@@ -2307,7 +2307,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Location
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 位置(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("位置", bundle: hostingBundle, comment: "")
@@ -2322,7 +2322,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Mine
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 我(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("我", bundle: hostingBundle, comment: "")
@@ -2337,7 +2337,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Modify remark name
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 修改备注名称(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("修改备注名称", bundle: hostingBundle, comment: "")
@@ -2352,7 +2352,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Monday
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 星期一(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("星期一", bundle: hostingBundle, comment: "")
@@ -2367,7 +2367,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Network disconnected
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 当前网络已断开(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("当前网络已断开", bundle: hostingBundle, comment: "")
@@ -2382,7 +2382,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Personal information
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 个人信息(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("个人信息", bundle: hostingBundle, comment: "")
@@ -2397,7 +2397,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Please enter...
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 请输入(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("请输入...", bundle: hostingBundle, comment: "")
@@ -2412,7 +2412,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Read all
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 全部已读(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("全部已读", bundle: hostingBundle, comment: "")
@@ -2427,7 +2427,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Remark name no more than 12 words
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 备注名称不超过12个字(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("备注名称不超过12个字", bundle: hostingBundle, comment: "")
@@ -2442,7 +2442,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Remark name:
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 备注名(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("备注名：", bundle: hostingBundle, comment: "")
@@ -2457,7 +2457,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Saturday
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 星期六(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("星期六", bundle: hostingBundle, comment: "")
@@ -2472,7 +2472,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Save
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 保存(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("保存", bundle: hostingBundle, comment: "")
@@ -2487,7 +2487,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Saving
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 正在保存(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("正在保存...", bundle: hostingBundle, comment: "")
@@ -2502,7 +2502,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Scan
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 扫一扫(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("扫一扫", bundle: hostingBundle, comment: "")
@@ -2517,7 +2517,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Send
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 发送(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("发送", bundle: hostingBundle, comment: "")
@@ -2532,7 +2532,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Sending
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 发消息(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("发消息", bundle: hostingBundle, comment: "")
@@ -2547,7 +2547,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Session
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 会话(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("会话", bundle: hostingBundle, comment: "")
@@ -2562,7 +2562,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Setting remark name
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 设置备注名(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("设置备注名", bundle: hostingBundle, comment: "")
@@ -2577,7 +2577,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Settings
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 设置(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("设置", bundle: hostingBundle, comment: "")
@@ -2592,7 +2592,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Single chat
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 发起单聊(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("发起单聊", bundle: hostingBundle, comment: "")
@@ -2607,7 +2607,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Star
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 赞(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("赞", bundle: hostingBundle, comment: "")
@@ -2622,7 +2622,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Sunday
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 星期日(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("星期日", bundle: hostingBundle, comment: "")
@@ -2637,7 +2637,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Theme mode
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 主题模式(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("主题模式", bundle: hostingBundle, comment: "")
@@ -2652,7 +2652,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Thursday
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 星期四(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("星期四", bundle: hostingBundle, comment: "")
@@ -2667,7 +2667,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Tips
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 温馨提示(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("温馨提示", bundle: hostingBundle, comment: "")
@@ -2682,7 +2682,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Today
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 今天(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("今天", bundle: hostingBundle, comment: "")
@@ -2697,7 +2697,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Transfer
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 转账(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("转账", bundle: hostingBundle, comment: "")
@@ -2712,7 +2712,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Tuesday
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 星期二(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("星期二", bundle: hostingBundle, comment: "")
@@ -2727,7 +2727,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Username:
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 用户名(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("用户名：", bundle: hostingBundle, comment: "")
@@ -2742,7 +2742,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Version
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 版本(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("版本", bundle: hostingBundle, comment: "")
@@ -2757,7 +2757,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Version number:
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 版本号(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("版本号:", bundle: hostingBundle, comment: "")
@@ -2772,7 +2772,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Video
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 视频(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("视频", bundle: hostingBundle, comment: "")
@@ -2787,7 +2787,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Voice
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 语音(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("语音", bundle: hostingBundle, comment: "")
@@ -2802,7 +2802,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Wallet
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 钱包(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("钱包", bundle: hostingBundle, comment: "")
@@ -2817,7 +2817,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Wechat Moments
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 朋友圈(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("朋友圈", bundle: hostingBundle, comment: "")
@@ -2832,7 +2832,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Wednesday
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 星期三(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("星期三", bundle: hostingBundle, comment: "")
@@ -2847,7 +2847,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: Yesterday
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 昨天(preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           return NSLocalizedString("昨天", bundle: hostingBundle, comment: "")
@@ -2862,7 +2862,7 @@ struct R: Rswift.Validatable {
 
       /// en translation: You have quit %@ group chat
       ///
-      /// Locales: en
+      /// Locales: en, zh-Hans
       static func 你已退出群聊(_ value1: String, preferredLanguages: [String]? = nil) -> String {
         guard let preferredLanguages = preferredLanguages else {
           let format = NSLocalizedString("你已退出%@群聊", bundle: hostingBundle, comment: "")

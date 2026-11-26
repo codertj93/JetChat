@@ -13,9 +13,13 @@ import UIKit
     private unowned var attributesDelegate: BottomPopupAttributesDelegate
     
     override var frameOfPresentedViewInContainerView: CGRect {
-        get {
-            return CGRect(origin: CGPoint(x: 0, y: UIScreen.main.bounds.size.height - attributesDelegate.popupHeight), size: CGSize(width: presentedViewController.view.frame.size.width, height: attributesDelegate.popupHeight))
-        }
+        let containerBounds = containerView?.bounds ?? presentedViewController.view.bounds
+        return CGRect(
+            x: containerBounds.minX,
+            y: containerBounds.maxY - attributesDelegate.popupHeight,
+            width: containerBounds.width,
+            height: attributesDelegate.popupHeight
+        )
     }
     
     private func changeDimmingViewAlphaAlongWithAnimation(to alpha: CGFloat) {
@@ -36,11 +40,13 @@ import UIKit
     }
     
     override func containerViewWillLayoutSubviews() {
+        dimmingView.frame = containerView?.bounds ?? .zero
         presentedView?.frame = frameOfPresentedViewInContainerView
     }
     
     override func presentationTransitionWillBegin() {
         containerView?.insertSubview(dimmingView, at: 0)
+        dimmingView.frame = containerView?.bounds ?? .zero
         changeDimmingViewAlphaAlongWithAnimation(to: attributesDelegate.popupDimmingViewAlpha)
     }
     
@@ -62,7 +68,8 @@ import UIKit
 private extension BottomPopupPresentationController {
     func setupDimmingView() {
         dimmingView = UIView()
-        dimmingView.frame = CGRect(origin: .zero, size: UIScreen.main.bounds.size)
+        dimmingView.frame = containerView?.bounds ?? .zero
+        dimmingView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         dimmingView.backgroundColor = UIColor.black.withAlphaComponent(0)
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
         let swipeGesture = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipe(_:)))

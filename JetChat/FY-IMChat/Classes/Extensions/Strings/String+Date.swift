@@ -209,6 +209,13 @@ extension String {
     }
 }
 
+extension Date {
+    /// 生成数据库统一使用的秒级时间字符串。
+    var fyTimestampString: String {
+        SharedDateFormatters.standard.string(from: self)
+    }
+}
+
 // MARK: - 当前时间比较
 
 extension String {

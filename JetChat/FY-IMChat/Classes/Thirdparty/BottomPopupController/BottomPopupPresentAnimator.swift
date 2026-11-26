@@ -20,10 +20,16 @@ final class BottomPopupPresentAnimator: NSObject, UIViewControllerAnimatedTransi
     }
     
     func animateTransition(using transitionContext: UIViewControllerContextTransitioning) {
-        let toVC = transitionContext.viewController(forKey: .to)!
+        guard let toVC = transitionContext.viewController(forKey: .to) else {
+            transitionContext.completeTransition(false)
+            return
+        }
         transitionContext.containerView.addSubview(toVC.view)
         let presentFrame = transitionContext.finalFrame(for: toVC)
-        let initialFrame = CGRect(origin: CGPoint(x: 0, y: UIScreen.main.bounds.size.height), size: presentFrame.size)
+        let initialFrame = CGRect(
+            origin: CGPoint(x: presentFrame.minX, y: transitionContext.containerView.bounds.maxY),
+            size: presentFrame.size
+        )
         toVC.view.frame = initialFrame
         UIView.animate(withDuration: transitionDuration(using: transitionContext), animations: {
             toVC.view.frame = presentFrame

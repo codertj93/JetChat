@@ -331,15 +331,27 @@ extension FYChatBaseViewController: ChatKeyboardViewDelegate {
 
     private func reloadChatData(_ msgItem: FYMessageItem) {
         isSended = true
+        let insertionIndex = dataSource.count
         dataSource.append(msgItem)
         viewModel?.dataSource.accept(dataSource)
-        DispatchQueue.main.async {
-            self.plainTabView.reloadData {
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            let expectedCount = insertionIndex + 1
+            guard self.dataSource.count == expectedCount else {
+                self.plainTabView.reloadData()
+                return
+            }
+
+            let indexPath = IndexPath(row: insertionIndex, section: 0)
+            self.plainTabView.performBatchUpdates {
+                self.plainTabView.insertRows(at: [indexPath], with: .automatic)
+            } completion: { _ in
                 self.syncTableViewWithKeyboardTop(self.keyboardView.y)
                 self.scrollToBottom(true)
-                self.beginCacheMessage(msgItem)
             }
         }
+        beginCacheMessage(msgItem)
         saveWidgetData(item: msgItem)
     }
 }
@@ -380,26 +392,44 @@ extension FYChatBaseViewController {
 extension FYChatBaseViewController {
 
     func beginCacheMessage(_ object: FYMessageItem) {
-        FYDBQueryHelper.shared.insertFromMessage(object)
+        guard let chat = chatModel, let uid = chat.uid else {
+            FYDBQueryHelper.shared.insertFromMessage(object)
+            return
+        }
 
-        // 当前用户正处于该聊天室中，会话未读数始终清零并通知会话列表刷新
-        if let uid = chatModel?.uid, let chat = chatModel {
-            chat.unReadCount = 0
-            FYDBQueryHelper.shared.updateFromChatModel(chat, uid: uid)
-            NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
+        chat.unReadCount = 0
+        let chatSnapshot = FYMessageChatModel()
+        chatSnapshot.identifier = chat.identifier
+        chatSnapshot.uid = chat.uid
+        chatSnapshot.name = chat.name
+        chatSnapshot.avatar = chat.avatar
+        chatSnapshot.isShowName = chat.isShowName
+        chatSnapshot.chatType = chat.chatType
+        chatSnapshot.unReadCount = 0
+        chatSnapshot.nickName = chat.nickName
+
+        DispatchQueue.global(qos: .utility).async {
+            FYDBQueryHelper.shared.insertFromMessage(object)
+            FYDBQueryHelper.shared.updateFromChatModel(chatSnapshot, uid: uid)
         }
     }
 
     func loadCacheData(_ toBottom: Bool = true) {
-        if let chatId = chatModel?.uid {
-            dataSource = FYDBQueryHelper.shared.qureyFromMessagesWithChatId(chatId)
-            viewModel?.dataSource.accept(dataSource)
+        guard let chatId = chatModel?.uid else {
+            plainTabView.reloadData()
+            return
         }
 
-        plainTabView.reloadData()
-        if toBottom {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let messages = FYDBQueryHelper.shared.qureyFromMessagesWithChatId(chatId)
             DispatchQueue.main.async {
-                self.scrollToBottom(false)
+                guard let self = self, self.chatModel?.uid == chatId else { return }
+                self.dataSource = messages
+                self.viewModel?.dataSource.accept(messages)
+                self.plainTabView.reloadData()
+                if toBottom {
+                    self.scrollToBottom(false)
+                }
             }
         }
     }
@@ -419,17 +449,29 @@ extension FYChatBaseViewController: UITableViewDataSource {
         }
         switch model.msgType {
         case 1:
-            let textCell = tableView.dequeueReusableCell(withIdentifier: kTextMessageCellIdentifier) as! FYTextMessageCell
+            guard let textCell = tableView.dequeueReusableCell(
+                withIdentifier: kTextMessageCellIdentifier
+            ) as? FYTextMessageCell else {
+                return UITableViewCell()
+            }
             textCell.delegate = self
             configureCellModel(cell: textCell, at: indexPath)
             return textCell
         case 2:
-            let imageCell = tableView.dequeueReusableCell(withIdentifier: kImageMessageCellIdentifier) as! FYImageMessageCell
+            guard let imageCell = tableView.dequeueReusableCell(
+                withIdentifier: kImageMessageCellIdentifier
+            ) as? FYImageMessageCell else {
+                return UITableViewCell()
+            }
             configureCellModel(cell: imageCell, at: indexPath)
             imageCell.delegate = self
             return imageCell
         case 3:
-            let videoCell = tableView.dequeueReusableCell(withIdentifier: kVideoMessageCellIdentifier) as! FYVideoMessageCell
+            guard let videoCell = tableView.dequeueReusableCell(
+                withIdentifier: kVideoMessageCellIdentifier
+            ) as? FYVideoMessageCell else {
+                return UITableViewCell()
+            }
             configureCellModel(cell: videoCell, at: indexPath)
             videoCell.delegate = self
             return videoCell
@@ -442,31 +484,8 @@ extension FYChatBaseViewController: UITableViewDataSource {
         guard let model = dataSource[safe: indexPath.row] else {
             return 0.01
         }
-        switch model.msgType {
-        case 1:
-            // 纯 Swift 确定性高度计算
-            let maxBubbleTextWidth: CGFloat = isIPhoneDuoUnfolded ? min(kScreenW * 0.58, 420.0) : (kScreenW * 0.55)
-            let font = UIFont.systemFont(ofSize: 15)
-            let textHeight: CGFloat
-            if let asText = ChatFindEmotion.shared.buildAttributedText(text: model.message, font: font) {
-                let rect = asText.value.boundingRect(
-                    with: CGSize(width: maxBubbleTextWidth, height: .greatestFiniteMagnitude),
-                    options: [.usesLineFragmentOrigin, .usesFontLeading],
-                    context: nil
-                )
-                textHeight = ceil(rect.height) + 8
-            } else {
-                textHeight = (model.message ?? "").textSize(maxBubbleTextWidth, font: font).height + 8
-            }
-            let topHeaderHeight: CGFloat = (model.sendType == 0) ? 48.0 : 68.0
-            return max(80.0, topHeaderHeight + textHeight + 18.0)
-        case 2, 3:
-            let availableWidth = view.bounds.width > 0 ? view.bounds.width : kScreenW
-            let mediaSize = FYMediaLayout.displaySize(imageURL: model.image, availableWidth: availableWidth)
-            return FYMediaLayout.rowHeight(mediaHeight: mediaSize.height, sendType: model.sendType)
-        default:
-            return 0.01
-        }
+        let availableWidth = view.bounds.width > 0 ? view.bounds.width : kScreenW
+        return FYMessageRowLayout.rowHeight(for: model, availableWidth: availableWidth)
     }
 
     func configureCellModel(cell: UITableViewCell, at indexPath: IndexPath) {

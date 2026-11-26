@@ -271,8 +271,7 @@ extension UIView {
         }
 
         let gradientLayer = CAGradientLayer()
-        let sizeWidth = UIScreen.main.bounds.size.width
-        gradientLayer.frame = CGRect(x: 0, y: 0, width: sizeWidth, height: self.height)
+        gradientLayer.frame = bounds
         gradientLayer.startPoint = CGPoint(x: -0.03, y: -0.1)
         gradientLayer.endPoint = CGPoint(x: 0.96, y: 0.96)
         gradientLayer.locations = [0, 1.0]
@@ -290,8 +289,7 @@ extension UIView {
                       UIColor.colorWithHexStr("185DFF").cgColor]
 
         let gradientLayer = CAGradientLayer()
-        let sizeWidth = UIScreen.main.bounds.size.width
-        gradientLayer.frame = CGRect(x: 0, y: 0, width: sizeWidth, height: self.height)
+        gradientLayer.frame = bounds
         gradientLayer.startPoint = CGPoint(x: 0, y: 0)
         gradientLayer.endPoint = CGPoint(x: 0.93, y: 0.92)
         gradientLayer.locations = [0, 1.0]

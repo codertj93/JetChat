@@ -38,11 +38,17 @@ class CommentContentCell: UITableViewCell {
         return lb
     }()
 
-    var comment: FYCommentInfo! {
+    var comment: FYCommentInfo? {
         didSet {
+            guard let comment = comment else {
+                avatarImageView.image = nil
+                titleBtn.setTitle(nil, for: .normal)
+                contentLabel.text = nil
+                return
+            }
             avatarImageView.setImageWithURL(
                 comment.avatar_url,
-                placeholder: R.image.ic_avatar_placeholder()!,
+                placeholder: R.image.ic_avatar_placeholder() ?? UIImage(),
                 style: .avatar
             )
             titleBtn.setTitle(comment.person, for: .normal)

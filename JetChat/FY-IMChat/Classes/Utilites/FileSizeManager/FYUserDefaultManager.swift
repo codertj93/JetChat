@@ -17,7 +17,6 @@ class FYUserDefaultManager: NSObject {
     ///   - key: 存储数据对应的key
     class func saveObject(_ object: Any, key: String) {
         UserDefaults.standard.setValue(object, forKey: key)
-        UserDefaults.standard.synchronize()
     }
 
     
@@ -32,7 +31,6 @@ class FYUserDefaultManager: NSObject {
     class func saveWidgetObject(_ object: Any, widgetKey: String = "widgetKey", suiteName: String = "group.com.jetchat.2022.JetChatWidget") {
         let userDefaults = UserDefaults(suiteName: suiteName)
         userDefaults?.set(object, forKey: widgetKey)
-        userDefaults?.synchronize()
     }
     
     class func readWidgetObject(_ widgetKey: String = "widgetKey", suiteName: String = "group.com.jetchat.2022.JetChatWidget") -> Any? {

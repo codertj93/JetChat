@@ -60,7 +60,7 @@ extension NineImageView: UICollectionViewDataSource, UICollectionViewDelegateFlo
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        print("图片预览\(indexPath)")
+        fyLogDebug("打开朋友圈九宫格预览，索引：\(indexPath.item)")
 
         guard !images.isEmpty else { return }
         if let cell = collectionView.cellForItem(at: indexPath) as? NineImageViewCell {

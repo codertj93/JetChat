@@ -157,11 +157,6 @@ open class FYLabel: UILabel {
         guard let touch = touches.first else {return}
         onTouch(touch)
     }
-    open override var canBecomeFirstResponder: Bool { return true }
-    
-    open override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
-        return performAction(action, sender: sender)
-    }
     /// 是否允许长按复制
     var enableLongPress: Bool? {
         didSet {
@@ -177,6 +172,8 @@ open class FYLabel: UILabel {
     fileprivate lazy var longPress: UILongPressGestureRecognizer = {
         return UILongPressGestureRecognizer(target: self, action: #selector(longPressAction(_:)))
     }()
+
+    fileprivate lazy var editMenuInteraction = UIEditMenuInteraction(delegate: self)
 }
 // MARK: - init
 fileprivate extension FYLabel {
@@ -188,6 +185,7 @@ fileprivate extension FYLabel {
         textContainer.lineFragmentPadding = 0
         textContainer.lineBreakMode = .byWordWrapping
         isUserInteractionEnabled = true
+        addInteraction(editMenuInteraction)
         enableLongPress = true
     }
     func updateTextStorage(updateString: Bool = true) {
@@ -414,32 +412,40 @@ fileprivate extension FYLabel {
         guard sender.state == .began else {
             return
         }
-        becomeFirstResponder()
-
-        let menuController = UIMenuController.shared
-        let copyItem = UIMenuItem(title: "复制", action: #selector(copyText))
-        var items = [copyItem]
-        if showFavor != nil {
-            items.append(UIMenuItem(title: "收藏", action: #selector(favor)))
-        }
-        menuController.menuItems = items
-        // 设置菜单控制器点击区域为当前控件 bounds
-        menuController.setTargetRect(bounds, in: self)
-        menuController.setMenuVisible(true, animated: true)
-
+        let configuration = UIEditMenuConfiguration(
+            identifier: nil,
+            sourcePoint: sender.location(in: self)
+        )
+        editMenuInteraction.presentEditMenu(with: configuration)
     }
-    @objc func copyText() {
+    func copyText() {
         UIPasteboard.general.string = self.text
     }
-    @objc func favor() {
+    func favor() {
         showFavor?()
     }
-    @objc func performAction(_ action: Selector, sender: Any?) -> Bool {
-        switch action {
-        case #selector(copyText), #selector(favor):
-            return true
-        default:
-            return false
+}
+
+extension FYLabel: UIEditMenuInteractionDelegate {
+    public func editMenuInteraction(
+        _ interaction: UIEditMenuInteraction,
+        menuFor configuration: UIEditMenuConfiguration,
+        defaultMenu: UIMenu?
+    ) -> UIMenu? {
+        var actions = [
+            UIAction(title: "复制".rLocalized(), image: UIImage(systemName: "doc.on.doc")) {
+                [weak self] _ in
+                self?.copyText()
+            }
+        ]
+        if showFavor != nil {
+            actions.append(
+                UIAction(title: "收藏".rLocalized(), image: UIImage(systemName: "star")) {
+                    [weak self] _ in
+                    self?.favor()
+                }
+            )
         }
+        return UIMenu(children: actions)
     }
 }

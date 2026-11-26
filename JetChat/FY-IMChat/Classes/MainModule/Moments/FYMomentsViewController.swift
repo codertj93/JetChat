@@ -30,7 +30,9 @@ class FYMomentsViewController: FYBaseIGListViewController {
     fileprivate var contentOffset: NSObjectProtocol?
     fileprivate var push: NSObjectProtocol?
     fileprivate var openURL: NSObjectProtocol?
-    fileprivate var page: Int = 1
+    private var isLoadingMoments = false
+    private var hasReachedLastPage = false
+    private let feedLoader: FYMomentFeedLoading = FYMomentFeedLoader()
 
     private lazy var momentNavBar: FYMomentNavBar = {
         let nav = FYMomentNavBar(frame: CGRect(x: 0, y: 0, width: kScreenW, height: kNavigaH))
@@ -84,35 +86,62 @@ class FYMomentsViewController: FYBaseIGListViewController {
     }
 
     private func addRefreshing() {
-
-        collectionView.mj_header = FYMomentsHeaderRefresh(refreshingBlock: {[weak self] in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                self?.collectionView.mj_header?.endRefreshing()
-            }
+        collectionView.mj_header = FYMomentsHeaderRefresh(refreshingBlock: { [weak self] in
+            self?.hasReachedLastPage = false
+            self?.loadData("moments1", replacing: true)
         })
 
-        collectionView.mj_footer = MJRefreshAutoNormalFooter(refreshingBlock: {[weak self] in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                self?.loadData("moments2")
-                self?.collectionView.mj_footer?.endRefreshing()
+        collectionView.mj_footer = MJRefreshAutoNormalFooter(refreshingBlock: { [weak self] in
+            guard let self = self else { return }
+            guard !self.hasReachedLastPage else {
+                self.collectionView.mj_footer?.endRefreshingWithNoMoreData()
+                return
             }
+            self.loadData("moments2", replacing: false)
         })
     }
 
-    private func loadData(_ resource: String = "moments1") {
-        guard let url = Bundle.main.url(forResource: resource, withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let jsonArray = (try? JSONSerialization.jsonObject(with: data, options: .mutableContainers)) as? NSArray,
-              let modelArray = [FYMomentInfo].deserialize(from: jsonArray) else {
-            print("decode failure")
+    private func loadData(_ resource: String = "moments1", replacing: Bool = true) {
+        guard !isLoadingMoments else {
+            collectionView.mj_header?.endRefreshing()
+            collectionView.mj_footer?.endRefreshing()
             return
         }
-        for info in modelArray.compactMap({ $0 }) {
-            nextMomentSeedId += 1
-            info.id = nextMomentSeedId
-            self.objects.append(info)
+
+        isLoadingMoments = true
+        Task { @MainActor [weak self] in
+            guard let self = self else { return }
+
+            defer {
+                self.isLoadingMoments = false
+                self.collectionView.mj_header?.endRefreshing()
+                if self.hasReachedLastPage {
+                    self.collectionView.mj_footer?.endRefreshingWithNoMoreData()
+                } else {
+                    self.collectionView.mj_footer?.endRefreshing()
+                }
+            }
+
+            do {
+                let modelArray = try await feedLoader.load(resource: resource)
+                if replacing {
+                    objects.removeAll(keepingCapacity: true)
+                    nextMomentSeedId = 1000
+                }
+
+                modelArray.forEach { info in
+                    self.nextMomentSeedId += 1
+                    info.id = self.nextMomentSeedId
+                    self.objects.append(info)
+                }
+                hasReachedLastPage = resource == "moments2"
+                requestAdapterUpdate(animated: !replacing)
+            } catch is CancellationError {
+                return
+            } catch {
+                fyLogError("朋友圈加载失败：\(error.localizedDescription)")
+            }
         }
-        requestAdapterUpdate(animated: true)
     }
 }
 

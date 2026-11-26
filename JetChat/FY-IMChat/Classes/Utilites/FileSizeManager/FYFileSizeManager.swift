@@ -29,7 +29,7 @@ class FYFileSizeManager: NSObject {
                 let size = (attr[FileAttributeKey.size] as? UInt64) ?? 0
                 return size
             } catch {
-                print("error :\(error)")
+                fyLogError("统计缓存目录失败：\(error.localizedDescription)")
                 return 0
             }
         }
@@ -77,7 +77,7 @@ class FYFileSizeManager: NSObject {
             do {
                 try FileManager.default.removeItem(atPath: uniquePath)
             } catch {
-                print("error:\(error)")
+                fyLogError("清理缓存目录失败：\(error.localizedDescription)")
             }
         }
     }
@@ -100,7 +100,7 @@ class FYFileSizeManager: NSObject {
                 callback(dataSize)
 
             case .failure(let error):
-                print("统计图片缓存失败", error)
+                fyLogError("统计图片缓存失败：\(error.localizedDescription)")
                 callback("0M")
             }
         }

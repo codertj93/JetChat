@@ -12,7 +12,9 @@ import AVFoundation
 class ScanQRCodeViewController: UIViewController {
 
     final let borderW = CGFloat(240)
-    final let borderY = (UIScreen.main.bounds.size.height - 240) * 0.5;
+    private var borderY: CGFloat {
+        max(0, (view.bounds.height - borderW) * 0.5)
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -38,34 +40,44 @@ class ScanQRCodeViewController: UIViewController {
             return
         }
 
-        previewLayer.frame = view.frame
+        previewLayer.frame = view.bounds
         view.layer.addSublayer(previewLayer)
         session.startRunning()
 
-        let borderView = UIImageView(frame: CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW))
-        borderView.image = UIImage(named: "icon_qrc_border")
         view.addSubview(borderView)
-
-        qrcLine = UIImageView(frame: CGRect(x: (view.width - 190) / 2, y: borderY, width: 190, height: 6))
-        qrcLine.image = UIImage(named: "icon_qrc_line")
         view.addSubview(qrcLine)
-
-        let imageView = UIImageView(frame: view.frame)
-        imageView.image = _getBackgroundImage()
-        view.addSubview(imageView)
-
-        let tipsLabel = UILabel(frame: CGRect(x: 10, y: borderY + borderW + 17.5, width: view.width - 20, height: 20))
-        tipsLabel.font = UIFont.systemFont(ofSize: 14)
-        tipsLabel.text = "将取景框对准二维码，即可自动扫描".rLocalized()
-        tipsLabel.textColor = .appThemeHexColor()
-        tipsLabel.textAlignment = .center
-        tipsLabel.numberOfLines = 2
+        view.addSubview(maskImageView)
         view.addSubview(tipsLabel)
+        layoutScannerOverlay()
 
         NotificationCenter.default.addObserver(self, selector: #selector(startQRCAnimate), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
 
-    var qrcLine: UIImageView!
+    private lazy var borderView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.image = UIImage(named: "icon_qrc_border")
+        return imageView
+    }()
+
+    private lazy var qrcLine: UIImageView = {
+        let imageView = UIImageView()
+        imageView.image = UIImage(named: "icon_qrc_line")
+        return imageView
+    }()
+
+    private lazy var maskImageView = UIImageView()
+    private var lastMaskSize: CGSize = .zero
+
+    private lazy var tipsLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 14)
+        label.text = "将取景框对准二维码，即可自动扫描".rLocalized()
+        label.textColor = .appThemeHexColor()
+        label.textAlignment = .center
+        label.numberOfLines = 2
+        return label
+    }()
+
     var isStopAnimate = false
 
     override func viewWillAppear(_ animated: Bool) {
@@ -88,12 +100,13 @@ class ScanQRCodeViewController: UIViewController {
         session.stopRunning()
         navigationController?.navigationBar.setBackgroundImage(nil, for: .default)
         navigationController?.navigationBar.shadowImage = nil
-        self.qrcLine?.layer.removeAllAnimations()
+        self.qrcLine.layer.removeAllAnimations()
     }
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
-
+        previewLayer.frame = view.bounds
+        layoutScannerOverlay()
     }
 
     deinit {
@@ -108,7 +121,7 @@ class ScanQRCodeViewController: UIViewController {
             guard let device = device else { return AVCaptureSession() }
             input = try AVCaptureDeviceInput(device: device)
         } catch {
-            print(error)
+            fyLogError("二维码扫描配置失败：\(error.localizedDescription)")
         }
         if let input = input {
             session.addInput(input)
@@ -132,8 +145,7 @@ class ScanQRCodeViewController: UIViewController {
             return nil
         }
         ctx.setFillColor(red: 0, green: 0, blue: 0, alpha: 0.5)
-        let screenSize = UIScreen.main.bounds.size
-        var drawRect = CGRect(x: 0, y: 0, width: screenSize.width, height: screenSize.height)
+        var drawRect = view.bounds
         ctx.fill(drawRect)
         drawRect = CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW)
         ctx.clear(drawRect)
@@ -142,10 +154,37 @@ class ScanQRCodeViewController: UIViewController {
         return image
     }
 
+    private func layoutScannerOverlay() {
+        let borderFrame = CGRect(
+            x: (view.bounds.width - borderW) * 0.5,
+            y: borderY,
+            width: borderW,
+            height: borderW
+        )
+        borderView.frame = borderFrame
+        qrcLine.frame = CGRect(
+            x: (view.bounds.width - 190) * 0.5,
+            y: borderY,
+            width: 190,
+            height: 6
+        )
+        maskImageView.frame = view.bounds
+        if view.bounds.size != lastMaskSize {
+            lastMaskSize = view.bounds.size
+            maskImageView.image = _getBackgroundImage()
+        }
+        tipsLabel.frame = CGRect(
+            x: 10,
+            y: borderFrame.maxY + 17.5,
+            width: max(0, view.bounds.width - 20),
+            height: 40
+        )
+    }
+
     var isAnimating = false
 
     @objc func startQRCAnimate() {
-        if isStopAnimate || isAnimating || qrcLine == nil {
+        if isStopAnimate || isAnimating {
             return
         }
         isAnimating = true
@@ -175,7 +214,9 @@ extension ScanQRCodeViewController: AVCaptureMetadataOutputObjectsDelegate {
             }
 
             let barCodeObject = previewLayer.transformedMetadataObject(for: object)
-            let frame = barCodeObject!.bounds
+            guard let frame = barCodeObject?.bounds else {
+                return
+            }
 
             let validFrame = CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW)
             if frame.origin.x < validFrame.origin.x || frame.origin.x + frame.size.width > validFrame.origin.x + validFrame.size.width {
@@ -230,7 +271,7 @@ extension ScanQRCodeViewController: AVCaptureMetadataOutputObjectsDelegate {
             do {
                 return try JSONSerialization.jsonObject(with: data, options: [JSONSerialization.ReadingOptions.init(rawValue: 0)]) as? [String:AnyObject]
             } catch let error as NSError {
-                print(error)
+                fyLogError("二维码内容解析失败：\(error.localizedDescription)")
             }
         }
         return nil

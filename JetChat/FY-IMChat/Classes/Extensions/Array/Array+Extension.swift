@@ -16,14 +16,25 @@ extension Array {
     }
     
     func toJSONString() -> String {
-        let data = try? JSONSerialization.data(withJSONObject: self, options: JSONSerialization.WritingOptions.prettyPrinted)
-        let strJson = NSString(data: data!, encoding: String.Encoding.utf8.rawValue)
-        return strJson! as String
+        guard JSONSerialization.isValidJSONObject(self),
+              let data = try? JSONSerialization.data(
+                withJSONObject: self,
+                options: .prettyPrinted
+              ) else {
+            return "[]"
+        }
+        return String(data: data, encoding: .utf8) ?? "[]"
     }
     
     func toData() -> Data {
-        let data = try? JSONSerialization.data(withJSONObject: self, options: JSONSerialization.WritingOptions.prettyPrinted)
-        return data!
+        guard JSONSerialization.isValidJSONObject(self),
+              let data = try? JSONSerialization.data(
+                withJSONObject: self,
+                options: .prettyPrinted
+              ) else {
+            return Data("[]".utf8)
+        }
+        return data
     }
 }
 

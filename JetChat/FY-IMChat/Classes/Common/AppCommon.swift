@@ -9,6 +9,7 @@
 import UIKit
 import Reachability
 import SnapKit
+import OSLog
 
 // MARK: - 动态屏幕与安全区度量引擎（全面适配 iPhone Duo 折叠/展开双屏与多窗口 Resizable Scene）
 
@@ -110,11 +111,34 @@ var kCurrentWindow: UIWindow? {
     return kActiveWindow
 }
 
-// MARK: - 自定义打印日志
+// MARK: - 结构化日志
+
+private let fyApplicationLogger = Logger(
+    subsystem: Bundle.main.bundleIdentifier ?? "JetChat",
+    category: "Application"
+)
+
+/// 输出错误级日志，用于数据库、网络和不可恢复业务错误。
+func fyLogError(_ message: @autoclosure () -> String) {
+    let renderedMessage = message()
+    fyApplicationLogger.error("\(renderedMessage, privacy: .public)")
+}
+
+/// 输出关键业务状态，避免正式包依赖控制台打印。
+func fyLogInfo(_ message: @autoclosure () -> String) {
+    let renderedMessage = message()
+    fyApplicationLogger.info("\(renderedMessage, privacy: .public)")
+}
+
+/// 输出调试信息；OSLog 会按系统配置自动控制落盘开销。
+func fyLogDebug(_ message: @autoclosure () -> String) {
+    let renderedMessage = message()
+    fyApplicationLogger.debug("\(renderedMessage, privacy: .public)")
+}
+
+// 兼容旧调用点，逐步替换后仍保留统一出口。
 func printLog<T>(_ message: T, fileName: String = #file, methodName: String = #function, lineNumber: Int = #line) {
-    #if DEBUG
-    print("方法:\(methodName)\n行号:\(lineNumber)\n打印信息:\(message)")
-    #endif
+    fyLogDebug("\(methodName)#\(lineNumber): \(String(describing: message))")
 }
 
 // MARK: - 系统信息相关
