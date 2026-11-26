@@ -94,9 +94,7 @@ xcodebuild \
 
 当前工程已覆盖 iPhone 17 Pro 与 iPhone Duo（iOS 27.2）的启动、导航、朋友圈、折叠、半展开和展开态切换验证。
 
-## 分支策略
-
-项目当前只保留 `master` 一个长期开发分支。功能修复、重构和文档更新都直接提交到 `master`，不再创建 Codex 或临时功能分支。
+## 代码同步
 
 ```bash
 git fetch origin
@@ -130,6 +128,23 @@ https://github.com/codertj93/JetChat
 | 夜间模式 | 白天模式 |
 | --- | --- |
 | ![夜间模式](ScreenShot/DarkTheme.png) | ![白天模式](ScreenShot/LightTheme.png) |
+
+## iPhone Duo
+
+<table>
+  <tr>
+    <th align="center">闭合态</th>
+    <th align="center">展开态</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="ScreenShot/DuoClosed.jpg" width="230" alt="iPhone Duo 闭合态" />
+    </td>
+    <td align="center">
+      <img src="ScreenShot/DuoExpanded.jpg" width="460" alt="iPhone Duo 展开态" />
+    </td>
+  </tr>
+</table>
 
 ## License
 
