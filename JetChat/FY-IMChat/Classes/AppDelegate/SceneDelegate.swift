@@ -22,6 +22,13 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: windowScene)
         AppDelegate.app.setupViewController(in: window)
         self.window = window
+
+        if let widgetURL = connectionOptions.urlContexts.first?.url {
+            // 冷启动时系统通过 connectionOptions 下发 Widget 深链，延后一拍等待根视图完成布局。
+            DispatchQueue.main.async {
+                AppDelegate.app.handleOpenURL(widgetURL)
+            }
+        }
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {

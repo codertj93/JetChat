@@ -116,8 +116,6 @@
 		4C509CB728267AE700CE66DF /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4C509CB628267AE700CE66DF /* SwiftUI.framework */; };
 		4C509CBA28267AE700CE66DF /* JetChatWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C509CB928267AE700CE66DF /* JetChatWidget.swift */; };
 		4C509CBD28267AEA00CE66DF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4C509CBC28267AEA00CE66DF /* Assets.xcassets */; };
-		4C509CBF28267AEA00CE66DF /* JetChatWidget.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = 4C509CBB28267AE700CE66DF /* JetChatWidget.intentdefinition */; };
-		4C509CC028267AEA00CE66DF /* JetChatWidget.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = 4C509CBB28267AE700CE66DF /* JetChatWidget.intentdefinition */; };
 		4C509CC328267AEA00CE66DF /* JetChatWidgetExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 4C509CB328267AE700CE66DF /* JetChatWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4C509CCA2826817A00CE66DF /* FYUserDefaultManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C509CC92826817A00CE66DF /* FYUserDefaultManager.swift */; };
 		4C5579622817C3C3006D8A09 /* ActivityIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5579612817C3C3006D8A09 /* ActivityIndicator.swift */; };
@@ -344,7 +342,6 @@
 		4C509CB428267AE700CE66DF /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		4C509CB628267AE700CE66DF /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		4C509CB928267AE700CE66DF /* JetChatWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JetChatWidget.swift; sourceTree = "<group>"; };
-		4C509CBB28267AE700CE66DF /* JetChatWidget.intentdefinition */ = {isa = PBXFileReference; lastKnownFileType = file.intentdefinition; path = JetChatWidget.intentdefinition; sourceTree = "<group>"; };
 		4C509CBC28267AEA00CE66DF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4C509CBE28267AEA00CE66DF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		4C509CC828267B1A00CE66DF /* JetChatWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = JetChatWidgetExtension.entitlements; sourceTree = "<group>"; };
@@ -923,7 +920,6 @@
 			isa = PBXGroup;
 			children = (
 				4C509CB928267AE700CE66DF /* JetChatWidget.swift */,
-				4C509CBB28267AE700CE66DF /* JetChatWidget.intentdefinition */,
 				4C509CBC28267AEA00CE66DF /* Assets.xcassets */,
 				4C509CBE28267AEA00CE66DF /* Info.plist */,
 			);
@@ -1702,7 +1698,6 @@
 				4C75A4462817D0F400E9EF54 /* FYVideoMessageCell.swift in Sources */,
 				27434018238D70D5004D5E3D /* ErrorTracker.swift in Sources */,
 				4CF27C1A281CF04B00DBD7EC /* FYDarkTheme.swift in Sources */,
-				4C509CC028267AEA00CE66DF /* JetChatWidget.intentdefinition in Sources */,
 				4C4A1A282818DABA00CDD3B1 /* BottomPopupViewController.swift in Sources */,
 				4C15484E28362BDA00AD7400 /* WCDataBaseTable.swift in Sources */,
 				4C75A4402817D0F400E9EF54 /* FYChatBaseViewController.swift in Sources */,
@@ -1746,7 +1741,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4C509CBF28267AEA00CE66DF /* JetChatWidget.intentdefinition in Sources */,
 				4C509CBA28267AE700CE66DF /* JetChatWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

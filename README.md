@@ -19,7 +19,7 @@ JetChat 是一个使用 Swift 5 构建的即时聊天示例工程，包含单聊
 - SQLite/WCDB 本地消息与会话缓存
 - 白天、黑夜和跟随系统主题
 - 中英文语言切换
-- Widget 最近聊天展示
+- Widget 最近聊天小/中尺寸布局，支持未读状态、隐私保护与点击直达会话
 - iPhone 与 iPhone Duo 折叠、半展开和展开态自适应
 
 ## 技术栈
@@ -69,6 +69,7 @@ JetChat/
 │   ├── Assets.xcassets/         # 图片与演示资源
 │   └── Info.plist
 ├── LocalPods/                   # 本地 R.swift Pod 源码
+├── JetChatWidget/               # Widget 小组件
 ├── FY-IMChatTests/              # 单元测试
 ├── FY-IMChatUITests/            # UI 测试
 └── Podfile
@@ -128,6 +129,25 @@ https://github.com/codertj93/JetChat
 | 夜间模式 | 白天模式 |
 | --- | --- |
 | ![夜间模式](ScreenShot/DarkTheme.png) | ![白天模式](ScreenShot/LightTheme.png) |
+
+## Widget
+
+Widget 使用 App Group 同步最近聊天，支持小号和中号尺寸。点击组件后通过 `jetchat://chat?chatId=<id>` 直接进入目标会话，聊天内容在锁屏隐私场景下自动隐藏。
+
+<table>
+  <tr>
+    <th align="center">小号与中号组件</th>
+    <th align="center">点击直达聊天</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="ScreenShot/WidgetHome.png" width="230" alt="iPhone Widget 小号与中号组件" />
+    </td>
+    <td align="center">
+      <img src="ScreenShot/WidgetChat.png" width="230" alt="点击 Widget 后直达会话" />
+    </td>
+  </tr>
+</table>
 
 ## iPhone Duo
 

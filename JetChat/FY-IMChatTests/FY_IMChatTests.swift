@@ -39,6 +39,16 @@ class FY_IMChatTests: XCTestCase {
         XCTAssertNotNil(applicationConfigurations?.first?["UISceneDelegateClassName"])
     }
 
+    func testWidgetDeepLinkSchemeIsConfigured() {
+        let urlTypes = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes")
+            as? [[String: Any]]
+        let schemes = urlTypes?
+            .compactMap { $0["CFBundleURLSchemes"] as? [String] }
+            .flatMap { $0 }
+
+        XCTAssertTrue(schemes?.contains("jetchat") == true)
+    }
+
     func testMediaLayoutPreservesWideAspectRatio() {
         let size = FYMediaLayout.displaySize(
             imageURL: "https://example.com/video_1920x1080.mp4",
