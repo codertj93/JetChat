@@ -1,5 +1,5 @@
 //
-//  ChatKeyboardView+Exted.swift
+//  ChatKeyboard+Extensions.swift
 //  FY-JetChat
 //
 //  Created by iOS.Jet on 2019/11/14.
@@ -9,94 +9,103 @@
 import Foundation
 import UIKit
 
-let kChatScreenW: CGFloat = UIScreen.main.bounds.size.width
-let kChatScreenH: CGFloat = UIScreen.main.bounds.size.height
-
-
 // MARK: - NSNotificationName
 
 public extension NSNotification.Name {
-    /// 获取点击空白处回收键盘的处理通知
+    /// 点击聊天空白处或滚动列表时收起键盘的通知
     static let kChatTextKeyboardNeedHide = Notification.Name("kChatTextKeyboardNeedHide")
-    /// 获取文本输入框值变化
+    /// 聊天输入框内容变化通知
     static let kChatTextKeyboardChanged = Notification.Name("kChatTextKeyboardChanged")
 }
 
-// MARK: - Emoji URL
+// MARK: - Emoji Bundle URL
 
 public extension URL {
-
-    static let kAppleEmojiURL = URL(fileURLWithPath: Bundle.main.path(forResource: "Emoticons.bundle/com.apple.emoji/info", ofType:"plist")!)
-    
-    static let kWeChatEmojiURL = URL(fileURLWithPath: Bundle.main.path(forResource: "Expression.bundle/Expression", ofType:"plist")!)
+    /// Apple Emoji 资源 plist URL
+    static let kAppleEmojiURL = URL(fileURLWithPath: Bundle.main.path(forResource: "Emoticons.bundle/com.apple.emoji/info", ofType: "plist")!)
+    /// 微信自定义表情资源 plist URL
+    static let kWeChatEmojiURL = URL(fileURLWithPath: Bundle.main.path(forResource: "Expression.bundle/Expression", ofType: "plist")!)
 }
 
-// MARK: - Emoji Scanner
+// MARK: - Emoji Hex Scanner (iOS 17.6+ Modern Scanner API)
 
 public extension String {
-    
+
+    /// 将十六进制 Unicode 码点字符串解析为 Emoji 字符（使用现代 `scanHexInt64` 替代已废弃的 `scanHexInt32`）
     static func scannerEmoji(_ code: String = "") -> String {
-        guard code.length > 0 else {
+        guard !code.isEmpty else {
             return "🙂"
         }
-        
-        
-        //创建扫描器
-        let scanner = Scanner(string: code)
-        var result: UInt32 = 0
-        //利用扫描器扫出结果
-        scanner.scanHexInt32(&result)
-        //将结果转换成字符
-        let c = Character(UnicodeScalar(result)!)
-        //将字符转换成字符串
-        return String(c)
+        var hexValue: UInt64 = 0
+        guard Scanner(string: code).scanHexInt64(&hexValue),
+              let scalar = UnicodeScalar(UInt32(truncatingIfNeeded: hexValue)) else {
+            return "🙂"
+        }
+        return String(Character(scalar))
     }
 }
 
-
-// MARK: - 获取textView属性字符串,换成对应的表情字符串
+// MARK: - UITextView Emotion RichText Serialization
 
 extension UITextView {
-    
+
+    /// 将 `UITextView` 中的富文本（含 `ChatEmotionAttachment` 表情附件）还原为纯文本消息字符串（如 `你好[微笑]`）
     func getEmotionString() -> String {
         let attrMStr = NSMutableAttributedString(attributedString: attributedText)
-        
-        let range = NSRange(location: 0, length: attrMStr.length)
-        attrMStr.enumerateAttributes(in: range, options: []) { (dict, range, _) in
-            if let attachment = dict[.attachment] as? ChatEmotionAttachment {
-                attrMStr.replaceCharacters(in: range, with: attachment.text!)
+        let fullRange = NSRange(location: 0, length: attrMStr.length)
+
+        // 逆序遍历替换，防止替换后后续 range 发生偏移导致漏替或越界
+        var replacements: [(NSRange, String)] = []
+        attrMStr.enumerateAttributes(in: fullRange, options: []) { dict, range, _ in
+            if let attachment = dict[.attachment] as? ChatEmotionAttachment,
+               let emotionText = attachment.text {
+                replacements.append((range, emotionText))
             }
         }
-        
+        for (range, emotionText) in replacements.reversed() {
+            attrMStr.replaceCharacters(in: range, with: emotionText)
+        }
+
         return attrMStr.string
     }
-    
-    /// 添加表情图片
+
+    /// 向 `UITextView` 当前光标处插入自定义表情图片附件
     func insertEmotion(emotion: ChatEmoticon) {
-        // 空白
-        if emotion.isSpace {
-            return
-        }
-        
-        // 删除
+        guard !emotion.isSpace else { return }
+
         if emotion.isDelete {
             deleteBackward()
             return
         }
-        
-        // 表情
+
+        guard let imgPath = emotion.imgPath,
+              let image = UIImage(contentsOfFile: imgPath) else {
+            return
+        }
+
+        let currentFont = self.font ?? UIFont.systemFont(ofSize: 15.0)
+        let currentColor = self.textColor ?? .label
+
         let attachment = ChatEmotionAttachment()
         attachment.text = emotion.text
-        attachment.image = UIImage(contentsOfFile: emotion.imgPath!)
-        let font = self.font!
-        attachment.bounds = CGRect(x: 0, y: -4, width: font.lineHeight, height: font.lineHeight)
-        let attrImageStr = NSAttributedString(attachment: attachment)
-        
+        attachment.image = image
+        attachment.bounds = CGRect(x: 0, y: -4, width: currentFont.lineHeight, height: currentFont.lineHeight)
+
+        let attrImageStr = NSMutableAttributedString(attachment: attachment)
+        attrImageStr.addAttributes([
+            .font: currentFont,
+            .foregroundColor: currentColor
+        ], range: NSRange(location: 0, length: attrImageStr.length))
+
         let attrMStr = NSMutableAttributedString(attributedString: attributedText)
         let range = selectedRange
         attrMStr.replaceCharacters(in: range, with: attrImageStr)
+        attrMStr.addAttributes([
+            .font: currentFont,
+            .foregroundColor: currentColor
+        ], range: NSRange(location: 0, length: attrMStr.length))
+
         attributedText = attrMStr
-        self.font = font
         selectedRange = NSRange(location: range.location + 1, length: 0)
     }
 }

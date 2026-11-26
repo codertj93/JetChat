@@ -1,48 +1,120 @@
 <div align=center><img src="ScreenShot/JetChatSmall.png" width="914" height="162" /></div>
 
 # JetChat
-Swift5.0编写的简仿微信聊天应用，完美支持表情键盘、单聊、群聊、本地消息会话缓存、朋友圈、白天和黑夜主题模式<br>
- 
-[![platform](https://img.shields.io/badge/platform-iOS-blue.svg?style=plastic)](#)
-[![languages](https://img.shields.io/badge/language-swift-blue.svg)](#) 
-[![support](https://img.shields.io/badge/support-ios%208%2B-orange.svg)](#) 
 
- ### Examples
+JetChat 是一个使用 Swift 5 构建的即时聊天示例工程，包含单聊、群聊、表情键盘、图片与视频消息、本地消息缓存、朋友圈、主题切换和 Widget。
+
+![Platform](https://img.shields.io/badge/platform-iOS-blue)
+![Language](https://img.shields.io/badge/language-Swift%205-orange)
+![Minimum](https://img.shields.io/badge/iOS-17.6%2B-black)
+![IDE](https://img.shields.io/badge/Xcode-27-blue)
+
+## 功能
+
+- 单聊、群聊、会话列表与未读角标
+- 文字、表情、图片和视频消息
+- `ZLPhotoBrowser` 相册选择，支持图片缓存、视频导出和封面生成
+- `JXPhotoBrowser` 图片预览与系统视频播放
+- 朋友圈、点赞、评论和九宫格图片
+- SQLite/WCDB 本地消息与会话缓存
+- 白天、黑夜和跟随系统主题
+- 中英文语言切换
+- Widget 最近聊天展示
+- iPhone 与 iPhone Duo 折叠、半展开和展开态自适应
+
+## 技术栈
+
+| 模块 | 技术 |
+| --- | --- |
+| UI | UIKit、MVVM、SnapKit |
+| 响应式状态 | RxSwift、RxCocoa |
+| 网络 | Moya、Alamofire |
+| 本地存储 | WCDB.swift |
+| 列表布局 | IGListKit |
+| 图片加载 | Kingfisher |
+| 图片浏览 | JXPhotoBrowser |
+| 相册选择 | ZLPhotoBrowser |
+| 主题 | SwiftTheme |
+| 依赖管理 | CocoaPods |
+
+## 运行环境
+
+- iOS 17.6+
+- Xcode 27
+- Swift 5
+- CocoaPods
+
+## 安装与运行
+
+```bash
+cd JetChat
+pod install
+open FY-IMChat.xcworkspace
+```
+
+请始终打开 `.xcworkspace`，不要直接打开 `.xcodeproj`。
+
+`Pods/` 目录不纳入版本控制。拉取代码后执行 `pod install` 即可恢复依赖；`Podfile.lock` 已提交，用于锁定依赖版本。
+
+## 工程结构
+
+```text
+JetChat/
+├── FY-IMChat.xcworkspace        # Xcode Workspace
+├── FY-IMChat/                   # App 源码与资源
+│   ├── Classes/AppDelegate/     # App/Scene 生命周期
+│   ├── Classes/Base/            # 基础控制器与导航框架
+│   ├── Classes/MainModule/      # 会话、联系人、朋友圈、个人中心
+│   ├── Classes/Utilites/        # 数据库、主题、键盘和通用工具
+│   ├── Assets.xcassets/         # 图片与演示资源
+│   └── Info.plist
+├── LocalPods/                   # 本地 R.swift Pod 源码
+├── FY-IMChatTests/              # 单元测试
+├── FY-IMChatUITests/            # UI 测试
+└── Podfile
+```
+
+## 构建与测试
+
+```bash
+xcodebuild \
+  -workspace FY-IMChat.xcworkspace \
+  -scheme FY-IMChat \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  build
+```
+
+```bash
+xcodebuild \
+  -workspace FY-IMChat.xcworkspace \
+  -scheme FY-IMChat \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  test
+```
+
+当前工程已覆盖 iPhone 17 Pro 与 iPhone Duo（iOS 27.2）的启动、导航、朋友圈、折叠、半展开和展开态切换验证。
+
+## 工程约定
+
+- 使用 `UIWindowSceneDelegate` 管理窗口生命周期。
+- 第三方框架通过 CocoaPods 导入，不依赖 Objective-C 桥接头。
+- 动态尺寸基于当前 `UIWindowScene`，避免直接依赖固定的 `UIScreen.main.bounds`。
+- IGListKit 更新统一调度到主线程下一布局周期，避免折叠切换期间触发 CollectionView 更新断言。
+- 构建缓存默认输出到 `~/Library/Developer/Xcode/DerivedData`。
+- 不要提交 `Pods/`、`DerivedData/`、`xcuserdata/`、`.DS_Store` 或签名凭据。
+
+演示图片资源说明见 [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md)。
+
+## 截图
+
 | 聊天 | 朋友圈 |
-| -- | -- |
-|![image](https://github.com/developerjet/JetChat/blob/master/ScreenShot/JetChat.gif)|![image](https://github.com/developerjet/JetChat/blob/master/ScreenShot/Moments.png)|
+| --- | --- |
+| ![聊天](ScreenShot/JetChat.gif) | ![朋友圈](ScreenShot/Moments.png) |
 
 | 夜间模式 | 白天模式 |
-| -- | -- |
-|![image](https://github.com/developerjet/JetChat/blob/master/ScreenShot/DarkTheme.png)|![image](https://github.com/developerjet/JetChat/blob/master/ScreenShot/LightTheme.png)|
+| --- | --- |
+| ![夜间模式](ScreenShot/DarkTheme.png) | ![白天模式](ScreenShot/LightTheme.png) |
 
-### 主要技术运用
-- 聊天功能采用RxSwift+MVVM响应式架构设计，通过ViewModel合理过渡处理消息数据，减轻Controller层业务计算
-- UITableView+FDTemplateLayoutCell实现cell高度自适应计算和缓存，提高列表滑动顺滑
-- WCDBSwift实现所有会话消息快速缓存
-- 基于IGList数据驱动，实现高帧率朋友圈列表滑动
-- RxTheme适配夜间模式并兼容iOS13跟随系统模式设置
-- SnapKit纯代码自动布局
+## License
 
-### 主要实现功能
-- 聊天室键盘控件封装处理，支持表情文字多行输入，支持iOS13
-- 用户：添加好友，添加群，用户备注名称修改，本地实时同步
-- 聊天：一对一单聊，一对多群聊，支持文字、视频、图片发送和转发，图片和视频浏览
-- 会话：最近聊天会话记录，并按照最近时间排序列表展示
-- 角标：单个会话未读消息数量展示，全部未读消息数量显示
-- 清除：单个消息删除，退出群，删除好友，消息会话角标清除，记录删除
-
-> 目前基础功能已完成，具体功能了解可以下载源码运行查看 https://github.com/developerjet/JetChat
-
-### 新增功能
-- 朋友圈：IGList实现高帧率朋友圈列表滑动
-- 黑夜模式：RxTheme实现白天和黑夜主题模式切换并兼容iOS13跟随系统模式设置
-- Widget：新增最近聊天小组件，Widget点击跳转聊天室[注意AppGroupsID配置]
-- 多语言切换：已新增英文翻译 
-
-### Tips
-- 如果您对该项目有更好的建议和优化方案或者需要新增什么有趣的功能，请在lssues提交.
-- Xcode15运行报错: SDK does not contain 'libarclite'，解决方案https://www.jianshu.com/p/6f3798d1de0e
-
-### Licensed under the [MIT licens](https://github.com/developerjet/JetChat/blob/master/LICENSE)
-- 如果你对该项目感兴趣或者对你有一些帮助，希望可以给我点个🌟Star🌟，非常感谢❤️<br>
+本项目基于 [MIT License](LICENSE) 开源。

@@ -9,14 +9,15 @@
 import UIKit
 import SwiftyJSON
 
+/// 聊天输入键盘核心代理协议
 protocol ChatKeyboardViewDelegate: AnyObject {
-    /// 输入完消息
+    /// 完成文本/表情消息输入并点击发送
     func keyboard(_ keyboard: ChatKeyboardView, DidFinish content: String)
-    /// 键盘收起/弹出
+    /// 键盘或底部功能面板展开/收起状态变更
     func keyboard(_ keyboard: ChatKeyboardView, DidBecome isBecome: Bool)
-    /// 键盘的y值
+    /// 键盘顶部 y 坐标实时变更回调（用于驱动聊天列表高度与底部滚动同步）
     func keyboard(_ keyboard: ChatKeyboardView, DidObserver offsetY: CGFloat)
-    /// 菜单栏点击
+    /// 底部更多功能菜单项点击回调
     func keyboard(_ keyboard: ChatKeyboardView, DidMoreMenu type: ChatMoreMenuType)
 }
 
@@ -27,32 +28,57 @@ extension ChatKeyboardViewDelegate {
     func keyboard(_ keyboard: ChatKeyboardView, DidMoreMenu type: ChatMoreMenuType) {}
 }
 
-class ChatKeyboardView: UIView {
-    
+/// 聊天底部多功能输入面板组件
+/// - Note: 集成自适应多行增长输入框 (`ChatGrowingTextView`)、双源表情面板 (`ChatEmojiListView`) 与更多菜单 (`ChatMoreMenuView`)。
+///         全面适配 iOS 17.6 ~ iOS 26 键盘通知动画曲线及 iPhone Duo 折叠屏动态容器尺寸。
+final class ChatKeyboardView: UIView {
+
+    // MARK: - Constants
+
     private let kSpace: CGFloat = 8.0
     private let kViewWH: CGFloat = 36.0
-    private let kLineHeight: CGFloat = 0.75
-    
-    // MARK: - var lazy
-        
+    private let kLineHeight: CGFloat = 0.5
+    private let kDefaultTextHeight: CGFloat = 36.0
+    private let kPanelContentHeight: CGFloat = 250.0
+
+    // MARK: - Properties
+
     weak var delegate: ChatKeyboardViewDelegate?
-    
-    fileprivate var toolBarHeight: CGFloat = 52.0
-    fileprivate var lastTextHeight: CGFloat = 34.0
-    fileprivate var keyboardHeight: CGFloat = 0.0
-    
-    /// 底部菜单容器高度
-    fileprivate var contentHeight: CGFloat = 0.0
-    
-    fileprivate var isShowEmoji = false
-    fileprivate var isShowMore = false
-    
-    /// 是否弹出了系统键盘
-    fileprivate var isShowKeyboard = false
-    
-    
-    /// 表情&键盘按钮
-    fileprivate lazy var emojiButton : UIButton = {
+
+    /// 工具栏当前高度（随多行文本动态伸缩，默认 52pt）
+    private(set) var toolBarHeight: CGFloat = 52.0
+    /// 当前系统键盘高度
+    private var keyboardHeight: CGFloat = 0.0
+    /// 底部表情/更多功能面板容器高度
+    private var contentHeight: CGFloat = 0.0
+
+    /// 是否正在展示表情面板
+    private var isShowEmoji = false
+    /// 是否正在展示更多功能面板
+    private var isShowMore = false
+    /// 是否正在展示系统软键盘
+    private var isShowKeyboard = false
+
+    /// 父容器实时宽度（优先取 superview.bounds.width，回退至 kScreenW）
+    private var containerWidth: CGFloat {
+        if let w = superview?.bounds.width, w > 0 {
+            return w
+        }
+        return bounds.width > 0 ? bounds.width : kScreenW
+    }
+
+    /// 父容器实时高度（优先取 superview.bounds.height，回退至 kScreenH - kNavigaH）
+    private var containerHeight: CGFloat {
+        if let h = superview?.bounds.height, h > 0 {
+            return h
+        }
+        return kScreenH - kNavigaH
+    }
+
+    // MARK: - UI Components
+
+    /// 表情 & 键盘切换按钮
+    private lazy var emojiButton: UIButton = {
         let button = UIButton(type: .custom)
         let x: CGFloat = kScreenW - self.kViewWH * 2 - self.kSpace * 2
         button.frame = CGRect(x: x, y: self.kSpace, width: self.kViewWH, height: self.kViewWH)
@@ -63,10 +89,9 @@ class ChatKeyboardView: UIView {
         button.addTarget(self, action: #selector(emojiDidAction(_:)), for: .touchUpInside)
         return button
     }()
-    
-    
-    /// 更多按钮
-    fileprivate lazy var moreButton : UIButton = {
+
+    /// 更多功能面板切换按钮
+    private lazy var moreButton: UIButton = {
         let button = UIButton(type: .custom)
         let x: CGFloat = kScreenW - self.kViewWH - self.kSpace
         button.frame = CGRect(x: x, y: self.kSpace, width: self.kViewWH, height: self.kViewWH)
@@ -75,10 +100,10 @@ class ChatKeyboardView: UIView {
         button.addTarget(self, action: #selector(moreDidAction(_:)), for: .touchUpInside)
         return button
     }()
-    
-    /// 文本输入框
-    fileprivate lazy var chatTextView: ChatGrowingTextView = {
-        let w: CGFloat = kScreenW - self.kViewWH * 2 - self.kSpace * 3 - self.kSpace
+
+    /// 多行自适应文本输入框
+    private lazy var chatTextView: ChatGrowingTextView = {
+        let w: CGFloat = kScreenW - self.kViewWH * 2 - self.kSpace * 4
         let textView = ChatGrowingTextView(frame: CGRect(x: self.kSpace, y: self.kSpace, width: w, height: self.kViewWH))
         textView.placeholder = "请输入...".rLocalized()
         textView.theme.textColor = themed { $0.FYColor_Main_TextColor_V1 }
@@ -89,138 +114,139 @@ class ChatKeyboardView: UIView {
         }
         return textView
     }()
-    
-    fileprivate lazy var topLineView: UIView = {
-        let lineView1 = UIView(frame: CGRect(x: 0, y: 0, width: kScreenW, height: kLineHeight))
-        lineView1.theme.backgroundColor = themed { $0.FYColor_BorderColor_V9 }
-        return lineView1
+
+    /// 顶部分割线
+    private lazy var topLineView: UIView = {
+        let lineView = UIView(frame: CGRect(x: 0, y: 0, width: kScreenW, height: kLineHeight))
+        lineView.theme.backgroundColor = themed { $0.FYColor_BorderColor_V9 }
+        return lineView
     }()
-    
-    fileprivate lazy var bottomLineView: UIView = {
-        let lineView2 = UIView(frame: CGRect(x: 0, y: self.toolBarHeight - kLineHeight, width: kScreenW, height: kLineHeight))
-        lineView2.theme.backgroundColor = themed { $0.FYColor_BorderColor_V9 }
-        return lineView2
+
+    /// 底部分割线
+    private lazy var bottomLineView: UIView = {
+        let lineView = UIView(frame: CGRect(x: 0, y: self.toolBarHeight - kLineHeight, width: kScreenW, height: kLineHeight))
+        lineView.theme.backgroundColor = themed { $0.FYColor_BorderColor_V9 }
+        return lineView
     }()
-    
-    fileprivate lazy var toolBarView: UIView = {
+
+    /// 输入工具栏容器
+    private lazy var toolBarView: UIView = {
         let view = UIView(frame: CGRect(x: 0, y: 0, width: kScreenW, height: self.toolBarHeight))
         view.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V13 }
         return view
     }()
-    
-    /// 底部背景容器
-    fileprivate lazy var contentView: UIView = {
+
+    /// 底部功能面板（表情/更多）承载容器
+    private lazy var contentView: UIView = {
         let y = self.toolBarView.maxY
         let view = UIView(frame: CGRect(x: 0, y: y, width: kScreenW, height: self.contentHeight))
         view.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V14 }
         return view
     }()
-    
-    /// 表情列表
-    fileprivate lazy var emojiListView: ChatEmojiListView = {
+
+    /// 表情选择面板
+    private lazy var emojiListView: ChatEmojiListView = {
         let view = ChatEmojiListView(frame: self.contentView.bounds)
         view.delegate = self
         view.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V14 }
         view.isHidden = true
         return view
     }()
-    
-    /// 更多菜单
-    fileprivate lazy var moreMenuView: ChatMoreMenuView = {
+
+    /// 更多菜单面板
+    private lazy var moreMenuView: ChatMoreMenuView = {
         let view = ChatMoreMenuView(frame: self.contentView.bounds)
         view.isHidden = true
         view.delegate = self
         return view
     }()
-    
-    // MARK: - life cycle
-    
+
+    // MARK: - Life Cycle
+
     override init(frame: CGRect) {
         super.init(frame: frame)
-        
         setupKeyboardView()
-        registerNotification()
+        registerNotifications()
     }
-    
+
     required init?(coder aDecoder: NSCoder) {
         super.init(coder: aDecoder)
-        
         setupKeyboardView()
-        registerNotification()
+        registerNotifications()
     }
-    
-    func setupKeyboardView() {
-        self.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V13 }
-        self.isUserInteractionEnabled = true
-        
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    // MARK: - Setup
+
+    private func setupKeyboardView() {
+        theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V13 }
+        isUserInteractionEnabled = true
+
         addSubview(toolBarView)
         toolBarView.addSubview(moreButton)
         toolBarView.addSubview(emojiButton)
         toolBarView.addSubview(chatTextView)
         toolBarView.addSubview(topLineView)
         toolBarView.addSubview(bottomLineView)
-        
+
         addSubview(contentView)
         contentView.addSubview(moreMenuView)
         contentView.addSubview(emojiListView)
     }
-    
-    // MARK: - 监听键盘通知
-    private func registerNotification() {
-        // 监听键盘弹出通知
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow(_:)),
-                                               name:UIResponder.keyboardWillShowNotification,object: nil)
-        // 监听键盘隐藏通知
-        NotificationCenter.default.addObserver(self,selector: #selector(keyboardWillHide(_:)),
-                                               name: UIResponder.keyboardWillHideNotification, object: nil)
-        
-        // 主要是为了获取点击空白处回收键盘的处理
-        NotificationCenter.default.addObserver(self,selector: #selector(keyboardNeedHide),
-                                               name: .kChatTextKeyboardNeedHide, object: nil)
-        // 添加KVO监听输入键盘y值
-        addObserver(self, forKeyPath: "frame", options: [.new, .old], context: nil)
+
+    /// 注册系统键盘及收起通知（采用确定性方法通知代理，替代脆弱的 self.frame KVO）
+    private func registerNotifications() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillShow(_:)),
+            name: UIResponder.keyboardWillShowNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillHide(_:)),
+            name: UIResponder.keyboardWillHideNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardNeedHide(_:)),
+            name: .kChatTextKeyboardNeedHide,
+            object: nil
+        )
     }
-    
-    // MARK: - KVO监听
-    
-    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey : Any]?, context: UnsafeMutableRawPointer?) {
-        if keyPath == "frame" && ((object as? UIView) != nil) {
-            if let changeObject = change.value {
-                if let newFrame = changeObject[.newKey] as? CGRect {
-                    delegate?.keyboard(self, DidObserver: newFrame.origin.y)
-                    printLog("y值发生改变\(newFrame.origin.y)")
-                }
-            }
-        }else {
-            
-            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+
+    /// 统一更新键盘 frame 并同步通知代理（消除 KVO 重入风险）
+    private func applyKeyboardFrame(_ newFrame: CGRect) {
+        let didChangeY = abs(self.frame.origin.y - newFrame.origin.y) > 0.1 || abs(self.frame.height - newFrame.height) > 0.1
+        self.frame = newFrame
+        if didChangeY {
+            delegate?.keyboard(self, DidObserver: newFrame.origin.y)
         }
-    }
-    
-    deinit {
-        
-        self.removeObserver(self, forKeyPath: "frame")
     }
 }
 
 // MARK: - ChatEmojiListViewDelegate
 
 extension ChatKeyboardView: ChatEmojiListViewDelegate {
-    
+
     func emojiView(_ emojiView: ChatEmojiListView, DidFinish emotion: ChatEmoticon) {
-        if (emotion.emojiCode?.length ?? 0 > 0) {
-            chatTextView.insertText(emotion.emojiCode!)
-        }else if (emotion.imgPath?.length ?? 0 > 0) {
+        if let emojiCode = emotion.emojiCode, !emojiCode.isEmpty {
+            chatTextView.insertText(emojiCode)
+        } else if let imgPath = emotion.imgPath, !imgPath.isEmpty {
             chatTextView.insertEmotion(emotion: emotion)
         }
     }
-    
+
     func emojiView(_ emojiView: ChatEmojiListView, DidDelete backward: Bool) {
         chatTextView.deleteBackward()
     }
-    
+
     func emojiView(_ emojiView: ChatEmojiListView, DidFinish isSend: Bool) {
-        if (isSend && chatTextView.text.length > 0) {
+        if isSend && !chatTextView.getEmotionString().isBlank {
             sendChatMessage()
         }
     }
@@ -229,9 +255,8 @@ extension ChatKeyboardView: ChatEmojiListViewDelegate {
 // MARK: - ChatMoreMenuViewDelegate
 
 extension ChatKeyboardView: ChatMoreMenuViewDelegate {
-    
+
     func menu(_ view: ChatMoreMenuView, DidSelected type: ChatMoreMenuType) {
-        
         delegate?.keyboard(self, DidMoreMenu: type)
     }
 }
@@ -239,246 +264,264 @@ extension ChatKeyboardView: ChatMoreMenuViewDelegate {
 // MARK: - UITextViewDelegate
 
 extension ChatKeyboardView: UITextViewDelegate {
-    
+
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-        // 发送键&回车键处理
-        if (text == "\n") {
-            if (isShowKeyboard) {
-                isShowKeyboard = true
-            }
-            
+        if text == "\n" {
             sendChatMessage()
             return false
         }
-        
         return true
     }
-    
-    
-    /// 发送消息内容
+
+    /// 提取文本与自定义表情富文本并触发发送回调
     private func sendChatMessage() {
-        delegate?.keyboard(self, DidFinish: self.chatTextView.text ?? "")
-        
-        changeKeyboardHeight(height: lastTextHeight)
+        let content = chatTextView.getEmotionString()
+        guard !content.isBlank else { return }
+        delegate?.keyboard(self, DidFinish: content)
+
         chatTextView.clear()
+        changeKeyboardHeight(height: kDefaultTextHeight)
     }
 }
 
-
-// MARK: - KeyBoard Manager
+// MARK: - Keyboard Notification Handling
 
 extension ChatKeyboardView {
-    
-    /// 键盘将要显示
-    @objc func keyboardWillShow(_ noti: NSNotification) {
-        guard let userInfo = noti.userInfo else {
-            return
-        }
-        
-        contentHeight = 0
-        delegate?.keyboard(self, DidBecome: true)
-        
-        let duration = userInfo["UIKeyboardAnimationDurationUserInfoKey"] as! Double
-        let endFrame = (userInfo["UIKeyboardFrameEndUserInfoKey"] as! NSValue).cgRectValue
-        let y = endFrame.origin.y
-        // 获取键盘的高度
+
+    /// 系统软键盘即将弹出或高度变更
+    @objc private func keyboardWillShow(_ noti: NSNotification) {
+        guard let userInfo = noti.userInfo else { return }
+
+        let duration = (userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
+        let endFrame = (userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue ?? .zero
+        let curveRaw = (userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? Int) ?? 7
+        let animationOptions = UIView.AnimationOptions(rawValue: UInt(curveRaw) << 16)
+
         keyboardHeight = endFrame.height
-        // 键盘弹出状态
         isShowKeyboard = true
-        
-        let option = userInfo["UIKeyboardAnimationCurveUserInfoKey"] as! Int
-        
-        var changedY = y - self.toolBarHeight - kNavigaH - contentHeight
-        if (isShowEmoji || isShowMore) { //显示系统键盘
+        contentHeight = 0
+        emojiButton.isSelected = false
+
+        if isShowEmoji || isShowMore {
             isShowMore = false
             isShowEmoji = false
-            self.emojiListView.isHidden = true
-            self.moreMenuView.isHidden = true
-            self.moreMenuView.hidePageController = true
-            self.emojiListView.hidePageController = true
-            
-            changedY = y - self.toolBarHeight - kNavigaH
+            emojiListView.isHidden = true
+            moreMenuView.isHidden = true
+            moreMenuView.hidePageController = true
+            emojiListView.hidePageController = true
         }
-        
-        UIView.animate(withDuration: duration, delay: 0, options: UIView.AnimationOptions(rawValue: UIView.AnimationOptions.RawValue(option)), animations: {
-            self.frame = CGRect(x: 0, y: changedY, width: kScreenW, height: self.toolBarHeight + self.contentHeight)
-        }, completion: nil)
+
+        delegate?.keyboard(self, DidBecome: true)
+
+        let width = containerWidth
+        let targetY = max(0, containerHeight - toolBarHeight - keyboardHeight)
+
+        UIView.animate(withDuration: duration, delay: 0, options: [animationOptions, .beginFromCurrentState]) {
+            self.contentView.frame = CGRect(x: 0, y: self.toolBarView.maxY, width: width, height: 0)
+            self.applyKeyboardFrame(CGRect(x: 0, y: targetY, width: width, height: self.toolBarHeight))
+        }
     }
-    
-    /// 键盘将要消失
-    @objc func keyboardWillHide(_ noti: NSNotification) {
-        guard let userInfo = noti.userInfo else {
+
+    /// 系统软键盘即将收起
+    @objc private func keyboardWillHide(_ noti: NSNotification) {
+        guard let userInfo = noti.userInfo else { return }
+
+        let duration = (userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
+        let curveRaw = (userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? Int) ?? 7
+        let animationOptions = UIView.AnimationOptions(rawValue: UInt(curveRaw) << 16)
+
+        keyboardHeight = 0
+        isShowKeyboard = false
+
+        // 若当前是因为切换到了表情或更多面板而收起系统键盘，则由面板切换逻辑接管高度，不退回底部
+        if isShowEmoji || isShowMore {
             return
         }
-        
+
         delegate?.keyboard(self, DidBecome: false)
-        
-        let duration = userInfo["UIKeyboardAnimationDurationUserInfoKey"] as! Double
-        let endFrame = (userInfo["UIKeyboardFrameEndUserInfoKey"] as! NSValue).cgRectValue
-        //let y = endFrame.origin.y
-        // 获取键盘的高度
-        keyboardHeight = endFrame.height
-        // 键盘弹出状态
-        isShowKeyboard = false
-            
-        let option = userInfo["UIKeyboardAnimationCurveUserInfoKey"] as! Int
-        let changedY = kScreenH - kNavigaH - self.toolBarHeight - kSafeAreaBottom - self.contentHeight
-        UIView.animate(withDuration: duration, delay: 0, options: UIView.AnimationOptions(rawValue: UIView.AnimationOptions.RawValue(option)), animations: {
-            self.frame = CGRect(x: 0, y: changedY, width: kScreenW, height: self.toolBarHeight + self.contentHeight)
-        }, completion: nil)
+
+        let width = containerWidth
+        let targetY = max(0, containerHeight - toolBarHeight - kSafeAreaBottom)
+
+        UIView.animate(withDuration: duration, delay: 0, options: [animationOptions, .beginFromCurrentState]) {
+            self.applyKeyboardFrame(CGRect(x: 0, y: targetY, width: width, height: self.toolBarHeight))
+        }
     }
-    
-    @objc func keyboardNeedHide(_ noti: NSNotification) {
-        
-        chatTextView.resignFirstResponder()
+
+    /// 外部触发收起键盘与所有底部功能面板（如点击聊天列表空白处或向下滚动消息）
+    @objc private func keyboardNeedHide(_ noti: NSNotification) {
+        guard isShowKeyboard || isShowEmoji || isShowMore else { return }
+
+        isShowEmoji = false
+        isShowMore = false
+        emojiButton.isSelected = false
+
+        if isShowKeyboard {
+            chatTextView.resignFirstResponder()
+        }
+
         moreMenuView.hidePageController = true
         emojiListView.hidePageController = true
-        
+        emojiListView.isHidden = true
+        moreMenuView.isHidden = true
+
         contentHeight = 0.0
         restToolbarContentHeight(true)
-        
         delegate?.keyboard(self, DidBecome: false)
     }
 }
 
-
-
-// MARK: - Action
+// MARK: - Panel Actions (Emoji & More Menu)
 
 extension ChatKeyboardView {
-    
-    /// 表情按钮点击处理
-    @objc func emojiDidAction(_ button: UIButton) {
-        button.isSelected = !button.isSelected
-        
+
+    /// 表情按钮点击切换（系统键盘 ⇄ 表情面板）
+    @objc private func emojiDidAction(_ button: UIButton) {
+        button.isSelected.toggle()
+
         if button.isSelected {
-            if !isShowEmoji {
-                isShowEmoji = true
-                if isShowMore {
-                    isShowMore = false
-                    moreMenuView.isHidden = true
-                    moreMenuView.hidePageController = true
-                }
+            isShowEmoji = true
+            if isShowMore {
+                isShowMore = false
+                moreMenuView.isHidden = true
+                moreMenuView.hidePageController = true
             }
-            
             showEmojiView()
-            
-        }else {
-            if (isShowKeyboard) {
-                button.isSelected = true
-                showEmojiView()
-                return
-            }
-            
+        } else {
             isShowEmoji = false
             contentHeight = 0.0
             contentView.isHidden = true
-            
             moreMenuView.hidePageController = true
+            emojiListView.hidePageController = true
             emojiListView.isHidden = true
             chatTextView.becomeFirstResponder()
         }
-        
     }
-    
-    func showEmojiView() {
-        contentHeight = 250
+
+    /// 展开表情面板
+    private func showEmojiView() {
+        contentHeight = kPanelContentHeight + kSafeAreaBottom
         contentView.isHidden = false
         emojiListView.isHidden = false
+        moreMenuView.isHidden = true
         chatTextView.resignFirstResponder()
-        
+
         restToolbarContentHeight()
         emojiListView.reloadData()
-        
         delegate?.keyboard(self, DidBecome: true)
     }
-    
-    /// 更多按钮点击处理
-    @objc func moreDidAction(_ button: UIButton) {
-        // 如有弹出菜单
+
+    /// 更多按钮点击切换（系统键盘/表情面板 ⇄ 更多面板）
+    @objc private func moreDidAction(_ button: UIButton) {
         if isShowMore {
+            // 再次点击更多按钮时切换回系统键盘输入
+            isShowMore = false
+            contentHeight = 0.0
+            moreMenuView.isHidden = true
+            moreMenuView.hidePageController = true
+            chatTextView.becomeFirstResponder()
             return
         }
-        
+
         isShowMore = true
-        contentHeight = 250
+        isShowEmoji = false
+        emojiButton.isSelected = false
+
+        contentHeight = kPanelContentHeight + kSafeAreaBottom
         contentView.isHidden = false
         moreMenuView.isHidden = false
         emojiListView.isHidden = true
+        emojiListView.hidePageController = true
         chatTextView.resignFirstResponder()
-        
+
         restToolbarContentHeight()
         moreMenuView.reloadData()
-        
         delegate?.keyboard(self, DidBecome: true)
     }
-    
-    /// 更改容器高度
-    func restToolbarContentHeight(_ isRest: Bool = false) {
-        var changedY = kScreenH - self.toolBarHeight - kNavigaH - contentHeight
-        if (isRest) {
-            if isShowEmoji {
-                isShowEmoji = false
-            }
-            if (isShowMore) {
-                isShowMore = false
-            }
-            
-            changedY = kScreenH - self.toolBarHeight - kNavigaH - contentHeight - kSafeAreaBottom
+
+    /// 重新计算并动画更新底部功能面板容器高度与纵坐标
+    private func restToolbarContentHeight(_ isReset: Bool = false) {
+        let width = containerWidth
+        let totalH = toolBarHeight + contentHeight
+        let targetY: CGFloat
+
+        if isReset {
+            isShowEmoji = false
+            isShowMore = false
+            targetY = max(0, containerHeight - toolBarHeight - kSafeAreaBottom)
+        } else {
+            targetY = max(0, containerHeight - totalH)
         }
-        
-        UIView.animate(withDuration: 0.25, delay: 0, options: .curveEaseOut, animations: {
-            self.contentView.frame = CGRect(x: 0, y: self.toolBarView.maxY, width: kScreenW, height: self.contentHeight)
+
+        UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
+            self.contentView.frame = CGRect(x: 0, y: self.toolBarView.maxY, width: width, height: self.contentHeight)
             self.emojiListView.frame = self.contentView.bounds
             self.moreMenuView.frame = self.contentView.bounds
-            self.frame = CGRect(x: 0, y: changedY, width: kScreenW, height: self.toolBarHeight + self.contentHeight)
-        }, completion: nil)
-        
-        self.layoutIfNeeded()
+            self.applyKeyboardFrame(CGRect(x: 0, y: targetY, width: width, height: totalH))
+        }
     }
-    
 }
 
-// MARK: - 改变输入框高度位置
+// MARK: - Dynamic Height & Foldable Screen Adaptation
 
 extension ChatKeyboardView {
-    
-    func changeKeyboardHeight(_ isClear: Bool = false, height: CGFloat) {
-        let textHeight = height
-        
-        toolBarHeight = textHeight + kSpace * 2
-        toolBarView.frame = CGRect(x: toolBarView.x, y: 0, width: toolBarView.width, height: toolBarHeight)
-        
+
+    /// 适配 iPhone Duo 折叠/展开及屏幕旋转时的容器宽度与纵坐标重排
+    func adaptToContainerSize(_ containerSize: CGSize) {
+        let width = containerSize.width > 0 ? containerSize.width : kScreenW
+        let containerH = containerSize.height > 0 ? containerSize.height : (kScreenH - kNavigaH)
+        let activeBottomOffset: CGFloat = isShowKeyboard ? keyboardHeight : (contentHeight > 0 ? contentHeight : kSafeAreaBottom)
+        let totalHeight = toolBarHeight + contentHeight
+        let targetY = max(0, containerH - toolBarHeight - activeBottomOffset)
+
+        toolBarView.frame = CGRect(x: 0, y: 0, width: width, height: toolBarHeight)
+
         let spaceY = toolBarView.height - kSpace - kViewWH
-        chatTextView.frame = CGRect(x: chatTextView.x, y: chatTextView.x, width: chatTextView.width, height: textHeight)
-        moreButton.frame = CGRect(x: moreButton.x, y: spaceY, width: moreButton.width, height: moreButton.height)
-        emojiButton.frame = CGRect(x: emojiButton.x, y: spaceY, width: emojiButton.width, height: emojiButton.height)
-        
-        contentView.frame = CGRect(x: contentView.x, y: toolBarView.maxY, width: contentView.width, height: contentHeight)
-        
-        topLineView.frame = CGRect(x: 0, y: 0, width: kScreenW, height: kLineHeight)
-        bottomLineView.frame = CGRect(x: 0, y: toolBarView.height - kLineHeight, width: kScreenW, height: kLineHeight)
-        
-        
-        if (isShowKeyboard) {
-            if isShowEmoji {
-                isShowEmoji = false
-            }
-            if (isShowMore) {
-                isShowMore = false
-            }
-            
-            let changedY = kScreenH - keyboardHeight - toolBarHeight - kNavigaH
-            self.frame = CGRect(x: 0, y: changedY, width: kScreenW, height: toolBarView.height + contentView.height)
-        }else {
-            let changedY = kScreenH - kNavigaH - (toolBarView.height + contentView.height)
-            self.frame = CGRect(x: 0, y: changedY, width: kScreenW, height: toolBarView.height + contentView.height)
+        let textW = width - kViewWH * 2 - kSpace * 4
+        chatTextView.frame = CGRect(x: kSpace, y: kSpace, width: max(120, textW), height: toolBarHeight - kSpace * 2)
+        emojiButton.frame = CGRect(x: width - kViewWH * 2 - kSpace * 2, y: spaceY, width: kViewWH, height: kViewWH)
+        moreButton.frame = CGRect(x: width - kViewWH - kSpace, y: spaceY, width: kViewWH, height: kViewWH)
+
+        topLineView.frame = CGRect(x: 0, y: 0, width: width, height: kLineHeight)
+        bottomLineView.frame = CGRect(x: 0, y: toolBarView.height - kLineHeight, width: width, height: kLineHeight)
+
+        contentView.frame = CGRect(x: 0, y: toolBarView.maxY, width: width, height: contentHeight)
+        emojiListView.frame = contentView.bounds
+        moreMenuView.frame = contentView.bounds
+        emojiListView.collectionView.collectionViewLayout.invalidateLayout()
+        moreMenuView.collectionView.collectionViewLayout.invalidateLayout()
+
+        applyKeyboardFrame(CGRect(x: 0, y: targetY, width: width, height: totalHeight))
+    }
+
+    /// 响应多行输入框内容高度动态伸缩
+    func changeKeyboardHeight(_ isClear: Bool = false, height: CGFloat) {
+        let clampedTextHeight = max(kDefaultTextHeight, height)
+        let width = containerWidth
+        let containerH = containerHeight
+
+        toolBarHeight = clampedTextHeight + kSpace * 2
+        toolBarView.frame = CGRect(x: 0, y: 0, width: width, height: toolBarHeight)
+
+        let spaceY = toolBarView.height - kSpace - kViewWH
+        let textW = width - kViewWH * 2 - kSpace * 4
+        chatTextView.frame = CGRect(x: kSpace, y: kSpace, width: max(120, textW), height: clampedTextHeight)
+        moreButton.frame = CGRect(x: width - kViewWH - kSpace, y: spaceY, width: kViewWH, height: kViewWH)
+        emojiButton.frame = CGRect(x: width - kViewWH * 2 - kSpace * 2, y: spaceY, width: kViewWH, height: kViewWH)
+
+        contentView.frame = CGRect(x: 0, y: toolBarView.maxY, width: width, height: contentHeight)
+        topLineView.frame = CGRect(x: 0, y: 0, width: width, height: kLineHeight)
+        bottomLineView.frame = CGRect(x: 0, y: toolBarView.height - kLineHeight, width: width, height: kLineHeight)
+
+        if isShowKeyboard {
+            isShowEmoji = false
+            isShowMore = false
+            let changedY = max(0, containerH - keyboardHeight - toolBarHeight)
+            applyKeyboardFrame(CGRect(x: 0, y: changedY, width: width, height: toolBarView.height + contentView.height))
+        } else {
+            let bottomSafe = contentHeight > 0 ? 0 : kSafeAreaBottom
+            let changedY = max(0, containerH - (toolBarView.height + contentView.height) - bottomSafe)
+            applyKeyboardFrame(CGRect(x: 0, y: changedY, width: width, height: toolBarView.height + contentView.height))
         }
-        
-        self.setNeedsLayout()
-        //printLog("ToolBarHeight === \(toolBarView.height)")
-        printLog("self y === \(self.frame.origin.y)")
     }
 }
-
-

@@ -9,14 +9,14 @@
 import UIKit
 
 extension UIColor {
-    
+
     convenience init(hex: Int, alpha: CGFloat = 1.0) {
         let red = CGFloat((hex & 0xFF0000) >> 16) / 255
         let green = CGFloat((hex & 0xFF00) >> 8) / 255
         let blue = CGFloat(hex & 0xFF) / 255
         self.init(red: red, green: green, blue: blue, alpha: alpha)
     }
-    
+
     // 白
     static var Color_White_FFFFFF: UIColor { UIColor(hex: 0xFFFFFF) }
     static var Color_White_F7F7F7: UIColor { UIColor(hex: 0xF7F7F7) }
@@ -24,7 +24,7 @@ extension UIColor {
     static var Color_White_F7F7FA: UIColor { UIColor(hex: 0xF7F7FA) }
     static var Color_White_F3F3F3: UIColor { UIColor(hex: 0xF3F3F3) }
     static var Color_White_F5F5F5: UIColor { UIColor(hex: 0xF5F5F5) }
-    
+
     // 黑
     static var Color_Black_000000: UIColor { UIColor(hex: 0x000000) }
     static var Color_Black_202C33: UIColor { UIColor(hex: 0x202C33) }
@@ -46,7 +46,7 @@ extension UIColor {
     static var Color_Black_181818: UIColor { UIColor(hex: 0x181818) }
     static var Color_Black_433C37: UIColor { UIColor(hex: 0x433C37) }
     static var Color_Black_0E1418: UIColor { UIColor(hex: 0x0E1418) }
-    static var Color_Black_1D1E34: UIColor { UIColor(hex: 0x0E1418) }
+    static var Color_Black_1D1E34: UIColor { UIColor(hex: 0x1D1E34) }
     static var Color_Black_384955: UIColor { UIColor(hex: 0x384955) }
     static var Color_Black_0F1317: UIColor { UIColor(hex: 0x0F1317) }
     static var Color_Black_21272F: UIColor { UIColor(hex: 0x21272F) }
@@ -63,7 +63,7 @@ extension UIColor {
     static var Color_Black_171D28: UIColor { UIColor(hex: 0x171D28) }
     static var Color_Black_252C33: UIColor { UIColor(hex: 0x252C33) }
     static var Color_Black_333333: UIColor { UIColor(hex: 0x333333) }
-    
+
     // 绿
     static var Color_Green_02EAD0: UIColor { UIColor(hex: 0x02EAD0) }
     static var Color_Green_00D4BC: UIColor { UIColor(hex: 0x00D4BC) }
@@ -113,7 +113,7 @@ extension UIColor {
     static var Color_Red_3C272C: UIColor { UIColor(hex: 0x3C272C) }
     static var Color_Red_E5474C: UIColor { UIColor(hex: 0xE5474C) }
     static var Color_Red_F75B48: UIColor { UIColor(hex: 0xF75B48) }
-    
+
     // 灰
     static var Color_Gray_919191: UIColor { UIColor(hex: 0x919191) }
     static var Color_Gray_323A42: UIColor { UIColor(hex: 0x323A42) }
@@ -165,7 +165,7 @@ extension UIColor {
     static var Color_Gray_D2D2D2: UIColor { UIColor(hex: 0xD2D2D2) }
     static var Color_Gray_D8D8D8: UIColor { UIColor(hex: 0xD8D8D8) }
     static var Color_Gray_696969: UIColor { UIColor(hex: 0x696969)  }
-    
+
     // 橙
     static var Color_Orange_FF793A: UIColor { UIColor(hex: 0xFF793A) }
     static var Color_Orange_FFA946: UIColor { UIColor(hex: 0xFFA946) }
@@ -195,7 +195,7 @@ extension UIColor {
     static var Color_Blue_186DD5: UIColor { UIColor(hex: 0x186DD5) }
     static var Color_Blue_1890FF: UIColor { UIColor(hex: 0x1890FF) }
     static var Color_Blue_0000FF: UIColor { UIColor(hex: 0x0000FF) }
-    static var Color_Blue_375793: UIColor { UIColor(hex: 375793) }
+    static var Color_Blue_375793: UIColor { UIColor(hex: 0x375793) }
 
 
     // 粉

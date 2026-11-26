@@ -17,14 +17,14 @@ enum ForwardStyle {
 class FYMessageForwardViewController: FYBaseViewController {
 
     // MARK: - lazy var
-    
+
     /// 转发方式
     public var forwardStyle = ForwardStyle.friend
     public var messageItem: FYMessageItem?
-    
+
     private var dataSource: [FYMessageChatModel] = []
     private var selectedModel: FYMessageChatModel?
- 
+
     private lazy var forwardBtn: UIButton = {
         let button = UIButton(type: .custom)
         button.setTitle("发送".rLocalized(), for: .normal)
@@ -36,48 +36,44 @@ class FYMessageForwardViewController: FYBaseViewController {
         }
         return button
     }()
-    
-    
+
+
     // MARK: - life cycle
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "消息转发".rLocalized()
-        
+
         loadChatBodyData(forwardStyle)
     }
-    
+
     override func makeUI() {
         super.makeUI()
-        
+
         let rightBarButtonItem = UIBarButtonItem(customView: self.forwardBtn)
         navigationItem.rightBarButtonItem = rightBarButtonItem
-        
+
         plainTabView.register(cellWithClass: FYContactsTableViewCell.self)
         view.addSubview(plainTabView)
         plainTabView.snp.makeConstraints { (make) in
             make.top.left.right.equalTo(self.view)
-            if #available(iOS 11.0, *) {
-                make.bottom.equalTo(self.view.safeAreaLayoutGuide.snp.bottom)
-            } else {
-                make.bottom.equalTo(self.view.snp.bottomMargin)
-            }
+            make.bottom.equalTo(self.view.safeAreaLayoutGuide.snp.bottom)
         }
     }
-    
+
     private func loadChatBodyData(_ style: ForwardStyle) {
         if (style == .friend) {
             dataSource = FYDBQueryHelper.shared.qureyFromChatsWithType(1)
         }else {
             dataSource = FYDBQueryHelper.shared.qureyFromChatsWithType(2)
         }
-        
+
         plainTabView.reloadData()
     }
-    
+
     // 开始转发
     private func forwardAction() {
-        
+
         if let model = selectedModel {
             MBHUD.showStatus("正在发送...")
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
@@ -98,11 +94,13 @@ class FYMessageForwardViewController: FYBaseViewController {
                         msgItem.video = message.video
                         msgItem.image = message.image
                     }
-                    
-                    let chat = FYDBQueryHelper.shared.qureyFromChatId(model.uid!)
+
+                    guard let uid = model.uid else { return }
+                    let chat = FYDBQueryHelper.shared.qureyFromChatId(uid)
+                    guard chat.uid != nil else { return }
                     let chatVC = FYChatBaseViewController(chatModel: chat, isForward: true)
                     chatVC.forwardData = msgItem
-                    
+
                     MBHUD.showSuccess("转发成功")
                     self.navigationController?.pushViewController(chatVC, completion: {
                         self.navigationController?.remove(withName: "FYMessageForwardViewController")
@@ -116,11 +114,11 @@ class FYMessageForwardViewController: FYBaseViewController {
 // MARK: - UITableViewDataSource && Delegate
 
 extension FYMessageForwardViewController: UITableViewDataSource, UITableViewDelegate {
-    
+
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return dataSource.count
     }
-    
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withClass: FYContactsTableViewCell.self, for: indexPath)
         cell.selectedView.isHidden = false
@@ -129,14 +127,14 @@ extension FYMessageForwardViewController: UITableViewDataSource, UITableViewDele
         }
         return cell
     }
-    
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if let model = dataSource[safe: indexPath.row] {
             selectedModel = model
             forwardBtn.isHidden = false
         }
     }
-        
+
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return 82
     }

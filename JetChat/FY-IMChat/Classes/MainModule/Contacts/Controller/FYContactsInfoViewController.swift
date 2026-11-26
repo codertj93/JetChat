@@ -15,27 +15,27 @@ class FYContactsInfoViewController: FYBaseViewController {
             guard let model = chatModel else {
                 return
             }
-            
+
             headerView.chatModel = model
             if model.chatType == 1 {
                 dataSource = ["设置备注名".rLocalized()]
             }
-            
+
             plainTabView.reloadData()
         }
     }
-    
+
     // MARK: - lazy var
-    
+
     private var dataSource: [String] = []
-    
+
     private lazy var headerView: FYContactsInfoView = {
         let view = FYContactsInfoView()
         view.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V5 }
         view.frame = CGRect(x: 0, y: 0, width: kScreenW, height: 100)
         return view
     }()
-    
+
     private lazy var footerView: UIView = {
         let view = UIView(frame: CGRect(x: 0, y: 0, width: kScreenW, height: 100))
         view.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V5 }
@@ -48,7 +48,7 @@ class FYContactsInfoViewController: FYBaseViewController {
         }
         return view
     }()
-    
+
     private lazy var sendButton: UIButton = {
         let button = UIButton(type: .custom)
         button.setTitle("发消息".rLocalized(), for: .normal)
@@ -62,44 +62,40 @@ class FYContactsInfoViewController: FYBaseViewController {
         }
         return button
     }()
-    
+
     // MARK: - life cycle
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "个人信息".rLocalized()
         view.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V10 }
     }
-    
+
     override func makeUI() {
         super.makeUI()
-        
+
         plainTabView.rowHeight = 50
         plainTabView.tableHeaderView = headerView
         plainTabView.tableFooterView = footerView
-        
+
         view.addSubview(plainTabView)
         plainTabView.snp.makeConstraints { (make) in
             make.top.left.right.equalTo(self.view)
-            if #available(iOS 11.0, *) {
-                make.bottom.equalTo(self.view.safeAreaLayoutGuide.snp.bottom)
-            } else {
-                make.bottom.equalTo(self.view.snp.bottomMargin)
-            }
+            make.bottom.equalTo(self.view.safeAreaLayoutGuide.snp.bottom)
         }
     }
-    
+
 }
 
 
 // MARK: - UITableViewDataSource && Delegate
 
 extension FYContactsInfoViewController: UITableViewDataSource, UITableViewDelegate {
-    
+
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return dataSource.count
     }
-    
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let kContactsInfoCellIdentifier = "kContactsInfoCellIdentifier"
         var cell = tableView.dequeueReusableCell(withIdentifier: kContactsInfoCellIdentifier)
@@ -113,7 +109,7 @@ extension FYContactsInfoViewController: UITableViewDataSource, UITableViewDelega
         }
         return cell!
     }
-    
+
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         return UIView()
     }
@@ -121,7 +117,7 @@ extension FYContactsInfoViewController: UITableViewDataSource, UITableViewDelega
     func tableView(_ tableView: UITableView, estimatedHeightForHeaderInSection section: Int) -> CGFloat {
         return 10.0
     }
-    
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if let model = chatModel {
             let editVC = FYEditChatInfoViewController()
@@ -129,7 +125,7 @@ extension FYContactsInfoViewController: UITableViewDataSource, UITableViewDelega
             navigationController?.pushViewController(editVC)
         }
     }
-    
+
     private func createAccessoryView() -> UIImageView {
         let arrowView = UIImageView()
         arrowView.image = UIImage(named: "icon_arrow_right")

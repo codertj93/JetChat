@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 import Reachability
 import IQKeyboardManagerSwift
 import SnapKit
@@ -15,67 +16,58 @@ import RxSwift
 import RxCocoa
 import NSObject_Rx
 import SwifterSwift
-import RxTheme
+import SwiftTheme
 import WidgetKit
 
 extension AppDelegate {
-    
+
     // MARK: - NetworkStatusListener
     // 开始网络连接状态监听
     func networkStatusListener() {
-        // 1.设置网络状态消息监听
-        // 2.获得网络Reachability对象
+        guard let reachability = reachability else { return }
         NotificationCenter.default.addObserver(self, selector: #selector(reachabilityChanged(note:)), name: .reachabilityChanged, object: reachability)
         do {
-            // 3.开启网络状态消息监听
             try reachability.startNotifier()
-        }catch {
+        } catch {
             print("could not start reachability notifier")
         }
     }
-    
+
     @objc func reachabilityChanged(note: NSNotification) {
-        // 4.准备获取网络连接信息
-        let curReachability = note.object as! Reachability
-        // 5.判断网络连接状态A
+        guard let curReachability = note.object as? Reachability else { return }
         switch curReachability.connection {
         case .wifi:
             printLog("Reachable via WiFi")
         case .cellular:
             printLog("Reachable via Cellular")
-        case .none:
-            printLog("Network not reachable")
-            showReachability("当前网络已断开".rLocalized())
         case .unavailable:
-            printLog("Network not unavailable")
+            printLog("Network unavailable")
             showReachability("当前网络已断开".rLocalized())
         }
     }
-    
+
     func showReachability(_ message: String) {
         MBHUD.showImageError(message)
     }
-    
+
     // MARK: - AppearanceSetting
     func appearanceSetting() {
-        // iOS 11 及其以上系统运行
-        if #available(iOS 11, *) {
-            UIScrollView.appearance().contentInsetAdjustmentBehavior = .never
-            UITableView.appearance().contentInsetAdjustmentBehavior = .never
-            UICollectionView.appearance().contentInsetAdjustmentBehavior = .never
-        }
+        UIScrollView.appearance().contentInsetAdjustmentBehavior = .never
+        UITableView.appearance().contentInsetAdjustmentBehavior = .never
+        UICollectionView.appearance().contentInsetAdjustmentBehavior = .never
     }
-    
+
     // MARK: - 设置窗口根控制器
-    func setupViewController() {
-        window = UIWindow(frame: UIScreen.main.bounds)
-        window?.backgroundColor = UIColor.white
-        
+    func setupViewController(in window: UIWindow) {
+        self.window = window
+        window.backgroundColor = UIColor.white
+
         let tabBar = FYBaseTabBarController()
-        AppDelegate.app.window?.rootViewController = tabBar
-        AppDelegate.app.window?.makeKeyAndVisible()
+        window.rootViewController = tabBar
+        window.makeKeyAndVisible()
+        setupFPSStatus()
     }
-    
+
     // MARK: - 键盘管理
     func keyboardManager() {
         //开启键盘监听
@@ -92,49 +84,36 @@ extension AppDelegate {
         //最新版的设置键盘的returnKey的关键字 ,可以点击键盘上的next键，自动跳转到下一个输入框，最后一个输入框点击完成，自动收起键盘
         IQKeyboardManager.shared.toolbarManageBehaviour = .byPosition
     }
-    
+
     func configTheme() {
-        // 上次所选主题
-        if (lastThemeMode == .system) {
-            if #available(iOS 13.0, *) {
-                // iOS13可跟随系统
-                if UITraitCollection.current.userInterfaceStyle == .dark {
-                    print("System Dark mode")
-                    themeService.switch(.dark)
-                }else {
-                    print("System Light mode")
-                    themeService.switch(.light)
-                }
-            }
-        }else {
-            // 自行选择的
-            switch lastThemeMode {
-            case .light:
-                themeService.switch(.light)
-            default:
-                themeService.switch(.dark)
-            }
-        }
+        FYThemeCenter.shared.applyTheme(mode: lastThemeMode)
     }
-    
+
     // 刷新Widget数据
     func reloadWidgetData() {
-        
-        if #available(iOS 14.0, *) {
-            WidgetCenter.shared.reloadAllTimelines()
-            WidgetCenter.shared.reloadTimelines(ofKind: "JetChatWidget")
-        } else {
-            // Fallback on earlier versions
-        }
+        WidgetCenter.shared.reloadAllTimelines()
+        WidgetCenter.shared.reloadTimelines(ofKind: "JetChatWidget")
     }
-    
+
     // FPS
     func setupFPSStatus() {
 #if DEBUG
-        UIApplication.shared.keyWindow?.addSubview(fpsLabel)
+        guard ProcessInfo.processInfo.arguments.contains("-ShowFPS") else { return }
+        guard let window = kActiveWindow else { return }
+        if fpsLabel.superview !== window {
+            fpsLabel.removeFromSuperview()
+            window.addSubview(fpsLabel)
+            NSLayoutConstraint.activate([
+                fpsLabel.trailingAnchor.constraint(equalTo: window.safeAreaLayoutGuide.trailingAnchor, constant: -12),
+                fpsLabel.topAnchor.constraint(equalTo: window.safeAreaLayoutGuide.topAnchor, constant: 8),
+                fpsLabel.widthAnchor.constraint(equalToConstant: 70),
+                fpsLabel.heightAnchor.constraint(equalToConstant: 30)
+            ])
+        }
+        window.bringSubviewToFront(fpsLabel)
 #endif
     }
-    
+
     func appInitializes() {
         configTheme()
         keyboardManager()
@@ -148,26 +127,13 @@ extension AppDelegate {
 
 
 extension AppDelegate {
-    
+
     /// 获取window当前导航控制器
     public var currentViewController: UIViewController? {
-        get {
-            guard UIApplication.shared.keyWindow?.rootViewController != nil else {
-                return nil
-            }
-            
-            if let nav = UIApplication.shared.keyWindow?.rootViewController as? UINavigationController {
-                return nav
-            }
-            if let tab = UIApplication.shared.keyWindow?.rootViewController as? UITabBarController {
-                return tab
-            }
-            if let rootVC = UIApplication.shared.keyWindow?.rootViewController {
-                return rootVC
-            }
-            
+        guard let rootVC = kActiveWindow?.rootViewController else {
             return nil
         }
+        return rootVC
     }
 }
 

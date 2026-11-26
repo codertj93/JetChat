@@ -1,0 +1,14 @@
+{
+  "name": "R.swift",
+  "version": "6.1.0",
+  "summary": "Get strong typed, autocompleted resources like images, fonts and segues in Swift projects",
+  "homepage": "https://github.com/mac-cain13/R.swift",
+  "license": "MIT",
+  "authors": { "Mathijs Kadijk": "mkadijk@gmail.com" },
+  "source": { "http": "file:///localhost" },
+  "platforms": { "ios": "15.0" },
+  "preserve_paths": [ "rswift", "License" ],
+  "dependencies": {
+    "R.swift.Library": [ "~> 5.3.0" ]
+  }
+}

@@ -11,7 +11,7 @@ import UIKit
 
 /// 赞｜评论菜单
 class OperateMenuView: UIView {
-    
+
     fileprivate lazy var thumbupBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.setImage(R.image.ic_star_normal(), for: .normal)
@@ -23,7 +23,7 @@ class OperateMenuView: UIView {
         btn.addTarget(self, action: #selector(click(_:)), for: .touchUpInside)
         return btn
     }()
-    
+
     fileprivate lazy var commentBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.setImage(R.image.ic_comment_normal(), for: .normal)
@@ -35,7 +35,7 @@ class OperateMenuView: UIView {
         btn.tag = 1
         return btn
     }()
-    
+
     fileprivate lazy var contentView: UIView = {
         let v = UIView()
         v.frame = CGRect(x: 0, y: 0, width: 160, height: 36)
@@ -44,21 +44,21 @@ class OperateMenuView: UIView {
         v.layer.masksToBounds = true
         return v
     }()
-    
+
     fileprivate lazy var separatorView: UIView = {
         let v = UIView()
         v.backgroundColor = .black
         return v
     }()
-    
+
     static func show(_ relative: UIView, isLiked: Bool, canComment: Bool, completed: ((Int)->Void)?) {
         let v = OperateMenuView(isLiked, canComment: canComment, completed: completed)
-        UIApplication.shared.keyWindow?.addSubview(v)
+        kActiveWindow?.addSubview(v)
         // 计算相对于屏幕的位置
-        let frame = relative.convert(relative.bounds, to: UIApplication.shared.keyWindow)
+        let frame = relative.convert(relative.bounds, to: kActiveWindow)
         v.show(by: frame)
     }
-    
+
     fileprivate var completed: ((Int)->Void)?
     fileprivate var canComment = true
     private init(_ isLiked: Bool, canComment: Bool, completed: ((Int)->Void)?) {
@@ -68,7 +68,7 @@ class OperateMenuView: UIView {
         self.canComment = canComment
         setup()
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         setup()
@@ -76,15 +76,15 @@ class OperateMenuView: UIView {
 }
 
 fileprivate extension OperateMenuView {
-    
+
     func setup() {
         addSubview(contentView)
         isUserInteractionEnabled = true
         let tap = UITapGestureRecognizer(target: self, action: #selector(hide))
         addGestureRecognizer(tap)
-        
+
         contentView.addSubview(thumbupBtn)
-        
+
         thumbupBtn.snp.makeConstraints { (make) in
             make.width.equalToSuperview().multipliedBy(0.5)
             make.height.leading.centerY.equalToSuperview()
@@ -109,13 +109,13 @@ fileprivate extension OperateMenuView {
             }
         }
     }
-    
+
     @objc func click(_ btn: UIButton) {
         hide()
         btn.isSelected = !btn.isSelected
         completed?(btn.tag)
     }
-    
+
     func show(by relative: CGRect) {
         let width: CGFloat = canComment ? 160 : 80
         let originY = relative.midY - 36/2
@@ -127,9 +127,9 @@ fileprivate extension OperateMenuView {
             self.contentView.frame.size.width = width
         }
     }
-    
+
     @objc func hide() {
-        
+
         UIView.animate(withDuration: 0.25, animations: {
             self.contentView.alpha = 0
         }) { (_) in

@@ -13,25 +13,26 @@ import WCDBSwift
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
-    /// 单利
+    /// 单例
     static let app: AppDelegate = (UIApplication.shared.delegate as? AppDelegate)!
-    
-    let reachability = try! Reachability.init()
-    
+
+    let reachability = try? Reachability()
+
     var window: UIWindow?
 
     var lastThemeMode: FYThemeMode {
         return FYThemeCenter.shared.currentTheme
     }
-    
+
     /// fps
     public lazy var fpsLabel: FPSLabel = {
-        let label = FPSLabel(frame: CGRect.init(x: kScreenW - 80, y: (kScreenH - 30)/2, width: 70, height: 30))
+        let label = FPSLabel(frame: .zero)
         label.backgroundColor = .red
         label.textColor = .white
+        label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
-    
+
     /// 毛玻璃
     fileprivate lazy var visualEffectView: UIVisualEffectView = {
         let blurEffect = UIBlurEffect.init(style: lastThemeMode == .dark ? .dark : .light)
@@ -40,17 +41,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         vi.alpha = 0
         return vi
     }()
-    
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // app initialize
         appInitializes()
-        // init rootViewController
-        setupViewController()
         // create db table
         createWcdbTable()
-        // FPS
-        setupFPSStatus()
-        
+
         return true
     }
 
@@ -58,7 +55,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationWillResignActive(_ application: UIApplication) {
         reloadWidgetData()
     }
-    
+
     // 已经退到后台
     func applicationDidEnterBackground(_ application: UIApplication) {
         reloadWidgetData()
@@ -76,48 +73,59 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationWillTerminate(_ application: UIApplication) {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
     }
-    
+
     // 接收Widget点击交互
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
-        if url.absoluteURL.absoluteString.contains("chatId") {
-            let urlString = url.absoluteURL.absoluteString
-            let chatObjc = urlString.components(separatedBy:"=")
-            if let chatId = chatObjc.last {
-                printLog("Widget safe chatId === \(chatId)")
-                openWidgetChat(chatId: chatId.int ?? -1)
-            }
-        }
-        
+        handleOpenURL(url)
         return true
     }
-    
-    // MARK: - Widget
-    
-    private func openWidgetChat(chatId: Int) {
-        guard chatId > 0 else { return }
-        
-        let chatModel = FYDBQueryHelper.shared.qureyFromChatId(chatId)
-        let chatVc = FYChatBaseViewController(chatModel: chatModel)
-        
-        if let tabbar = AppDelegate.app.window?.rootViewController as? UITabBarController {
-            if let nav = tabbar.viewControllers?[tabbar.selectedIndex] as? UINavigationController {
-                nav.pushViewController(chatVc, animated: false)
+
+    /// 处理 Widget 深链，AppDelegate 与 SceneDelegate 共用同一套路由逻辑。
+    func handleOpenURL(_ url: URL) {
+        if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+           let queryChatId = components.queryItems?.first(where: { $0.name == "chatId" })?.value?.int {
+            openWidgetChat(chatId: queryChatId)
+            return
+        }
+        if url.absoluteString.contains("chatId") {
+            let chatObjc = url.absoluteString.components(separatedBy: "=")
+            if let chatId = chatObjc.last?.int {
+                printLog("Widget safe chatId === \(chatId)")
+                openWidgetChat(chatId: chatId)
             }
         }
     }
-    
+
+    // MARK: - Widget
+
+    private func openWidgetChat(chatId: Int) {
+        guard chatId > 0 else { return }
+
+        let chatModel = FYDBQueryHelper.shared.qureyFromChatId(chatId)
+        guard chatModel.uid != nil else { return }
+
+        if let tabbar = AppDelegate.app.window?.rootViewController as? UITabBarController,
+           let nav = tabbar.viewControllers?[tabbar.selectedIndex] as? UINavigationController {
+            if let currentChatVC = nav.topViewController as? FYChatBaseViewController,
+               currentChatVC.chatModel?.uid == chatId {
+                return
+            }
+            let chatVc = FYChatBaseViewController(chatModel: chatModel)
+            nav.pushViewController(chatVc, animated: false)
+        }
+    }
+
     // MARK: - VisualEffect
-    
+
     private func addWindowVisualEffect() {
-        
-        UIApplication.shared.keyWindow?.addSubview(self.visualEffectView)
+        kActiveWindow?.addSubview(self.visualEffectView)
         UIView.animate(withDuration: 0.5) {
             self.visualEffectView.alpha = 1
         }
     }
-    
+
     private func removeWindowVisualEffect() {
-        
+
         if !visualEffectView.isEqual(nil)  {
             UIView.animate(withDuration: 0.25) {
                 self.visualEffectView.alpha = 0
@@ -129,7 +137,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     deinit {
         // 关闭网络状态消息监听
-        reachability.stopNotifier()
+        reachability?.stopNotifier()
         // 移除网络状态消息通知
         NotificationCenter.default.removeObserver(self, name: .reachabilityChanged, object: reachability)
     }

@@ -7,6 +7,8 @@
 //
 
 import Foundation
+import UIKit
+import IGListKit
 import IGListDiffKit
 
 enum MomentBottomAction {
@@ -21,7 +23,7 @@ enum MomentBottomAction {
 }
 
 class MomentBottomCell: UICollectionViewCell {
-    
+
     fileprivate lazy var timeLb: UILabel = {
         let lb = UILabel()
         lb.sizeToFit()
@@ -29,7 +31,7 @@ class MomentBottomCell: UICollectionViewCell {
         lb.font = UIFont.systemFont(ofSize: 13)
         return lb
     }()
-    
+
     fileprivate lazy var deleteBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.titleLabel?.font = UIFont.systemFont(ofSize: 14)
@@ -40,61 +42,67 @@ class MomentBottomCell: UICollectionViewCell {
         btn.tag = 1
         return btn
     }()
-    
+
     fileprivate lazy var moreBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.frame = CGRect(x: kScreenW-MomentHeaderCell.padding-30, y: 5, width: 30, height: 20)
         btn.titleLabel?.font = UIFont.systemFont(ofSize: 20)
         btn.theme.titleColor(from: themed { $0.FYColor_Main_TextColor_V2 }, for: .normal)
         btn.setTitle("··", for: .normal)
-        btn.backgroundColor = .groupTableViewBackground
+        btn.backgroundColor = .systemGroupedBackground
         btn.layer.cornerRadius = 2
         btn.layer.masksToBounds = true
         btn.addTarget(self, action: #selector(click(_:)), for: .touchUpInside)
         return btn
     }()
-    
+
     var onClick: ((MomentBottomAction)->Void)?
     /// section的顶部cell，即头像部分
     var onRelativeRect: (()->CGRect)?
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         setup()
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         setup()
     }
-    
+
     fileprivate lazy var commentnputView: CommentInputView = {
         let inputView = CommentInputView()
         inputView.delegate = self
         return inputView
     }()
-    
+
     var viewModel: FYMomentInfo?
 }
 
 fileprivate extension MomentBottomCell {
-    
+
     func setup() {
         self.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V5 }
-        
+
         addSubview(timeLb)
         addSubview(deleteBtn)
         addSubview(moreBtn)
-        
+
         timeLb.translatesAutoresizingMaskIntoConstraints = false
         addConstraint(NSLayoutConstraint(item: timeLb, attribute: .leading, relatedBy: .equal, toItem: self, attribute: .leading, multiplier: 1, constant: MomentHeaderCell.contentLeft))
         addConstraint(NSLayoutConstraint(item: timeLb, attribute: .centerY, relatedBy: .equal, toItem: moreBtn, attribute: .centerY, multiplier: 1, constant: 0))
-        
+
         deleteBtn.translatesAutoresizingMaskIntoConstraints = false
         addConstraint(NSLayoutConstraint(item: deleteBtn, attribute: .leading, relatedBy: .equal, toItem: timeLb, attribute: .trailing, multiplier: 1, constant: 10))
         addConstraint(NSLayoutConstraint(item: deleteBtn, attribute: .centerY, relatedBy: .equal, toItem: timeLb, attribute: .centerY, multiplier: 1, constant: 0))
+
+        moreBtn.snp.makeConstraints { make in
+            make.right.equalToSuperview().offset(-MomentHeaderCell.padding)
+            make.top.equalToSuperview().offset(5)
+            make.size.equalTo(CGSize(width: 30, height: 20))
+        }
     }
-    
+
     @objc func click(_ btn: UIButton) {
         switch btn.tag {
         case 0:
@@ -117,7 +125,7 @@ fileprivate extension MomentBottomCell {
 }
 
 extension MomentBottomCell: ListBindable {
-    
+
     func bindViewModel(_ viewModel: Any) {
         guard let viewModel = viewModel as? FYMomentInfo else { return }
         self.viewModel = viewModel
@@ -133,12 +141,12 @@ extension MomentBottomCell: CommentInputViewDelegate {
             commentnputView.scrollForComment(onRelativeRect())
         }
     }
-    
+
     func onTextChanged(_ text: String) {
         print("comment draft: \(text)")
         self.onClick?(.commentDraft(text))
     }
-    
+
     func onSend(_ text: String) {
         if !text.isEmpty {
             self.onClick?(.comment(text))

@@ -7,21 +7,21 @@
 //
 
 import UIKit
-import RxTheme
+import SwiftTheme
 import RxSwift
 import RxCocoa
 
 class FYBaseNavigationController: UINavigationController {
-    
+
     override var preferredStatusBarStyle: UIStatusBarStyle {
         return .lightContent
     }
-    
+
     private var titleTextAttributes: [NSAttributedString.Key : NSObject] {
         return [NSAttributedString.Key.font:UIFont.PingFangMedium(17),
                 NSAttributedString.Key.foregroundColor:UIColor.white]
     }
-    
+
     private lazy var backButton: UIButton = {
         let button = UIButton(type: .custom)
         button.frame = CGRect(x: 0, y: 0, width: 40, height: 40)
@@ -30,71 +30,58 @@ class FYBaseNavigationController: UINavigationController {
         button.addTarget(self, action: #selector(pop), for: .touchUpInside)
         return button
     }()
-    
+
     // MARK: - Life cycle
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+
         didInitialize()
     }
-    
+
     // 初始化导航栏
     func didInitialize() {
         self.navigationBar.shadowImage = UIImage()
-        
+
         settingNavBarStyle()
-        
+
         // 设置代理
         delegate = self
         self.navigationBar.isTranslucent = false
         self.interactivePopGestureRecognizer?.delegate = self
-        self.automaticallyAdjustsScrollViewInsets = false;
     }
-    
+
     private func addThemeChangedNoti() {
         NotificationCenter.default.addObserver(self, selector: #selector(settingNavBarStyle), name: .kTraitCollectionDidChange, object: nil)
     }
 
     // MARK: - Notification
-    
+
     @objc private func settingNavBarStyle() {
-        
-        themeService.typeStream.subscribe ({ theme in
-            
-            if #available(iOS 13, *) {
-                let appearance = UINavigationBarAppearance()
-                // 重置导航栏背景颜色和阴影
-                appearance.configureWithOpaqueBackground()
-                appearance.shadowImage = UIImage()
-                appearance.shadowColor = nil
-                appearance.titleTextAttributes = self.titleTextAttributes
-                
-                switch theme.event.element {
-                case .light:
-                    // 设置背景色
-                    appearance.theme.backgroundColor = themed { $0.FYColor_Nav_BackgroundColor }
-                    self.navigationBar.standardAppearance = appearance
-                    self.navigationBar.scrollEdgeAppearance = appearance
-                    
-                default:
-                    // 设置背景色
-                    appearance.theme.backgroundColor = themed { $0.FYColor_Nav_BackgroundColor }
-                    self.navigationBar.standardAppearance = appearance
-                    self.navigationBar.scrollEdgeAppearance = appearance
-                }
-            }
-            else {
-                // 导航栏背景颜色
-                self.navigationBar.theme.backgroundColor = themed { $0.FYColor_Nav_BackgroundColor }
-            }
-            
-            self.navigationBar.theme.barTintColor = themed { $0.FYColor_Nav_BackgroundColor }
-            self.navigationBar.titleTextAttributes = self.titleTextAttributes
-            self.navigationBar.tintColor = .Color_White_FFFFFF
-            
-        }).disposed(by: rx.disposeBag)
-        
+        let lightAppearance = UINavigationBarAppearance()
+        lightAppearance.configureWithDefaultBackground()
+        lightAppearance.backgroundEffect = UIBlurEffect(style: .systemChromeMaterialLight)
+        lightAppearance.shadowImage = UIImage()
+        lightAppearance.shadowColor = nil
+        lightAppearance.titleTextAttributes = self.titleTextAttributes
+        lightAppearance.backgroundColor = ThemeType.lightTheme.FYColor_Nav_BackgroundColor.withAlphaComponent(0.86)
+
+        let darkAppearance = UINavigationBarAppearance()
+        darkAppearance.configureWithDefaultBackground()
+        darkAppearance.backgroundEffect = UIBlurEffect(style: .systemChromeMaterialDark)
+        darkAppearance.shadowImage = UIImage()
+        darkAppearance.shadowColor = nil
+        darkAppearance.titleTextAttributes = self.titleTextAttributes
+        darkAppearance.backgroundColor = ThemeType.darkTheme.FYColor_Nav_BackgroundColor.withAlphaComponent(0.86)
+
+        let appearancePicker = ThemeNavigationBarAppearancePicker(appearances: lightAppearance, darkAppearance)
+        self.navigationBar.theme_standardAppearance = appearancePicker
+        self.navigationBar.theme_scrollEdgeAppearance = appearancePicker
+        self.navigationBar.theme_compactAppearance = appearancePicker
+
+        self.navigationBar.theme.barTintColor = themed { $0.FYColor_Nav_BackgroundColor }
+        self.navigationBar.titleTextAttributes = self.titleTextAttributes
+        self.navigationBar.tintColor = .Color_White_FFFFFF
     }
 }
 
@@ -102,22 +89,22 @@ class FYBaseNavigationController: UINavigationController {
 // MARK: - UINavigationControllerDelegate
 
 extension FYBaseNavigationController: UINavigationControllerDelegate, UIGestureRecognizerDelegate {
-    
+
     override func pushViewController(_ viewController: UIViewController, animated: Bool) {
-        
+
         if self.viewControllers.count > 0 {
             // 隐藏tabBar
             viewController.hidesBottomBarWhenPushed = true
-            
+
             let backItem = UIBarButtonItem(customView: self.backButton)
             viewController.navigationItem.leftBarButtonItem = backItem
             // 手势可用
             self.interactivePopGestureRecognizer?.isEnabled = true
         }
-        
+
         super.pushViewController(viewController, animated: animated)
     }
-    
+
     /// 返回&出栈
     @objc private func pop() {
         self.popViewController(animated: true)

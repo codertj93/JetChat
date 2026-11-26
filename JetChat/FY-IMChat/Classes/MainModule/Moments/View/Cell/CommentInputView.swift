@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 
 protocol CommentInputViewDelegate: NSObjectProtocol {
     /// 容器高度变化通知
@@ -22,14 +23,14 @@ class CommentInputView: UIView {
         let v = UIView()
         v.frame = CGRect(x: 0, y: kScreenH, width: kScreenW, height: contentMinHeight)
         v.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V13 }
-        
+
         let layer = CALayer()
         layer.backgroundColor = UIColor.lightGray.cgColor
         layer.frame = CGRect(x: 0, y: 0, width: kScreenW, height: 0.5)
         v.layer.addSublayer(layer)
         return v
     }()
-    
+
     /// 容器的最小高度
     fileprivate let contentMinHeight: CGFloat = 50
     /// 容器最大高度
@@ -48,7 +49,7 @@ class CommentInputView: UIView {
         }
     }
     weak var delegate: CommentInputViewDelegate?
-    
+
     fileprivate(set) lazy var textView: FYTextView = {
         let v = FYTextView()
         v.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V12 }
@@ -65,22 +66,22 @@ class CommentInputView: UIView {
         v.frame = CGRect(x: 15, y: surplusHeight/2, width: kScreenW-30, height: contentMinHeight-surplusHeight)
         return v
     }()
-    
+
     init() {
         super.init(frame: UIScreen.main.bounds)
         setup()
     }
-    
+
     func show() {
-        UIApplication.shared.keyWindow?.addSubview(self)
+        kActiveWindow?.addSubview(self)
         textView.becomeFirstResponder()
     }
-    
+
     func dismiss() {
         textView.resignFirstResponder()
         removeFromSuperview()
     }
-    
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let currentPoint = touches.first?.location(in: superview) else {
             return
@@ -89,11 +90,11 @@ class CommentInputView: UIView {
             dismiss()
         }
     }
-    
+
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
+
     /// 滚动collectionview
     func scrollForComment(_ rect: CGRect) {
         if keyboardHeight > 0 {
@@ -105,16 +106,16 @@ class CommentInputView: UIView {
 
 
 fileprivate extension CommentInputView {
-    
+
     func setup() {
         addSubview(contentView)
         contentView.addSubview(textView)
-        
+
         textView.onKeyAction = {[weak self] action in
             guard let `self` = self else {
                 return
             }
-            
+
             switch action {
             case .keyboard(let rect, let duration):
                 self.updateTop(rect: rect, duration: duration)
@@ -129,7 +130,7 @@ fileprivate extension CommentInputView {
             }
         }
     }
-    
+
 
     func updateTop(rect: CGRect, duration: Double) {
         var keyboardH: CGFloat = 0
@@ -148,7 +149,7 @@ fileprivate extension CommentInputView {
         }
         if ctTop == top { return }
         ctTop = top
-        
+
         UIView.animate(withDuration: duration, animations: {
             self.contentView.frame.origin.y = top
         }) { finished in
@@ -159,7 +160,7 @@ fileprivate extension CommentInputView {
             }
         }
     }
-    
+
     func updateHeight(_ height: CGFloat) {
         var ctHeight = height + surplusHeight
         if ctHeight < contentMinHeight || textView.text.count == 0 {
@@ -174,13 +175,13 @@ fileprivate extension CommentInputView {
         previousCtHeight = ctHeight
         self.ctHeight = ctHeight
         ctTop = kScreenH - ctHeight - keyboardHeight
-        
+
         UIView.animate(withDuration: 0.25) {
             self.contentView.frame.size.height = ctHeight
             self.contentView.frame.origin.y = self.ctTop
-            
+
             self.textView.frame.size.height = ctHeight - self.surplusHeight
-            
+
         }
     }
 }

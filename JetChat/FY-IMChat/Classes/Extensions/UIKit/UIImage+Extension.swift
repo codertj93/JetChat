@@ -7,25 +7,26 @@
 //
 
 import Foundation
+import UIKit
 
 extension UIImage {
-    
+
     /// 颜色转化为图片
     class func imageWithColor(_ color: UIColor) -> UIImage {
-        
+
         let rect = CGRect(x: 0, y: 0, width: 1, height: 1)
         UIGraphicsBeginImageContext(rect.size)
-        
+
         let context = UIGraphicsGetCurrentContext()
         context?.setFillColor(color.cgColor)
         context?.fill(rect)
-        
+
         let image = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
-        
+
         return image!
     }
-    
+
     /// 图片去锯齿
     func setAntialiasedImage(_ size: CGSize, _ scale: CGFloat) -> UIImage {
         UIGraphicsBeginImageContextWithOptions(size, false, 0.0)
@@ -34,7 +35,7 @@ extension UIImage {
         UIGraphicsEndImageContext()
         return image
     }
-    
+
     /// 图片置灰
     func setAshPlacingImage(_ sourceImage: UIImage) -> UIImage {
         UIGraphicsBeginImageContext(self.size)
@@ -45,7 +46,7 @@ extension UIImage {
         let grayImage = UIImage.init(cgImage: cgImage!)
         return grayImage
     }
-    
+
     /// 截屏使用
     func screenShotWithoutMask(shotView: UIView) -> UIImage {
         UIGraphicsBeginImageContextWithOptions(shotView.frame.size, true, 0.0)
@@ -54,8 +55,8 @@ extension UIImage {
         UIGraphicsEndImageContext()
         return image!
     }
-    
-    
+
+
     /// 图片点九处理
     /// - Parameter sscale: 比例
     func stretchableImage(centerStretchScale sscale:CGFloat) -> UIImage {
@@ -65,32 +66,32 @@ extension UIImage {
         let bottom = self.size.height - 4;
         return self.resizableImage(withCapInsets: UIEdgeInsets.init(top: top, left: left, bottom: bottom, right: right), resizingMode: .stretch)
     }
-    
+
     /// 返回不同颜色的新图片
     func changeColor(color: UIColor) -> UIImage? {
-        
+
         UIGraphicsBeginImageContextWithOptions(self.size, false, self.scale);
-        
+
         let context = UIGraphicsGetCurrentContext();
         context?.translateBy(x: 0, y: self.size.height)
         context?.scaleBy(x: 1.0, y: -1.0)
         context?.setBlendMode(.normal)
-        
+
         let rect = CGRect.init(x: 0, y: 0, width: self.size.width, height: self.size.height)
         context?.clip(to: rect, mask: self.cgImage!)
         context?.setFillColor(color.cgColor)
         context?.fill(rect)
-        
+
         let newImage = UIGraphicsGetImageFromCurrentImageContext();
         UIGraphicsEndImageContext();
         return newImage
     }
-    
+
     /// 返回不被拉伸的图片
     class func imageWithRenderingMode(_ originalImage: UIImage) -> UIImage {
         return originalImage.withRenderingMode(.alwaysOriginal)
     }
-    
+
     /**
      生成高清二维码
      */
@@ -109,16 +110,16 @@ extension UIImage {
         colorFilter.setValue(qrCIImage, forKey: "inputImage")
         colorFilter.setValue(CIColor(red: 0, green: 0, blue: 0), forKey: "inputColor0")
         colorFilter.setValue(CIColor(red: 1, green: 1, blue: 1), forKey: "inputColor1")
-        
+
         let outImage = colorFilter.outputImage
         let scale = 172 / outImage!.extent.size.width;
         let transform = CGAffineTransform(scaleX: scale, y: scale)
         let transformImage = colorFilter.outputImage!.transformed(by: transform)
         let image = UIImage(ciImage: transformImage)
-        
+
         return image
     }
-    
+
     /// 拉伸按钮背景图片
     class func resizableImage(_ image: UIImage) -> UIImage {
         let w: CGFloat = image.size.width * 0.5
@@ -129,7 +130,7 @@ extension UIImage {
 
 // 扩展 UIImage 的 init 方法，获得渐变效果
 public extension UIImage {
-    
+
     convenience init?(gradientColors:[UIColor], size: CGSize) {
         UIGraphicsBeginImageContextWithOptions(size, true, 0)
         let context = UIGraphicsGetCurrentContext()

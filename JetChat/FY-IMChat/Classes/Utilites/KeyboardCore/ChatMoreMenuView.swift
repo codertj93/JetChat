@@ -8,61 +8,60 @@
 
 import UIKit
 
-/// 行数
-fileprivate let kRowNumber = 2
-/// 列数
-fileprivate let kColumnNumber = 4
+/// 更多功能菜单每页行数
+private let kRowNumber = 2
+/// 更多功能菜单每页列数
+private let kColumnNumber = 4
+/// 单页菜单项数量
+private let kMoreMenuCellNumberOfOnePage = kRowNumber * kColumnNumber
 
-fileprivate let kMoreMenuCellNumberOfOnePage = kRowNumber * kColumnNumber
-
-protocol ChatMoreMenuViewDelegate {
-    /// 获取选择的菜单
+/// 更多功能面板点击代理协议
+protocol ChatMoreMenuViewDelegate: AnyObject {
+    /// 点击选中指定功能项
     func menu(_ view: ChatMoreMenuView, DidSelected type: ChatMoreMenuType)
 }
 
 extension ChatMoreMenuViewDelegate {
-    
     func menu(_ view: ChatMoreMenuView, DidSelected type: ChatMoreMenuType) {}
 }
 
-class ChatMoreMenuView: UIView {
-    
-    // MARK: - lazy var
-    
-    var delegate: ChatMoreMenuViewDelegate?
-    
-    /// 隐藏分页指示器
+/// 聊天底部更多功能面板视图（图片、拍照、视频、位置等）
+final class ChatMoreMenuView: UIView {
+
+    // MARK: - Properties
+
+    weak var delegate: ChatMoreMenuViewDelegate?
+
+    /// 控制分页指示器显隐
     var hidePageController: Bool = false {
         didSet {
-            self.pageControl.alpha = self.hidePageController ? 0.0 : 1.0
-            UIView.animate(withDuration: 0.15, delay: 0, options: .curveEaseOut, animations: {
+            pageControl.alpha = hidePageController ? 0.0 : 1.0
+            UIView.animate(withDuration: 0.15, delay: 0, options: .curveEaseOut) {
                 self.pageControl.isHidden = self.hidePageController
-            }, completion: nil)
-            
-            self.collectionView.scrollToItem(at: IndexPath(row: 0, section: 0), at: .centeredHorizontally, animated: false)
+            }
+            if !dataSource.isEmpty && collectionView.numberOfItems(inSection: 0) > 0 {
+                collectionView.setContentOffset(.zero, animated: false)
+                pageControl.currentPage = 0
+            }
         }
     }
-        
+
     var pageIndicatorTintColor: UIColor? {
         didSet {
-            guard pageIndicatorTintColor != nil else {
-                return
-            }
-            pageControl.pageIndicatorTintColor = pageIndicatorTintColor
+            guard let color = pageIndicatorTintColor else { return }
+            pageControl.pageIndicatorTintColor = color
         }
     }
-    
+
     var currentPageIndicatorTintColor: UIColor? {
         didSet {
-            guard currentPageIndicatorTintColor != nil else {
-                return
-            }
-            pageControl.currentPageIndicatorTintColor = currentPageIndicatorTintColor
+            guard let color = currentPageIndicatorTintColor else { return }
+            pageControl.currentPageIndicatorTintColor = color
         }
     }
 
     lazy var dataSource: [ChatMoreMnueConfig] = {
-        let configs = [
+        return [
             ChatMoreMnueConfig(title: "图片".rLocalized(), image: "ic_more_album", type: .album),
             ChatMoreMnueConfig(title: "拍照".rLocalized(), image: "ic_more_camera", type: .camera),
             ChatMoreMnueConfig(title: "视频".rLocalized(), image: "ic_more_video", type: .video),
@@ -72,93 +71,96 @@ class ChatMoreMenuView: UIView {
             ChatMoreMnueConfig(title: "转账".rLocalized(), image: "ic_more_pay", type: .pay),
             ChatMoreMnueConfig(title: "名片".rLocalized(), image: "ic_more_friendcard", type: .friendcard),
             ChatMoreMnueConfig(title: "收藏".rLocalized(), image: "ic_more_favorite", type: .favorite),
-            ChatMoreMnueConfig(title: "隐藏".rLocalized(), image: "ic_more_sight", type: .sight)]
-        return configs
+            ChatMoreMnueConfig(title: "隐藏".rLocalized(), image: "ic_more_sight", type: .sight)
+        ]
     }()
-    
+
+    // MARK: - UI Components
+
     lazy var collectionView: UICollectionView = {
         let layout = ChatKeyboardFlowLayout(column: kColumnNumber, row: kRowNumber)
-        // collectionView
         let collection = UICollectionView(frame: self.bounds, collectionViewLayout: layout)
         collection.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V14 }
         collection.register(cellWithClass: ChatMoreMenuCell.self)
-        collection.showsHorizontalScrollIndicator = true
-        collection.showsVerticalScrollIndicator = true
+        collection.showsHorizontalScrollIndicator = false
+        collection.showsVerticalScrollIndicator = false
         collection.dataSource = self
         collection.delegate = self
         collection.isPagingEnabled = true
         return collection
     }()
-    
+
     lazy var pageControl: UIPageControl = {
         let pager = UIPageControl()
         pager.backgroundColor = .clear
         pager.theme.pageIndicatorTintColor = themed { $0.FYColor_BorderColor_V1 }
         pager.theme.currentPageIndicatorTintColor = themed { $0.FYColor_Main_TextColor_V3 }
         pager.currentPage = 0
+        pager.isUserInteractionEnabled = false
         pager.isHidden = true
-        pager.numberOfPages = self.dataSource.count / kMoreMenuCellNumberOfOnePage + (self.dataSource.count % kMoreMenuCellNumberOfOnePage == 0 ? 0 : 1)
+        pager.numberOfPages = (self.dataSource.count + kMoreMenuCellNumberOfOnePage - 1) / kMoreMenuCellNumberOfOnePage
         return pager
     }()
-    
-    // MARK: - life cycle
-    
+
+    // MARK: - Life Cycle
+
     override init(frame: CGRect) {
         super.init(frame: frame)
-           
         makeUI()
         reloadData()
     }
-       
+
     required init?(coder aDecoder: NSCoder) {
         super.init(coder: aDecoder)
-
         makeUI()
         reloadData()
     }
-    
-    func makeUI() {
-        self.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V14 }
-        
+
+    // MARK: - Setup
+
+    private func makeUI() {
+        theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V14 }
+
         addSubview(pageControl)
         addSubview(collectionView)
-        
+
         pageControl.snp.makeConstraints { make in
-            make.bottom.equalToSuperview().offset(-kSafeAreaBottom)
+            make.bottom.equalTo(safeAreaLayoutGuide.snp.bottom)
             make.centerX.equalToSuperview()
             make.height.equalTo(30)
         }
-        
+
         collectionView.snp.makeConstraints { make in
             make.top.left.right.equalToSuperview()
             make.bottom.equalTo(pageControl.snp.top)
         }
     }
-    
-    open func reloadData() {
-        self.needsUpdateConstraints()
-        self.layoutIfNeeded()
-        
-        UIView.animate(withDuration: 0.15, delay: 0, options: .curveEaseOut, animations: {
+
+    func reloadData() {
+        setNeedsUpdateConstraints()
+        layoutIfNeeded()
+
+        pageControl.numberOfPages = (dataSource.count + kMoreMenuCellNumberOfOnePage - 1) / kMoreMenuCellNumberOfOnePage
+
+        UIView.animate(withDuration: 0.15, delay: 0, options: .curveEaseOut) {
             self.pageControl.alpha = 1.0
             self.pageControl.isHidden = false
-        }, completion: nil)
-        
+        }
+
         DispatchQueue.main.async {
             self.collectionView.reloadData()
         }
     }
 }
 
+// MARK: - UICollectionViewDataSource & Delegate
 
-// MARK: - UICollectionViewDataSource
+extension ChatMoreMenuView: UICollectionViewDataSource, UICollectionViewDelegate {
 
-extension ChatMoreMenuView: UICollectionViewDataSource {
-    
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return dataSource.count
     }
-    
+
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withClass: ChatMoreMenuCell.self, for: indexPath)
         if let model = dataSource[safe: indexPath.row] {
@@ -166,27 +168,17 @@ extension ChatMoreMenuView: UICollectionViewDataSource {
         }
         return cell
     }
-    
-}
 
-// MARK: - UICollectionViewDelegate
-
-extension ChatMoreMenuView: UICollectionViewDelegate {
-    
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        if let model = dataSource[safe: indexPath.row] {
-            delegate?.menu(self, DidSelected: model.type!)
+        if let model = dataSource[safe: indexPath.row], let type = model.type {
+            delegate?.menu(self, DidSelected: type)
         }
     }
-}
 
-extension ChatMoreMenuView {
-    
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        if scrollView == collectionView {
-            let offsetX = scrollView.contentOffset.x
-            let index = offsetX / kScreenW
-            pageControl.currentPage = Int(index)
-        }
+        guard scrollView == collectionView else { return }
+        let pageWidth = scrollView.bounds.width > 0 ? scrollView.bounds.width : kScreenW
+        let page = Int(round(scrollView.contentOffset.x / pageWidth))
+        pageControl.currentPage = max(0, min(page, pageControl.numberOfPages - 1))
     }
 }

@@ -7,159 +7,206 @@
 //
 
 import UIKit
+import SwiftTheme
 
+/// 应用主框架 TabBar 控制器
+/// - Note:
+///   1. 适配 iOS 26 悬浮胶囊 TabBar 样式（Liquid Glass 毛玻璃悬浮胶囊 + 连续圆角曲线），兼容 iOS 17.6 ~ iOS 26 及 iPhone Duo 折叠/展开宽屏。
+///   2. 遵循极简交互规范，移除点击 TabItem 时的额外缩放脉冲动画，保留系统原生无延迟切换体验。
 class FYBaseTabBarController: UITabBarController {
-    
-    // MARK: - life cycle
-    
-    private var indexFlag: Int = 0
-    
-    private lazy var impactGenerator: UIImpactFeedbackGenerator = {
-        let imp = UIImpactFeedbackGenerator(style: .medium)
-        return imp
+
+    // MARK: - Properties
+
+    /// 悬浮胶囊背景毛玻璃容器（在 iOS 17.6 ~ iOS 25 下提供与 iOS 26 一致的悬浮胶囊视觉效果）
+    private lazy var floatingCapsuleView: UIVisualEffectView = {
+        let blurEffect = UIBlurEffect(style: .systemChromeMaterial)
+        let effectView = UIVisualEffectView(effect: blurEffect)
+        effectView.isUserInteractionEnabled = false
+        effectView.layer.cornerRadius = 25.0
+        effectView.layer.cornerCurve = .continuous
+        effectView.layer.masksToBounds = true
+        effectView.layer.borderWidth = 0.5
+        effectView.layer.theme.borderColor = themed { $0.FYColor_BorderColor_V2.withAlphaComponent(0.35).cgColor }
+        effectView.contentView.theme.backgroundColor = themed { $0.FYColor_Tab_BackgroundColor.withAlphaComponent(0.66) }
+        return effectView
     }()
-    
+
+    /// 悬浮胶囊外层柔和投影容器
+    private lazy var floatingShadowView: UIView = {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        view.layer.shadowColor = UIColor.black.cgColor
+        view.layer.shadowOffset = CGSize(width: 0, height: 6)
+        view.layer.shadowRadius = 16
+        view.layer.shadowOpacity = 0.12
+        return view
+    }()
+
+    // MARK: - Life Cycle
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        didInitialize()
-        createChildVc()
-    }
-    
-    // MARK: - initialize
-    
-    private func didInitialize() {
-        let tabBar = UITabBar.appearance()
-        tabBar.isTranslucent = false
 
-        if #available(iOS 13, *) {
-            let normalAttr = [NSAttributedString.Key.font : UIFont.systemFont(ofSize: 10),
-                              NSAttributedString.Key.foregroundColor : UIColor.tabBarTitleNormalColor()]
-            let selectedAttr = [NSAttributedString.Key.font : UIFont.systemFont(ofSize: 10),
-                                NSAttributedString.Key.foregroundColor : UIColor.tabBarTitleSelectColor()]
+        configureTabBarAppearance()
+        setupChildViewControllers()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        layoutFloatingTabBarCapsule()
+    }
+
+    // MARK: - TabBar Configuration (iOS 26 Floating Capsule Style)
+
+    /// 配置支持 SwiftTheme 动态换肤与 iOS 26 悬浮胶囊样式的 TabBar 外观
+    private func configureTabBarAppearance() {
+        tabBar.isTranslucent = true
+        tabBar.tintColor = .tabBarTitleSelectColor()
+        tabBar.unselectedItemTintColor = .tabBarTitleNormalColor()
+
+        if #available(iOS 26.0, *) {
+            // iOS 26 原生悬浮胶囊 TabBar 行为配置
+            self.mode = .tabBar
+            self.tabBarMinimizeBehavior = .automatic
+        }
+
+        let normalAttr: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 10, weight: .medium),
+            .foregroundColor: UIColor.tabBarTitleNormalColor()
+        ]
+        let selectedAttr: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 10, weight: .semibold),
+            .foregroundColor: UIColor.tabBarTitleSelectColor()
+        ]
+
+        let applyItemAppearance: (UITabBarItemAppearance) -> Void = { itemAppearance in
+            itemAppearance.normal.titleTextAttributes = normalAttr
+            itemAppearance.selected.titleTextAttributes = selectedAttr
+            itemAppearance.normal.titlePositionAdjustment = UIOffset(horizontal: 0, vertical: -2)
+            itemAppearance.selected.titlePositionAdjustment = UIOffset(horizontal: 0, vertical: -2)
+        }
+
+        let makeAppearance: (UIColor, UIBlurEffect.Style) -> UITabBarAppearance = { bgColor, blurStyle in
             let appearance = UITabBarAppearance()
-            let par = NSMutableParagraphStyle.init()
-            par.alignment = .center
-            
-            let noraml = appearance.stackedLayoutAppearance.normal
-            noraml.titleTextAttributes = normalAttr
-            
-            let selected = appearance.stackedLayoutAppearance.selected
-            selected.titleTextAttributes = selectedAttr
-            
-            // 官方文档写的是 重置背景和阴影为透明
-            appearance.configureWithTransparentBackground()
-            appearance.configureWithOpaqueBackground()
-            // 设置
-            self.tabBar.standardAppearance = appearance
-            
-        }else {
-            let normalAttr = [NSAttributedString.Key.font : UIFont.systemFont(ofSize: 13),
-                              NSAttributedString.Key.foregroundColor : UIColor.tabBarTitleNormalColor()]
-            let selectedAttr = [NSAttributedString.Key.font : UIFont.systemFont(ofSize: 13),
-                                NSAttributedString.Key.foregroundColor : UIColor.tabBarTitleSelectColor()]
-            
-            let tabBarItem = UITabBarItem.appearance()
-            tabBarItem.setTitleTextAttributes(normalAttr, for: .normal)
-            tabBarItem.setTitleTextAttributes(selectedAttr, for: .selected)
-        }
-        
-        // 设置背景颜色
-        self.tabBar.theme.backgroundColor = themed{ $0.FYColor_Tab_BackgroundColor }
-    }
-    
-    private func createChildVc() {
-        
-        let vc1 = FYSesstionListViewController()
-        addChildViewController(vc1,
-                               title: "会话".rLocalized(),
-                              image: R.image.ic_tabbar01_normal()!,
-                              selectedImage: R.image.ic_tabbar01_selected()!)
-        
-        let vc2 = FYChatRoomListViewController()
-        addChildViewController(vc2,
-                               title: "群组".rLocalized(),
-                              image: R.image.ic_tabbar02_normal()!,
-                              selectedImage: R.image.ic_tabbar02_selected()!)
-        
-        let vc3 = FYContactsListViewController()
-        addChildViewController(vc3,
-                               title: "好友".rLocalized(),
-                              image: R.image.ic_tabbar03_normal()!,
-                              selectedImage: R.image.ic_tabbar03_selected()!)
-        
-        let vc4 = FYMineViewController()
-        addChildViewController(vc4, title: "我".rLocalized(),
-                              image: R.image.ic_tabbar04_normal()!,
-                              selectedImage: R.image.ic_tabbar04_selected()!)
-    }
-    
-    /// 为tababr点击添加动画
-    /// - Parameters:
-    ///   - tabbar: tabbar
-    ///   - item: tabbar菜单
-    override func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
-        
-        if let index = tabBar.items?.firstIndex(of: item) {
-            if indexFlag != index {
-                animationSelectedIndex(index: index)
+            if #available(iOS 26.0, *) {
+                // iOS 26 原生悬浮胶囊材质
+                appearance.configureWithDefaultBackground()
+                appearance.backgroundEffect = UIBlurEffect(style: blurStyle)
+                appearance.backgroundColor = bgColor.withAlphaComponent(0.72)
+            } else {
+                // iOS 17.6 ~ 18.x 使用透明底色配合自定义悬浮毛玻璃胶囊视图
+                appearance.configureWithTransparentBackground()
+                appearance.backgroundColor = .clear
             }
+            appearance.shadowColor = .clear
+            appearance.shadowImage = UIImage()
+
+            applyItemAppearance(appearance.stackedLayoutAppearance)
+            applyItemAppearance(appearance.inlineLayoutAppearance)
+            applyItemAppearance(appearance.compactInlineLayoutAppearance)
+            return appearance
+        }
+
+        let lightAppearance = makeAppearance(ThemeType.lightTheme.FYColor_Tab_BackgroundColor, .systemChromeMaterialLight)
+        let darkAppearance = makeAppearance(ThemeType.darkTheme.FYColor_Tab_BackgroundColor, .systemChromeMaterialDark)
+        let tabAppearancePicker = ThemeTabBarAppearancePicker(appearances: lightAppearance, darkAppearance)
+
+        tabBar.theme_standardAppearance = tabAppearancePicker
+        tabBar.theme_scrollEdgeAppearance = tabAppearancePicker
+
+        if #unavailable(iOS 26.0) {
+            setupCustomFloatingCapsuleIfNeeded()
         }
     }
-    
-    override func didReceiveMemoryWarning() {
-        super.didReceiveMemoryWarning()
-        // Dispose of any resources that can be recreated.
+
+    /// 在 iOS 17.6 ~ iOS 18 系统下注入悬浮胶囊毛玻璃背景层，实现与 iOS 26 一致的悬浮视觉样式
+    private func setupCustomFloatingCapsuleIfNeeded() {
+        guard floatingCapsuleView.superview == nil else { return }
+        tabBar.backgroundColor = .clear
+        tabBar.insertSubview(floatingShadowView, at: 0)
+        floatingShadowView.addSubview(floatingCapsuleView)
+    }
+
+    /// 计算并更新悬浮胶囊的几何尺寸（自适应普通屏幕与 iPhone Duo 展开宽屏）
+    private func layoutFloatingTabBarCapsule() {
+        if #available(iOS 26.0, *) {
+            // iOS 26 由系统原生渲染悬浮胶囊层
+            return
+        }
+        guard floatingShadowView.superview != nil else { return }
+
+        let barBounds = tabBar.bounds
+        guard barBounds.width > 0, barBounds.height > 0 else { return }
+
+        let horizontalInset: CGFloat = isIPhoneDuoUnfolded ? max(48.0, (barBounds.width - 480.0) * 0.5) : 20.0
+        let capsuleHeight: CGFloat = 50.0
+        let capsuleWidth = max(200.0, barBounds.width - horizontalInset * 2)
+        let bottomSafe = tabBar.safeAreaInsets.bottom
+        let capsuleY: CGFloat = bottomSafe > 0 ? max(0, barBounds.height - bottomSafe - capsuleHeight + 2.0) : max(0, (barBounds.height - capsuleHeight) * 0.5)
+
+        let capsuleFrame = CGRect(x: horizontalInset, y: capsuleY, width: capsuleWidth, height: capsuleHeight)
+        floatingShadowView.frame = capsuleFrame
+        floatingCapsuleView.frame = floatingShadowView.bounds
+        floatingCapsuleView.layer.cornerRadius = capsuleHeight * 0.5
+        floatingShadowView.layer.shadowPath = UIBezierPath(
+            roundedRect: floatingShadowView.bounds,
+            cornerRadius: capsuleHeight * 0.5
+        ).cgPath
+
+        tabBar.sendSubviewToBack(floatingShadowView)
+    }
+
+    // MARK: - Child ViewControllers
+
+    /// 构建主界面四大业务模块根控制器
+    private func setupChildViewControllers() {
+        let sessionVC = FYSesstionListViewController()
+        addChildModule(
+            sessionVC,
+            title: "会话".rLocalized(),
+            image: R.image.ic_tabbar01_normal()!,
+            selectedImage: R.image.ic_tabbar01_selected()!
+        )
+
+        let groupVC = FYChatRoomListViewController()
+        addChildModule(
+            groupVC,
+            title: "群组".rLocalized(),
+            image: R.image.ic_tabbar02_normal()!,
+            selectedImage: R.image.ic_tabbar02_selected()!
+        )
+
+        let contactsVC = FYContactsListViewController()
+        addChildModule(
+            contactsVC,
+            title: "好友".rLocalized(),
+            image: R.image.ic_tabbar03_normal()!,
+            selectedImage: R.image.ic_tabbar03_selected()!
+        )
+
+        let mineVC = FYMineViewController()
+        addChildModule(
+            mineVC,
+            title: "我".rLocalized(),
+            image: R.image.ic_tabbar04_normal()!,
+            selectedImage: R.image.ic_tabbar04_selected()!
+        )
+    }
+
+    /// 封装子控制器并注入导航栈与 TabBarItem
+    private func addChildModule(
+        _ rootVC: UIViewController,
+        title: String,
+        image: UIImage,
+        selectedImage: UIImage
+    ) {
+        rootVC.title = title
+        rootVC.tabBarItem.title = title
+        rootVC.tabBarItem.image = UIImage.imageWithRenderingMode(image)
+        rootVC.tabBarItem.selectedImage = UIImage.imageWithRenderingMode(selectedImage)
+
+        let nav = FYBaseNavigationController(rootViewController: rootVC)
+        addChild(nav)
     }
 }
-
-
-extension FYBaseTabBarController {
-
-    fileprivate func addChildViewController(_ vc: UIViewController?,
-                                        title: String,
-                                        image: UIImage,
-                                        selectedImage: UIImage) {
-        
-        if let rootVC = vc {
-            // configure
-            rootVC.title = title
-            rootVC.tabBarItem.image = UIImage.imageWithRenderingMode(image)
-            rootVC.tabBarItem.selectedImage = UIImage.imageWithRenderingMode(selectedImage)
-            // nav
-            let nav = FYBaseNavigationController(rootViewController: rootVC)
-            addChild(nav)
-        }
-    }
-    
-    
-    /// 实现点击选中缩放动画
-    private func animationSelectedIndex(index: Int) {
-        var btnImageViews: [UIView] = []
-        
-        for tabBarButton in self.tabBar.subviews {
-            if tabBarButton.isKind(of: NSClassFromString("UITabBarButton")!) {
-                for imageView in tabBarButton.subviews {
-                    if imageView.isKind(of: NSClassFromString("UITabBarSwappableImageView")!) {
-                        btnImageViews.append(imageView)
-                    }
-                }
-            }
-        }
-        
-        // 缩放动画
-        let pulse = CABasicAnimation(keyPath: "transform.scale")
-        pulse.timingFunction = CAMediaTimingFunction(name: CAMediaTimingFunctionName.easeInEaseOut)
-        pulse.duration = 0.15
-        pulse.repeatCount = 1
-        pulse.autoreverses = true
-        pulse.fromValue = NSNumber(value: 0.7)
-        pulse.toValue = NSNumber(value: 1.1)
-        
-        btnImageViews[index].layer.add(pulse, forKey: nil)
-        
-        indexFlag = index
-        impactGenerator.impactOccurred()
-    }
-}
-

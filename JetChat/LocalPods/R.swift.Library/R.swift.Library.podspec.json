@@ -1,0 +1,13 @@
+{
+  "name": "R.swift.Library",
+  "version": "5.3.0",
+  "license": "MIT",
+  "summary": "Library for types used by the R.swift.generated.swift file",
+  "homepage": "https://github.com/mac-cain13/R.swift.Library",
+  "authors": { "Mathijs Kadijk": "mkadijk@gmail.com" },
+  "source": { "git": "https://github.com/mac-cain13/R.swift.Library.git", "tag": "v5.3.0" },
+  "platforms": { "ios": "15.0" },
+  "swift_versions": "5.0",
+  "module_name": "Rswift",
+  "source_files": "Library/**/*.swift"
+}

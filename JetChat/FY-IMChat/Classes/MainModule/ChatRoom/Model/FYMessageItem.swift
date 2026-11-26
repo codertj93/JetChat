@@ -15,19 +15,19 @@ enum SendType: Int {
     case someone = 1
 }
 
-class FYMessageItem: FYMessageBaseModel, TableCodable {
-    
+final class FYMessageItem: FYMessageBaseModel, TableCodable {
+
     /// 消息id（主键 - 自增长）
     var messageId: Int? = nil
     /// 会话id
     var chatId: Int? = nil
-    
+
     var name: String? = nil
     var avatar: String? = nil
     var message: String? = nil
     var image: String? = nil
     var video: String? = nil
-    
+
     /// 消息发送时间
     var date: String? = nil
     /// 消息类型：文字:1；2:图片
@@ -38,14 +38,14 @@ class FYMessageItem: FYMessageBaseModel, TableCodable {
     var chatType: Int? = nil
     /// 未读数
     var unReadCount: Int? = nil
-    
+
     /// 备注名称
     var nickName: String? = nil
-    
+
     enum CodingKeys: String, CodingTableKey {
         typealias Root = FYMessageItem
         static let objectRelationalMapping = TableBinding(CodingKeys.self)
-        
+
         case messageId = "id"
         case chatId
         case name
@@ -59,7 +59,7 @@ class FYMessageItem: FYMessageBaseModel, TableCodable {
         case chatType
         case unReadCount
         case nickName
-        
+
         //Column constraints for primary key, unique, not null, default value and so on. It is optional.
         static var columnConstraintBindings: [CodingKeys: ColumnConstraintBinding]? {
             return [

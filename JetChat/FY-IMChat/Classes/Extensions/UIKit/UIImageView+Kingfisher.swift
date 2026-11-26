@@ -9,7 +9,7 @@
 import UIKit
 import Foundation
 import Kingfisher
-import RxTheme
+import SwiftTheme
 import RxCocoa
 import RxSwift
 
@@ -19,53 +19,96 @@ enum ImageResult {
 }
 
 extension UIImageView {
-    
+
     /// 设置网络图片
     ///
     /// - Parameter url: 网络图片资源url
-    func setImageWithURL(_ url: String) {
-        guard let imageURL = url.URLValue else {
+    func setImageWithURL(_ url: String, style: FYImagePresentationStyle = .content) {
+        if let localImage = FYDemoImageCatalog.localImage(for: url, style: style) {
+            kf.cancelDownloadTask()
+            image = localImage
             return
         }
-        
-        kf.setImage(with: imageURL)
+
+        guard let imageURL = url.URLValue else {
+            kf.cancelDownloadTask()
+            image = FYDemoImageCatalog.fallbackImage(for: url, style: style)
+            return
+        }
+
+        let fallbackImage = FYDemoImageCatalog.fallbackImage(for: url, style: style)
+        kf.setImage(with: imageURL, placeholder: fallbackImage) { [weak self] result in
+            if case let .failure(error) = result, !error.isTaskCancelled {
+                self?.image = fallbackImage
+            }
+        }
     }
-    
-    
+
+
     /// 设置网络图片及占位图
     ///
     /// - Parameters:
     ///   - url: 网络图片资源url
     ///   - placeholder: 占位图片
-    func setImageWithURL(_ url: String, placeholder: UIImage = UIImage()) {
+    func setImageWithURL(
+        _ url: String,
+        placeholder: UIImage = UIImage(),
+        style: FYImagePresentationStyle = .content
+    ) {
+        if let localImage = FYDemoImageCatalog.localImage(for: url, style: style) {
+            kf.cancelDownloadTask()
+            image = localImage
+            return
+        }
+
         guard let imageURL = url.URLValue else {
             self.setPlaceholderImage(placeholder)
             return
         }
-        
-        kf.setImage(with: imageURL, placeholder: placeholder)
+
+        let fallbackImage = FYDemoImageCatalog.fallbackImage(for: url, style: style)
+        kf.setImage(with: imageURL, placeholder: placeholder) { [weak self] result in
+            if case let .failure(error) = result, !error.isTaskCancelled {
+                self?.image = fallbackImage
+            }
+        }
     }
-    
+
     /// 设置网络图片及占位图
     ///
     /// - Parameters:
     ///   - url: 网络图片资源url
     ///   - placeholder: 占位图片名称
-    func setImageWithURL(_ url: String, placeholder: String) {
-        guard let imageURL = url.URLValue else {
-            self.setPlaceholderImageNamed(placeholder)
+    func setImageWithURL(
+        _ url: String,
+        placeholder: String,
+        style: FYImagePresentationStyle = .content
+    ) {
+        if let localImage = FYDemoImageCatalog.localImage(for: url, style: style) {
+            kf.cancelDownloadTask()
+            image = localImage
             return
         }
-        
-        kf.setImage(with: imageURL, placeholder: UIImage(named: placeholder))
+
+        guard let imageURL = url.URLValue else {
+            self.image = FYDemoImageCatalog.fallbackImage(for: url, style: style)
+            return
+        }
+
+        let fallbackImage = FYDemoImageCatalog.fallbackImage(for: url, style: style)
+        kf.setImage(with: imageURL, placeholder: UIImage(named: placeholder)) { [weak self] result in
+            if case let .failure(error) = result, !error.isTaskCancelled {
+                self?.image = fallbackImage
+            }
+        }
     }
-    
+
     func setPlaceholderImage(_ image: UIImage) {
         DispatchQueue.main.async {
             self.image = image
         }
     }
-    
+
     func setPlaceholderImageNamed(_ named: String) {
         DispatchQueue.main.async {
             if let placeholder = UIImage(named: named) {
@@ -73,7 +116,7 @@ extension UIImageView {
             }
         }
     }
-    
+
     /// 下载网络图片资源
     ///
     /// - Parameters:
@@ -86,34 +129,16 @@ extension UIImageView {
         guard let imageURL = URL(string: url) else {
             return
         }
-        
+
         kf.setImage(with: imageURL, options: [.memoryCacheExpiration(.expired)]) { result in
             switch result {
             case .success(let value):
                 printLog("Task done for: \(value.source.url?.absoluteString ?? "")")
-                callback(ImageResult.success(try! result.get().image))
+                callback(ImageResult.success(value.image))
             case .failure(let error):
                 printLog("Job failed: \(error.localizedDescription)")
                 callback(ImageResult.failure("Job failed: \(error.localizedDescription)"))
             }
-        }
-    }
-}
-
-// MARK: - Theme
-
-public extension ThemeProxy where Base: UIImageView {
-    
-    /// (set only) bind a stream to backgroundColor
-    var image: ThemeAttribute<UIImage?> {
-        get { fatalError("set only") }
-        set {
-            base.image = newValue.value
-            let disposable = newValue.stream
-                .take(until: base.rx.deallocating)
-                .observe(on: MainScheduler.instance)
-                .bind(to: base.rx.image)
-            hold(disposable, for: "backgroundColor")
         }
     }
 }

@@ -9,17 +9,17 @@
 import UIKit
 
 class EasyAlertView: NSObject {
-    
+
     override init() { }
-    
+
     /// 点击不响应提示框
     class func sureActionAlert(title: String, message: String, vc: UIViewController) {
         let alertVC = UIAlertController(title: title, message: message, preferredStyle: .alert)
 
         let sureAction = UIAlertAction(title: "确定".rLocalized(), style: .default) { (UIAlertAction) in
-            
+
         }
-        
+
         alertVC.addAction(sureAction)
         vc.present(alertVC, animated: true, completion: nil)
     }
@@ -97,13 +97,13 @@ class EasyAlertView: NSObject {
             textFiled.placeholder = placeholder
         }
 
-        let cancelAction = UIAlertAction(title: "确定".rLocalized(), style: .default, handler: nil)
-        let confirmAction = UIAlertAction(title: "取消".rLocalized(), style: .default) { (UIAlertAction) in
-            let login = alertVC.textFields![0]
-            source(login.text!)
-            printLog("输入的是：\(String(describing: login.text))")
+        let cancelAction = UIAlertAction(title: "取消".rLocalized(), style: .cancel, handler: nil)
+        let confirmAction = UIAlertAction(title: "确定".rLocalized(), style: .default) { _ in
+            let text = alertVC.textFields?.first?.text ?? ""
+            source(text)
+            printLog("输入的是：\(text)")
         }
-        
+
         alertVC.addAction(cancelAction)
         alertVC.addAction(confirmAction)
         vc.present(alertVC, animated: true, completion: nil)

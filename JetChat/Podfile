@@ -1,57 +1,70 @@
-# Uncomment the next line to define a global platform for your project
-# platform :ios, '9.0'
+# 定义工程全局最低支持 iOS 版本
+platform :ios, '17.6'
 
 target 'FY-IMChat' do
-  # Comment the next line if you don't want to use dynamic frameworks
+  # 启用动态 Framework 支持 Swift 三方库
   use_frameworks!
 
-  # *********************************************** Swift ***********************************************
+  # *********************************************** Swift 核心三方库 ***********************************************
 
-	pod 'SwiftyJSON'
-	pod 'SnapKit'
-	pod 'RxSwift'
-	pod 'RxCocoa'
-	pod 'RxTheme'
-	pod 'NSObject+Rx'
-	pod 'Moya/RxSwift'
-	pod 'HandyJSON'
-	pod 'ReachabilitySwift'
-	pod 'Localize-Swift'
-	pod 'Kingfisher'
-	pod 'R.swift'
-	pod 'WCDB.swift' #本地数据库缓存
-	pod 'SwifterSwift'
-	pod 'SwiftDate'
-  
+  pod 'SnapKit'                  # 纯代码 AutoLayout 自动布局 DSL 框架
+  pod 'RxSwift'                  # Swift 响应式编程核心框架
+  pod 'RxCocoa'                  # UIKit 响应式扩展绑定库
+  pod 'NSObject+Rx'              # 为 NSObject 提供默认 rx.disposeBag 属性支持
+  pod 'SwiftTheme'               # 轻量级高性能主题/换肤管理框架（支持白天/黑夜模式）
+  pod 'AttributedString'         # 基于 Swift 字符串插值的声明式富文本构建与图文混排库
+  pod 'JXPhotoBrowser'           # 纯 Swift 轻量级高清图片与视频缩放转场浏览器
+  pod 'Kingfisher'               # 纯 Swift 网络图片异步下载与多级缓存框架
+  pod 'WCDB.swift'               # 微信开源的高性能 SQLite 本地数据库 ORM 缓存框架
+  pod 'SwiftyJSON'               # 安全的 JSON 数据读取与解析库
+  pod 'HandyJSON'                # Swift 对象与 JSON 字典序列化反射转换库
+  pod 'Moya/RxSwift'             # 基于 Alamofire 封装的响应式网络抽象层
+  pod 'ReachabilitySwift'        # 纯 Swift 网络连接状态实时监听库
+  pod 'Localize-Swift'           # 应用内多语言国际化动态热切换框架
+  pod 'SwifterSwift'             # Swift 标准库与 UIKit 常用高效扩展集合
+  pod 'SwiftDate'                # 日期与时区计算格式化工具库
+  pod 'ZLPhotoBrowser'           # 功能完备的多选相册图片与视频选择器
+  pod 'IQKeyboardManagerSwift'   # 纯 Swift 键盘防遮挡自动化管理库
+  pod 'R.swift', :path => './LocalPods/R.swift'                 # 强类型资源（图片/多语言字符串）代码生成工具
+  pod 'R.swift.Library', :path => './LocalPods/R.swift.Library' # R.swift 运行时基础类型支持库
 
-  # *********************************************** Objective-C ***********************************************
+  # *********************************************** 必要 OC 生态库 ***********************************************
 
-	pod 'UIView+FDCollapsibleConstraints'
-	pod 'FDFullscreenPopGesture', '1.1'
-	pod 'UITableView+FDTemplateLayoutCell'
-	pod 'TZImagePickerController'
-	pod 'IQKeyboardManagerSwift'
-	pod 'MBProgressHUD'
-	pod 'MJRefresh'
-	pod 'YBImageBrowser'
-	pod 'YBImageBrowser/Video'
-	pod 'LookinServer', :configurations => ['Debug'] #UI层级调试
-	pod 'IGListKit' #朋友圈列表布局
- 	pod 'YYText'
-     
+  pod 'IGListKit'                # Instagram 开源的数据驱动高性能列表差分框架（用于朋友圈）
+  pod 'MJRefresh'                # 列表下拉刷新与上拉加载更多组件
+  pod 'MBProgressHUD'            # 轻量级 HUD 加载状态与 Toast 提示框
+  pod 'FDFullscreenPopGesture'   # 全屏侧滑返回手势增强库
+  pod 'LookinServer', :configurations => ['Debug'] # Debug 环境下的 3D UI 视图层级实时调试服务
+
+  # 测试 Target 继承宿主应用 Pods 的搜索路径，避免 @testable import 无法解析宿主模块依赖。
+  target 'FY-IMChatTests' do
+    inherit! :search_paths
+  end
+
 end
-
-
 
 post_install do |installer|
-    installer.pods_project.targets.each do |target|
-        target.build_configurations.each do |config|
-            config.build_settings['DEBUG_INFORMATION_FORMAT'] = 'dwarf'
-        end
+  rswift_src = File.expand_path('./LocalPods/R.swift/rswift', __dir__)
+  rswift_dst_dir = File.expand_path('./Pods/R.swift', __dir__)
+  if File.exist?(rswift_src)
+    FileUtils.mkdir_p(rswift_dst_dir)
+    FileUtils.cp(rswift_src, File.join(rswift_dst_dir, 'rswift'))
+    FileUtils.chmod(0755, File.join(rswift_dst_dir, 'rswift'))
+  end
+
+  installer.generated_projects.each do |project|
+    project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['DEBUG_INFORMATION_FORMAT'] = 'dwarf'
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.6'
+        config.build_settings['GCC_WARN_INHIBIT_ALL_WARNINGS'] = 'YES'
+        config.build_settings['SWIFT_SUPPRESS_WARNINGS'] = 'YES'
+        config.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'
+      end
     end
+  end
 end
 
-
 install! 'cocoapods',
-          disable_input_output_paths: true,
-          generate_multiple_pod_projects: true
+         disable_input_output_paths: true,
+         generate_multiple_pod_projects: true

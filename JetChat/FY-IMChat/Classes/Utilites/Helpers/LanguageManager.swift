@@ -9,18 +9,17 @@
 import UIKit
 import Foundation
 import Localize_Swift
-import Rswift
 
 public enum kLanguageType: String {
-    
+
     case kEnglish = "en"
     case kChinese = "zh-Hans"
-    
+
     static let allLanguages = [kEnglish, kChinese]
     static let alllocalizedStr = allLanguages.map { (type) -> String in
         return type.rawValue
     }
-    
+
     func serverLanguage() -> String {
         switch self {
         case .kEnglish:
@@ -29,7 +28,7 @@ public enum kLanguageType: String {
             return "cn"
         }
     }
-    
+
     func getLanguageRaw() -> String {
         switch self {
         case .kEnglish:
@@ -41,10 +40,10 @@ public enum kLanguageType: String {
 }
 
 class LanguageManager: NSObject {
-    
+
     /// 单利
     static let manager = LanguageManager()
-    
+
     /// 当前已选语言
     var selectedLanguage = kLanguageType(rawValue: "zh-Hans")
 
@@ -52,20 +51,20 @@ class LanguageManager: NSObject {
     var currentLanguages: [String] {
         return ["简体中文".rLocalized(), "英文".rLocalized()]
     }
-    
+
     override init() {}
-    
-    
+
+
     /// 初始化设置
     func initConfig() {
         let languageCode = Localize.defaultLanguage()
-        
+
         let language = UserDefaults.standard.string(forKey: kAppLanguageUserDefaultsKey) ??
            languageCode
         self.selectedLanguage = kLanguageType.init(rawValue: language)
         Localize.setCurrentLanguage(language)
     }
-    
+
     /// 切换语言
     ///
     /// - Parameter type: 语言类型
@@ -73,23 +72,23 @@ class LanguageManager: NSObject {
         if languageType == self.selectedLanguage {
             return
         }
-        
+
         UserDefaults.standard.set(languageType.rawValue, forKey: kAppLanguageUserDefaultsKey)
         UserDefaults.standard.synchronize()
-        
+
         LanguageManager.manager.selectedLanguage = languageType
         Localize.setCurrentLanguage(languageType.rawValue)
-        
+
         // rest
         restRootController()
     }
-    
+
     // 切换根控制器
     private func restRootController() {
         let tabBar = FYBaseTabBarController()
-        UIApplication.shared.keyWindow?.rootViewController = tabBar
-        UIApplication.shared.keyWindow?.makeKeyAndVisible()
-        
+        kActiveWindow?.rootViewController = tabBar
+        kActiveWindow?.makeKeyAndVisible()
+
         // FPS
         AppDelegate.app.setupFPSStatus()
     }
@@ -98,7 +97,7 @@ class LanguageManager: NSObject {
 // MARK: - R.string.localizable
 
 extension String {
-    
+
     /// r优化的国际化语言
     ///
     /// - Returns: 对应国际化语言

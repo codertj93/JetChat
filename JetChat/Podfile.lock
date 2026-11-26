@@ -1,11 +1,15 @@
 PODS:
-  - Alamofire (5.6.1)
+  - Alamofire (5.12.2)
+  - AttributedString (3.4.2):
+    - AttributedString/Privacy (= 3.4.2)
+  - AttributedString/Privacy (3.4.2)
   - FDFullscreenPopGesture (1.1)
   - HandyJSON (5.0.2)
   - IGListDiffKit (4.0.0)
   - IGListKit (4.0.0):
     - IGListDiffKit (= 4.0.0)
-  - IQKeyboardManagerSwift (6.5.9)
+  - IQKeyboardManagerSwift (6.5.16)
+  - JXPhotoBrowser (4.3.1)
   - Kingfisher (6.3.1)
   - Localize-Swift (3.2.0):
     - Localize-Swift/LocalizeSwiftCore (= 3.2.0)
@@ -13,9 +17,11 @@ PODS:
   - Localize-Swift/LocalizeSwiftCore (3.2.0)
   - Localize-Swift/UIKit (3.2.0):
     - Localize-Swift/LocalizeSwiftCore
-  - LookinServer (1.0.5)
+  - LookinServer (1.2.8):
+    - LookinServer/Core (= 1.2.8)
+  - LookinServer/Core (1.2.8)
   - MBProgressHUD (1.2.0)
-  - MJRefresh (3.7.5)
+  - MJRefresh (3.7.9)
   - Moya/Core (15.0.0):
     - Alamofire (~> 5.0)
   - Moya/RxSwift (15.0.0):
@@ -26,20 +32,14 @@ PODS:
   - R.swift (6.1.0):
     - R.swift.Library (~> 5.3.0)
   - R.swift.Library (5.3.0)
-  - ReachabilitySwift (5.0.0)
-  - RxCocoa (6.5.0):
-    - RxRelay (= 6.5.0)
-    - RxSwift (= 6.5.0)
-  - RxRelay (6.5.0):
-    - RxSwift (= 6.5.0)
-  - RxSwift (6.5.0)
-  - RxTheme (6.0.0):
-    - RxCocoa (~> 6.0)
-    - RxSwift (~> 6.0)
-  - SDWebImage (5.12.5):
-    - SDWebImage/Core (= 5.12.5)
-  - SDWebImage/Core (5.12.5)
-  - SnapKit (5.6.0)
+  - ReachabilitySwift (5.2.4)
+  - RxCocoa (6.9.0):
+    - RxRelay (= 6.9.0)
+    - RxSwift (= 6.9.0)
+  - RxRelay (6.9.0):
+    - RxSwift (= 6.9.0)
+  - RxSwift (6.9.0)
+  - SnapKit (5.7.1)
   - SQLiteRepairKit (1.2.2):
     - WCDBOptimizedSQLCipher (~> 1.2.0)
   - SwiftDate (6.3.1)
@@ -68,31 +68,23 @@ PODS:
   - SwifterSwift/StoreKit (5.2.0)
   - SwifterSwift/SwiftStdlib (5.2.0)
   - SwifterSwift/UIKit (5.2.0)
-  - SwiftyJSON (5.0.1)
-  - TZImagePickerController (3.8.1)
-  - "UITableView+FDTemplateLayoutCell (1.6)"
-  - "UIView+FDCollapsibleConstraints (1.1)"
+  - SwiftTheme (0.6.4)
+  - SwiftyJSON (5.0.2)
   - WCDB.swift (1.0.8.2):
     - SQLiteRepairKit (~> 1.2.0)
     - WCDBOptimizedSQLCipher (~> 1.2.0)
   - WCDBOptimizedSQLCipher (1.2.1)
-  - YBImageBrowser (3.0.9):
-    - YBImageBrowser/Core (= 3.0.9)
-  - YBImageBrowser/Core (3.0.9):
-    - SDWebImage (>= 5.0.0)
-    - YYImage
-  - YBImageBrowser/Video (3.0.9):
-    - YBImageBrowser/Core
-  - YYImage (1.0.4):
-    - YYImage/Core (= 1.0.4)
-  - YYImage/Core (1.0.4)
-  - YYText (1.0.7)
+  - ZLPhotoBrowser (6.0.0):
+    - ZLPhotoBrowser/Core (= 6.0.0)
+  - ZLPhotoBrowser/Core (6.0.0)
 
 DEPENDENCIES:
-  - FDFullscreenPopGesture (= 1.1)
+  - AttributedString
+  - FDFullscreenPopGesture
   - HandyJSON
   - IGListKit
   - IQKeyboardManagerSwift
+  - JXPhotoBrowser
   - Kingfisher
   - Localize-Swift
   - LookinServer
@@ -100,31 +92,29 @@ DEPENDENCIES:
   - MJRefresh
   - Moya/RxSwift
   - "NSObject+Rx"
-  - R.swift
+  - R.swift (from `./LocalPods/R.swift`)
+  - R.swift.Library (from `./LocalPods/R.swift.Library`)
   - ReachabilitySwift
   - RxCocoa
   - RxSwift
-  - RxTheme
   - SnapKit
   - SwiftDate
   - SwifterSwift
+  - SwiftTheme
   - SwiftyJSON
-  - TZImagePickerController
-  - "UITableView+FDTemplateLayoutCell"
-  - "UIView+FDCollapsibleConstraints"
   - WCDB.swift
-  - YBImageBrowser
-  - YBImageBrowser/Video
-  - YYText
+  - ZLPhotoBrowser
 
 SPEC REPOS:
   trunk:
     - Alamofire
+    - AttributedString
     - FDFullscreenPopGesture
     - HandyJSON
     - IGListDiffKit
     - IGListKit
     - IQKeyboardManagerSwift
+    - JXPhotoBrowser
     - Kingfisher
     - Localize-Swift
     - LookinServer
@@ -132,64 +122,58 @@ SPEC REPOS:
     - MJRefresh
     - Moya
     - "NSObject+Rx"
-    - R.swift
-    - R.swift.Library
     - ReachabilitySwift
     - RxCocoa
     - RxRelay
     - RxSwift
-    - RxTheme
-    - SDWebImage
     - SnapKit
     - SQLiteRepairKit
     - SwiftDate
     - SwifterSwift
+    - SwiftTheme
     - SwiftyJSON
-    - TZImagePickerController
-    - "UITableView+FDTemplateLayoutCell"
-    - "UIView+FDCollapsibleConstraints"
     - WCDB.swift
     - WCDBOptimizedSQLCipher
-    - YBImageBrowser
-    - YYImage
-    - YYText
+    - ZLPhotoBrowser
+
+EXTERNAL SOURCES:
+  R.swift:
+    :path: "./LocalPods/R.swift"
+  R.swift.Library:
+    :path: "./LocalPods/R.swift.Library"
 
 SPEC CHECKSUMS:
-  Alamofire: 87bd8c952f9a4454320fce00d9cc3de57bcadaf5
+  Alamofire: c5f37d8f438dc1d7fd3ff767f2f80fd01ca381d7
+  AttributedString: 48343fcecea107c89319e09436b6d19e90e69981
   FDFullscreenPopGesture: a8a620179e3d9c40e8e00256dcee1c1a27c6d0f0
   HandyJSON: 9e4e236f5d2dbefad5155a77417bbea438201c03
   IGListDiffKit: 665d6cf43ce726e676013db9c7d6c4294259b6b2
   IGListKit: fd5a5d21935298f5849fa49d426843cff97b77c7
-  IQKeyboardManagerSwift: 6e839c575c4aa1078d58a596e41244e77abe918f
+  IQKeyboardManagerSwift: 12d89768845bb77b55cc092ecc2b1f9370f06b76
+  JXPhotoBrowser: 2775bd162943367b1661b25b1369b2c9e1a16a9f
   Kingfisher: 016c8b653a35add51dd34a3aba36b580041acc74
   Localize-Swift: 6f4475136bdb0d7b2882ea3d4ea919d70142b232
-  LookinServer: 3d9a02529ed94a6a08154440c26f6d7f453bb1e7
+  LookinServer: 1b2b61c6402ae29fa22182d48f5cd067b4e99e80
   MBProgressHUD: 3ee5efcc380f6a79a7cc9b363dd669c5e1ae7406
-  MJRefresh: fdf5e979eb406a0341468932d1dfc8b7f9fce961
+  MJRefresh: ff9e531227924c84ce459338414550a05d2aea78
   Moya: 138f0573e53411fb3dc17016add0b748dfbd78ee
   "NSObject+Rx": 61cf1f7306a73dcef8b36649198af0813ec18dfd
-  R.swift: ec98ff71c4ab2f6fd01dd077e5afd15e63a4834c
-  R.swift.Library: 0fc583cb55a99e28901299cc451614cad1161962
-  ReachabilitySwift: 985039c6f7b23a1da463388634119492ff86c825
-  RxCocoa: 94f817b71c07517321eb4f9ad299112ca8af743b
-  RxRelay: 1de1523e604c72b6c68feadedd1af3b1b4d0ecbd
-  RxSwift: 5710a9e6b17f3c3d6e40d6e559b9fa1e813b2ef8
-  RxTheme: be60cb14e0544b3cbd574cc37fed35ba9d61aa1f
-  SDWebImage: 0905f1b7760fc8ac4198cae0036600d67478751e
-  SnapKit: e01d52ebb8ddbc333eefe2132acf85c8227d9c25
+  R.swift: 81cc541c948fa4fbce62e7a1b102a4bcb65949e9
+  R.swift.Library: 5828448cff2c500a065b032fdadf622f5205fdf7
+  ReachabilitySwift: 32793e867593cfc1177f5d16491e3a197d2fccda
+  RxCocoa: ac16414696ae706516be3e1ab00fcce5bdc9be8a
+  RxRelay: 6b0c930e5cef57d5fe2032571e5e65b78e3cbdb1
+  RxSwift: 31649ace6aceeb422e16ff71c60804f9c3281ed9
+  SnapKit: d612e99e678a2d3b95bf60b0705ed0a35c03484a
   SQLiteRepairKit: 35aaae5a8838adb85f5b1eb4d796055be6060a4b
   SwiftDate: 72d28954e8e1c6c1c0f917ccc8005e4f83c7d4b2
   SwifterSwift: 334181863c416882d97b7a60c05054d9e4d799e2
-  SwiftyJSON: 2f33a42c6fbc52764d96f13368585094bfd8aa5e
-  TZImagePickerController: 943511626019431372cf908f24c114521e484f0e
-  "UITableView+FDTemplateLayoutCell": 5c949b4a5059c404b442926c0e80f81d10a2d66f
-  "UIView+FDCollapsibleConstraints": 9357eaf03b4e088263ab74a3b86a382a64ce38dd
+  SwiftTheme: 007cbaf1f9e171caf6448a4657533e54c682b285
+  SwiftyJSON: f5b1bf1cd8dd53cd25887ac0eabcfd92301c6a5a
   WCDB.swift: 05d509d7a0e60fb6e11c34eb7e4027c0fab5849f
   WCDBOptimizedSQLCipher: baf44493b0c7a3d49e97bc5b64a3856f6428ddd1
-  YBImageBrowser: 7ecc8bf33ffa5f3b94c397c29b4f3638dd37f527
-  YYImage: 1e1b62a9997399593e4b9c4ecfbbabbf1d3f3b54
-  YYText: 5c461d709e24d55a182d1441c41dc639a18a4849
+  ZLPhotoBrowser: 3ab257069177bb68f37c5283f5bcec8efa7dd7f9
 
-PODFILE CHECKSUM: ca925736075a6b3878ed36ab26c915bfcc6b6acb
+PODFILE CHECKSUM: 45f440ffab3f8865fc3a1681fcf64be402869c05
 
-COCOAPODS: 1.15.0
+COCOAPODS: 1.17.0

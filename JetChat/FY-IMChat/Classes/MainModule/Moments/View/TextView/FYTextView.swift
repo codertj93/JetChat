@@ -15,7 +15,7 @@ public enum TextAction {
 }
 
 class FYTextView: UITextView {
-    
+
     fileprivate lazy var placeholderLb: UILabel = {
         let lb = UILabel()
         lb.text = "请输入内容...."
@@ -47,21 +47,21 @@ class FYTextView: UITextView {
     }
     /// 是否允许换行
     var lineBreak = true
-    
+
     override init(frame: CGRect, textContainer: NSTextContainer?) {
         super.init(frame: frame, textContainer: textContainer)
         setupUI()
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         setupUI()
     }
-    
+
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
-    
+
     override func layoutSubviews() {
         super.layoutSubviews()
         if responds(to: #selector(setter: UITextView.textContainerInset)) {
@@ -74,14 +74,14 @@ fileprivate extension FYTextView {
     func setupUI(){
         addSubview(placeholderLb)
         delegate = self
-        
-        textObservation = observe(\.text, changeHandler: { (tv, change) in
-            self.placeholderLb.isHidden = tv.hasText
+
+        textObservation = observe(\.text, changeHandler: { [weak self] (tv, change) in
+            self?.placeholderLb.isHidden = tv.hasText
         })
-        NotificationCenter.default.addObserver(self, selector: #selector(textChanged(n:)), name: UITextView.textDidChangeNotification, object: nil)
-        
+        NotificationCenter.default.addObserver(self, selector: #selector(textChanged(n:)), name: UITextView.textDidChangeNotification, object: self)
+
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardChanged(n:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
-        
+
     }
     @objc func keyboardChanged(n: Notification){
         guard let rect = (n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
@@ -90,7 +90,7 @@ fileprivate extension FYTextView {
         }
         onKeyAction?(.keyboard(rect: rect, duration: duration))
     }
-    
+
     @objc func textChanged(n: Notification){
         placeholderLb.isHidden = self.hasText
     }
