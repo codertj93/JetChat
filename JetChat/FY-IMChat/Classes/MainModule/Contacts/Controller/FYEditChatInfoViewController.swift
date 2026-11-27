@@ -8,34 +8,34 @@
 
 import UIKit
 import RxSwift
+import RxCocoa
 
+/// 修改备注名称控制器。
+/// 遵循 RxSwift + MVVM 架构规范，使用 `FYEditChatInfoViewModel` 管理输入状态与保存流程。
 class FYEditChatInfoViewController: FYBaseViewController {
+
+    // MARK: - 业务模型与 ViewModel
 
     var chatModel: FYMessageChatModel? {
         didSet {
-            guard let model = chatModel else {
-                return
-            }
-
-            if let nickName = model.nickName {
-                if !nickName.isBlank {
-                    myTextField.text = nickName
-                }
-            }
+            chatModelRelay.accept(chatModel)
         }
     }
 
-    // MARK: - lazy var
+    private let chatModelRelay = BehaviorRelay<FYMessageChatModel?>(value: nil)
+    private let saveRelay = PublishRelay<Void>()
+    private let viewModel = FYEditChatInfoViewModel()
+
+    // MARK: - UI 控件
 
     private lazy var saveButton: UIButton = {
         let button = UIButton(type: .custom)
         button.setTitle("保存".rLocalized(), for: .normal)
         button.theme.titleColor(from: themed { $0.FYColor_Main_TextColor_V11 }, for: .normal)
         button.titleLabel?.font = .PingFangRegular(16)
-        button.isHidden = true
         button.sizeToFit()
         button.rxTapClosure { [weak self] in
-            self?.saveEditing()
+            self?.saveRelay.accept(())
         }
         return button
     }()
@@ -57,17 +57,15 @@ class FYEditChatInfoViewController: FYBaseViewController {
         return textField
     }()
 
-    // MARK: - life cycle
+    // MARK: - 生命周期
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-
         myTextField.becomeFirstResponder()
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-
         navigationItem.title = "修改备注名称".rLocalized()
     }
 
@@ -76,12 +74,6 @@ class FYEditChatInfoViewController: FYBaseViewController {
 
         let rightBarButtonItem = UIBarButtonItem(customView: saveButton)
         navigationItem.rightBarButtonItem = rightBarButtonItem
-
-        myTextField.rx.text.orEmpty
-        .map { $0.count == 0 }
-        .share(replay: 1)
-        .bind(to: saveButton.rx.isHidden)
-        .disposed(by: rx.disposeBag)
 
         view.addSubview(myTextField)
         myTextField.snp.makeConstraints { (make) in
@@ -92,6 +84,41 @@ class FYEditChatInfoViewController: FYBaseViewController {
         }
     }
 
+    // MARK: - 响应式绑定
+
+    override func bindViewModel() {
+        let input = FYEditChatInfoViewModel.Input(
+            chatModel: chatModelRelay.asObservable(),
+            textInput: myTextField.rx.text.orEmpty.asObservable(),
+            saveTrigger: saveRelay.asObservable()
+        )
+
+        let output = viewModel.transform(input: input)
+
+        // 初始文本绑定
+        output.initialText
+            .drive(myTextField.rx.text)
+            .disposed(by: rx.disposeBag)
+
+        // 保存按钮可见性与可用性绑定
+        output.isSaveEnabled
+            .map { !$0 }
+            .drive(saveButton.rx.isHidden)
+            .disposed(by: rx.disposeBag)
+
+        // 保存成功响应
+        output.saveSuccess
+            .emit(onNext: { [weak self] in
+                guard let self = self else { return }
+                self.myTextField.resignFirstResponder()
+                MBHUD.showStatus("正在保存...".rLocalized())
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                    MBHUD.hide()
+                    self?.navigationController?.popToRootViewController(animated: true)
+                }
+            })
+            .disposed(by: rx.disposeBag)
+    }
 }
 
 // MARK: - UITextFieldDelegate
@@ -108,26 +135,5 @@ extension FYEditChatInfoViewController: UITextFieldDelegate {
         }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
         return updatedText.count <= 12
-    }
-
-    // MARK: - Action
-
-    private func saveEditing() {
-        myTextField.resignFirstResponder()
-        chatModel?.nickName = myTextField.text ?? ""
-
-        if let model = chatModel, let uid = model.uid {
-            FYDBQueryHelper.shared.updateFromChatModel(model, uid: uid)
-            FYDBQueryHelper.shared.updatePeerMessagesNickName(myTextField.text ?? "", forChatId: uid)
-
-            NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
-            NotificationCenter.default.post(name: .kNeedRefreshChatInfoList, object: nil)
-
-            MBHUD.showStatus("正在保存...".rLocalized())
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
-                MBHUD.hide()
-                self?.navigationController?.popToRootViewController(animated: true)
-            }
-        }
     }
 }

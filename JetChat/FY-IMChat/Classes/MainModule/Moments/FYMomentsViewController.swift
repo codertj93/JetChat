@@ -10,8 +10,12 @@ import UIKit
 import IGListKit
 import IGListDiffKit
 import MJRefresh
+import RxSwift
+import RxCocoa
 import OSLog
 
+/// 朋友圈列表控制器。
+/// 遵循 RxSwift + MVVM 架构规范，由 FYMomentsViewModel 统一管理分页加载、动态点赞、评论与删除。
 class FYMomentsViewController: FYBaseIGListViewController {
 
     private static let logger = Logger(
@@ -19,10 +23,17 @@ class FYMomentsViewController: FYBaseIGListViewController {
         category: "Moments"
     )
 
-    // MARK: - lazy var
+    // MARK: - Properties & ViewModel
+
+    private let viewModel = FYMomentsViewModel()
+
+    private let refreshTrigger = PublishSubject<Void>()
+    private let loadMoreTrigger = PublishSubject<Void>()
+    private let deleteMomentTrigger = PublishSubject<Int>()
+    private let likeTrigger = PublishSubject<(momentId: Int, userName: String)>()
+    private let commentTrigger = PublishSubject<(momentId: Int, comment: FYCommentInfo)>()
 
     fileprivate var contentOffsetY: CGFloat = 0
-    fileprivate var nextMomentSeedId: Int = 1000
 
     fileprivate var publish: NSObjectProtocol?
     fileprivate var location: NSObjectProtocol?
@@ -30,9 +41,6 @@ class FYMomentsViewController: FYBaseIGListViewController {
     fileprivate var contentOffset: NSObjectProtocol?
     fileprivate var push: NSObjectProtocol?
     fileprivate var openURL: NSObjectProtocol?
-    private var isLoadingMoments = false
-    private var hasReachedLastPage = false
-    private let feedLoader: FYMomentFeedLoading = FYMomentFeedLoader()
 
     private lazy var momentNavBar: FYMomentNavBar = {
         let nav = FYMomentNavBar(frame: CGRect(x: 0, y: 0, width: kScreenW, height: kNavigaH))
@@ -47,7 +55,7 @@ class FYMomentsViewController: FYBaseIGListViewController {
         return nav
     }()
 
-    // MARK: - life cycle
+    // MARK: - Life Cycle
 
     override func listAdapter(_ listAdapter: ListAdapter, sectionControllerFor object: Any) -> ListSectionController {
         switch object {
@@ -65,7 +73,7 @@ class FYMomentsViewController: FYBaseIGListViewController {
 
         notification()
         addRefreshing()
-        loadData()
+        refreshTrigger.onNext(())
     }
 
     deinit {
@@ -80,123 +88,130 @@ class FYMomentsViewController: FYBaseIGListViewController {
 
         view.addSubview(momentNavBar)
         momentNavBar.snp.makeConstraints { make in
-            make.left.top.right.equalTo(self.view);
+            make.left.top.right.equalTo(self.view)
             make.height.equalTo(kNavigaH)
         }
     }
 
+    override func bindViewModel() {
+        super.bindViewModel()
+
+        let input = FYMomentsViewModel.Input(
+            refreshTrigger: refreshTrigger.asObservable(),
+            loadMoreTrigger: loadMoreTrigger.asObservable(),
+            deleteMomentTrigger: deleteMomentTrigger.asObservable(),
+            likeTrigger: likeTrigger.asObservable(),
+            commentTrigger: commentTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+
+        output.moments
+            .drive(onNext: { [weak self] items in
+                guard let self = self else { return }
+                self.objects = items
+                self.requestAdapterUpdate(animated: true)
+            })
+            .disposed(by: rx.disposeBag)
+
+        output.isRefreshing
+            .drive(onNext: { [weak self] isRefreshing in
+                if !isRefreshing {
+                    self?.collectionView.mj_header?.endRefreshing()
+                    self?.collectionView.mj_footer?.endRefreshing()
+                }
+            })
+            .disposed(by: rx.disposeBag)
+
+        output.hasReachedLastPage
+            .drive(onNext: { [weak self] isLast in
+                if isLast {
+                    self?.collectionView.mj_footer?.endRefreshingWithNoMoreData()
+                } else {
+                    self?.collectionView.mj_footer?.resetNoMoreData()
+                }
+            })
+            .disposed(by: rx.disposeBag)
+
+        output.errorMessage
+            .emit(onNext: { message in
+                fyLogError(message)
+            })
+            .disposed(by: rx.disposeBag)
+    }
+
     private func addRefreshing() {
         collectionView.mj_header = FYMomentsHeaderRefresh(refreshingBlock: { [weak self] in
-            self?.hasReachedLastPage = false
-            self?.loadData("moments1", replacing: true)
+            self?.refreshTrigger.onNext(())
         })
 
         collectionView.mj_footer = MJRefreshAutoNormalFooter(refreshingBlock: { [weak self] in
-            guard let self = self else { return }
-            guard !self.hasReachedLastPage else {
-                self.collectionView.mj_footer?.endRefreshingWithNoMoreData()
-                return
-            }
-            self.loadData("moments2", replacing: false)
+            self?.loadMoreTrigger.onNext(())
         })
     }
-
-    private func loadData(_ resource: String = "moments1", replacing: Bool = true) {
-        guard !isLoadingMoments else {
-            collectionView.mj_header?.endRefreshing()
-            collectionView.mj_footer?.endRefreshing()
-            return
-        }
-
-        isLoadingMoments = true
-        Task { @MainActor [weak self] in
-            guard let self = self else { return }
-
-            defer {
-                self.isLoadingMoments = false
-                self.collectionView.mj_header?.endRefreshing()
-                if self.hasReachedLastPage {
-                    self.collectionView.mj_footer?.endRefreshingWithNoMoreData()
-                } else {
-                    self.collectionView.mj_footer?.endRefreshing()
-                }
-            }
-
-            do {
-                let modelArray = try await feedLoader.load(resource: resource)
-                if replacing {
-                    objects.removeAll(keepingCapacity: true)
-                    nextMomentSeedId = 1000
-                }
-
-                modelArray.forEach { info in
-                    self.nextMomentSeedId += 1
-                    info.id = self.nextMomentSeedId
-                    self.objects.append(info)
-                }
-                hasReachedLastPage = resource == "moments2"
-                requestAdapterUpdate(animated: !replacing)
-            } catch is CancellationError {
-                return
-            } catch {
-                fyLogError("朋友圈加载失败：\(error.localizedDescription)")
-            }
-        }
-    }
 }
+
+// MARK: - Notifications
 
 fileprivate extension FYMomentsViewController {
 
     func notification() {
-        publish = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.publish, object: nil, queue: OperationQueue.main) {[weak self] (noti) in
-            self?.loadData()
+        publish = NotificationCenter.default.addObserver(
+            forName: NSNotification.Name.list.publish,
+            object: nil,
+            queue: OperationQueue.main
+        ) { [weak self] _ in
+            self?.refreshTrigger.onNext(())
         }
 
-        location = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.location, object: nil, queue: OperationQueue.main) { (noti) in
-            guard let object = noti.object as? FYMomentInfo else {
-                return
-            }
+        location = NotificationCenter.default.addObserver(
+            forName: NSNotification.Name.list.location,
+            object: nil,
+            queue: OperationQueue.main
+        ) { noti in
+            guard let object = noti.object as? FYMomentInfo else { return }
             FYMomentsViewController.logger.debug(
                 "Moment location selected: \(object.location, privacy: .public)"
             )
         }
 
-        delete = NotificationCenter.default.addObserver(forName: Notification.Name.list.delete, object: nil, queue: OperationQueue.main) {[weak self] (noti) in
-            guard let object = noti.object as? FYMomentInfo, let self = self else {
-                return
-            }
-            self.objects.removeAll { (element) -> Bool in
-                guard let ele = element as? FYMomentInfo else {
-                    return false
-                }
-                return ele.id == object.id
-            }
-            self.requestAdapterUpdate(animated: true)
+        delete = NotificationCenter.default.addObserver(
+            forName: Notification.Name.list.delete,
+            object: nil,
+            queue: OperationQueue.main
+        ) { [weak self] noti in
+            guard let object = noti.object as? FYMomentInfo else { return }
+            self?.deleteMomentTrigger.onNext(object.id)
         }
 
-        contentOffset = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.contentOffset, object: nil, queue: OperationQueue.main, using: {[weak self] (noti) in
-            guard let offset = noti.object as? CGFloat, let self = self else {
-                return
-            }
+        contentOffset = NotificationCenter.default.addObserver(
+            forName: NSNotification.Name.list.contentOffset,
+            object: nil,
+            queue: OperationQueue.main
+        ) { [weak self] noti in
+            guard let offset = noti.object as? CGFloat, let self = self else { return }
             if offset < 0 { return }
             self.collectionView.setContentOffset(CGPoint(x: 0, y: offset), animated: false)
-        })
+        }
 
-        push = NotificationCenter.default.addObserver(forName: NSNotification.Name.list.push, object: nil, queue: OperationQueue.main, using: { (noti) in
-            guard let userId = noti.object as? Int else {
-                return
-            }
+        push = NotificationCenter.default.addObserver(
+            forName: NSNotification.Name.list.push,
+            object: nil,
+            queue: OperationQueue.main
+        ) { noti in
+            guard let userId = noti.object as? Int else { return }
             FYMomentsViewController.logger.debug("Moment profile selected: \(userId)")
-        })
+        }
 
-        openURL = NotificationCenter.default.addObserver(forName: Notification.Name.list.openURL, object: nil, queue: OperationQueue.main, using: { (noti) in
-            guard let url = noti.object as? URL else {
-                return
-            }
+        openURL = NotificationCenter.default.addObserver(
+            forName: Notification.Name.list.openURL,
+            object: nil,
+            queue: OperationQueue.main
+        ) { noti in
+            guard let url = noti.object as? URL else { return }
             FYMomentsViewController.logger.debug(
                 "Moment URL selected: \(url.absoluteString, privacy: .public)"
             )
-        })
+        }
     }
 }
 

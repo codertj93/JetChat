@@ -8,6 +8,7 @@
 
 import XCTest
 import RxSwift
+import RxCocoa
 @testable import JetChat
 
 class FY_IMChatTests: XCTestCase {
@@ -195,5 +196,380 @@ class FY_IMChatTests: XCTestCase {
 
         XCTAssertNotNil(groupCount)
         disposable.dispose()
+    }
+
+    func testMomentsViewModelTransformAndMutations() {
+        let viewModel = FYMomentsViewModel()
+        let refreshSubject = PublishSubject<Void>()
+        let deleteSubject = PublishSubject<Int>()
+        let likeSubject = PublishSubject<(momentId: Int, userName: String)>()
+        let commentSubject = PublishSubject<(momentId: Int, comment: FYCommentInfo)>()
+
+        let input = FYMomentsViewModel.Input(
+            refreshTrigger: refreshSubject.asObservable(),
+            loadMoreTrigger: .never(),
+            deleteMomentTrigger: deleteSubject.asObservable(),
+            likeTrigger: likeSubject.asObservable(),
+            commentTrigger: commentSubject.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var latestMoments: [FYMomentInfo] = []
+        let expectation = expectation(description: "加载朋友圈成功")
+        var fulfilled = false
+
+        output.moments
+            .drive(onNext: { items in
+                latestMoments = items
+                if !items.isEmpty && !fulfilled {
+                    fulfilled = true
+                    expectation.fulfill()
+                }
+            })
+            .disposed(by: disposeBag)
+
+        refreshSubject.onNext(())
+        waitForExpectations(timeout: 5.0)
+
+        XCTAssertFalse(latestMoments.isEmpty)
+
+        if let firstMoment = latestMoments.first {
+            let targetId = firstMoment.id
+            likeSubject.onNext((momentId: targetId, userName: "测试点赞人"))
+            XCTAssertTrue(firstMoment.comments.contains { $0.person == "测试点赞人" && $0.comment == "👍" })
+
+            let comment = FYCommentInfo()
+            comment.person = "评论人"
+            comment.comment = "单元测试评论"
+            commentSubject.onNext((momentId: targetId, comment: comment))
+            XCTAssertTrue(firstMoment.comments.contains { $0.person == "评论人" })
+
+            deleteSubject.onNext(targetId)
+            XCTAssertFalse(latestMoments.contains { $0.id == targetId })
+        }
+    }
+
+    func testContactsInfoViewModelTransform() {
+        let model = FYMessageChatModel()
+        model.name = "张三"
+        model.nickName = "三哥"
+        model.uid = 12345
+        model.chatType = 1
+        let viewModel = FYContactsInfoViewModel()
+
+        let chatModelSubject = BehaviorSubject<FYMessageChatModel?>(value: model)
+        let messageTrigger = PublishSubject<Void>()
+        let remarkTrigger = PublishSubject<Void>()
+        let input = FYContactsInfoViewModel.Input(
+            chatModel: chatModelSubject.asObservable(),
+            sendMessageTrigger: messageTrigger.asObservable(),
+            remarkTrigger: remarkTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var receivedChatModel: FYMessageChatModel?
+        var receivedRemarkModel: FYMessageChatModel?
+        var receivedInfoModel: FYMessageChatModel?
+        var receivedMenuItems: [String] = []
+
+        output.chatModel
+            .drive(onNext: { info in
+                receivedInfoModel = info
+            })
+            .disposed(by: disposeBag)
+
+        output.menuItems
+            .drive(onNext: { items in
+                receivedMenuItems = items
+            })
+            .disposed(by: disposeBag)
+
+        output.navigateToChat
+            .emit(onNext: { chat in
+                receivedChatModel = chat
+            })
+            .disposed(by: disposeBag)
+
+        output.navigateToEditRemark
+            .emit(onNext: { chat in
+                receivedRemarkModel = chat
+            })
+            .disposed(by: disposeBag)
+
+        XCTAssertEqual(receivedInfoModel?.uid, 12345)
+        XCTAssertEqual(receivedMenuItems.count, 1)
+
+        messageTrigger.onNext(())
+        XCTAssertEqual(receivedChatModel?.uid, 12345)
+
+        remarkTrigger.onNext(())
+        XCTAssertEqual(receivedRemarkModel?.nickName, "三哥")
+    }
+
+    func testEditChatInfoViewModelValidationAndSave() {
+        let model = FYMessageChatModel()
+        model.name = "李四"
+        model.nickName = "四弟"
+        model.uid = 67890
+        let viewModel = FYEditChatInfoViewModel()
+
+        let chatModelSubject = BehaviorSubject<FYMessageChatModel?>(value: model)
+        let textInputSubject = BehaviorSubject<String>(value: "四弟")
+        let saveTrigger = PublishSubject<Void>()
+        let input = FYEditChatInfoViewModel.Input(
+            chatModel: chatModelSubject.asObservable(),
+            textInput: textInputSubject.asObservable(),
+            saveTrigger: saveTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var isSaveEnabled: Bool = false
+        var saveSucceeded: Bool = false
+        var initialText: String?
+
+        output.initialText
+            .drive(onNext: { text in
+                initialText = text
+            })
+            .disposed(by: disposeBag)
+
+        output.isSaveEnabled
+            .drive(onNext: { enabled in
+                isSaveEnabled = enabled
+            })
+            .disposed(by: disposeBag)
+
+        let exp = expectation(description: "保存完成")
+        output.saveSuccess
+            .emit(onNext: {
+                saveSucceeded = true
+                exp.fulfill()
+            })
+            .disposed(by: disposeBag)
+
+        XCTAssertEqual(initialText, "四弟")
+        XCTAssertTrue(isSaveEnabled)
+
+        // 空白文本时不可保存
+        textInputSubject.onNext("   ")
+        XCTAssertFalse(isSaveEnabled)
+
+        // 合法备注
+        textInputSubject.onNext("新备注")
+        XCTAssertTrue(isSaveEnabled)
+
+        saveTrigger.onNext(())
+        waitForExpectations(timeout: 2.0)
+        XCTAssertTrue(saveSucceeded)
+    }
+
+    func testMessageForwardViewModelTransform() {
+        let viewModel = FYMessageForwardViewModel()
+        let styleSubject = BehaviorSubject<ForwardStyle>(value: .friend)
+        let selectSubject = PublishSubject<FYMessageChatModel>()
+        let sendForwardSubject = PublishSubject<FYMessageItem?>()
+
+        let input = FYMessageForwardViewModel.Input(
+            forwardStyle: styleSubject.asObservable(),
+            selectTarget: selectSubject.asObservable(),
+            sendForwardTrigger: sendForwardSubject.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var loadedTargets: [FYMessageChatModel] = []
+        var forwardSuccessTriggered = false
+        var isSendButtonVisible = false
+
+        output.targets
+            .drive(onNext: { targets in
+                loadedTargets = targets
+            })
+            .disposed(by: disposeBag)
+
+        output.isSendButtonVisible
+            .drive(onNext: { visible in
+                isSendButtonVisible = visible
+            })
+            .disposed(by: disposeBag)
+
+        output.forwardSuccess
+            .emit(onNext: {
+                forwardSuccessTriggered = true
+            })
+            .disposed(by: disposeBag)
+
+        XCTAssertFalse(isSendButtonVisible)
+
+        let target = FYMessageChatModel()
+        target.uid = 8888
+        selectSubject.onNext(target)
+        XCTAssertTrue(isSendButtonVisible)
+
+        let msg = FYMessageItem()
+        msg.message = "测试转发"
+        sendForwardSubject.onNext(msg)
+
+        let exp = expectation(description: "转发完成")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            exp.fulfill()
+        }
+        waitForExpectations(timeout: 2.0)
+        XCTAssertTrue(forwardSuccessTriggered)
+    }
+
+    func testMineViewModelTransformRoutes() {
+        let viewModel = FYMineViewModel()
+        let momentsTrigger = PublishSubject<Void>()
+        let settingsTrigger = PublishSubject<Void>()
+        let authorTrigger = PublishSubject<Void>()
+
+        let input = FYMineViewModel.Input(
+            selectMomentsTrigger: momentsTrigger.asObservable(),
+            selectSettingsTrigger: settingsTrigger.asObservable(),
+            selectAuthorTrigger: authorTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var navigatedMoments = false
+        var navigatedSettings = false
+        var authorURL: URL?
+
+        output.navigateToMoments
+            .emit(onNext: { navigatedMoments = true })
+            .disposed(by: disposeBag)
+
+        output.navigateToSettings
+            .emit(onNext: { navigatedSettings = true })
+            .disposed(by: disposeBag)
+
+        output.openAuthorURL
+            .emit(onNext: { url in authorURL = url })
+            .disposed(by: disposeBag)
+
+        momentsTrigger.onNext(())
+        XCTAssertTrue(navigatedMoments)
+
+        settingsTrigger.onNext(())
+        XCTAssertTrue(navigatedSettings)
+
+        authorTrigger.onNext(())
+        XCTAssertEqual(authorURL?.absoluteString, "https://github.com/developerjet")
+    }
+
+    func testSettingViewModelTransform() {
+        let viewModel = FYSettingViewModel()
+        let refreshTrigger = PublishSubject<Void>()
+        let clearCacheTrigger = PublishSubject<Void>()
+
+        let input = FYSettingViewModel.Input(
+            refreshTrigger: refreshTrigger.asObservable(),
+            clearCacheTrigger: clearCacheTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var versionString: String?
+        var clearCacheSuccess = false
+
+        output.versionText
+            .drive(onNext: { ver in
+                versionString = ver
+            })
+            .disposed(by: disposeBag)
+
+        output.clearCacheSuccess
+            .emit(onNext: {
+                clearCacheSuccess = true
+            })
+            .disposed(by: disposeBag)
+
+        refreshTrigger.onNext(())
+
+        let exp = expectation(description: "获取设置快照")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            exp.fulfill()
+        }
+        waitForExpectations(timeout: 2.0)
+        XCTAssertNotNil(versionString)
+
+        clearCacheTrigger.onNext(())
+        let exp2 = expectation(description: "清除缓存完成")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            exp2.fulfill()
+        }
+        waitForExpectations(timeout: 2.0)
+        XCTAssertTrue(clearCacheSuccess)
+    }
+
+    func testThemeSelectionViewModelTransform() {
+        let viewModel = FYThemeSelectionViewModel()
+        let initialTrigger = PublishSubject<Void>()
+        let selectModeTrigger = PublishSubject<FYThemeMode>()
+
+        let input = FYThemeSelectionViewModel.Input(
+            initialTrigger: initialTrigger.asObservable(),
+            selectModeTrigger: selectModeTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var currentMode: FYThemeMode?
+        var modeChanged: FYThemeMode?
+
+        output.currentMode
+            .drive(onNext: { mode in
+                currentMode = mode
+            })
+            .disposed(by: disposeBag)
+
+        output.modeChanged
+            .emit(onNext: { mode in
+                modeChanged = mode
+            })
+            .disposed(by: disposeBag)
+
+        initialTrigger.onNext(())
+        XCTAssertNotNil(currentMode)
+
+        selectModeTrigger.onNext(.dark)
+        XCTAssertEqual(modeChanged, .dark)
+        XCTAssertEqual(currentMode, .dark)
+
+        // 还原回 system 模式
+        selectModeTrigger.onNext(.system)
+        XCTAssertEqual(currentMode, .system)
+    }
+
+    func testScanQRCodeViewModelTransform() {
+        let viewModel = ScanQRCodeViewModel()
+        let scannedCodeTrigger = PublishSubject<String>()
+
+        let input = ScanQRCodeViewModel.Input(
+            scannedCodeTrigger: scannedCodeTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var receivedResult: ScanQRResult?
+
+        output.scanResult
+            .emit(onNext: { result in
+                receivedResult = result
+            })
+            .disposed(by: disposeBag)
+
+        scannedCodeTrigger.onNext("https://github.com/developerjet")
+        XCTAssertEqual(receivedResult, .openURL(URL(string: "https://github.com/developerjet")!))
+
+        scannedCodeTrigger.onNext("www.google.com")
+        XCTAssertEqual(receivedResult, .openURL(URL(string: "https://www.google.com")!))
+
+        scannedCodeTrigger.onNext("普通纯文本内容")
+        XCTAssertEqual(receivedResult, .message("普通纯文本内容"))
     }
 }

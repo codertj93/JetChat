@@ -189,6 +189,14 @@
 		F1E2D3C4B5A6978877665706 /* FYSesstionListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665702 /* FYSesstionListViewModel.swift */; };
 		F1E2D3C4B5A6978877665707 /* FYContactsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665704 /* FYContactsViewModel.swift */; };
 		F1E2D3C4B5A6978877665708 /* FYChatRoomListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665705 /* FYChatRoomListViewModel.swift */; };
+		F1E2D3C4B5A6978877665802 /* FYContactsInfoViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665801 /* FYContactsInfoViewModel.swift */; };
+		F1E2D3C4B5A6978877665804 /* FYEditChatInfoViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665803 /* FYEditChatInfoViewModel.swift */; };
+		F1E2D3C4B5A6978877665806 /* FYMessageForwardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665805 /* FYMessageForwardViewModel.swift */; };
+		F1E2D3C4B5A6978877665808 /* FYMomentsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665807 /* FYMomentsViewModel.swift */; };
+		F1E2D3C4B5A6978877665811 /* FYMineViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665810 /* FYMineViewModel.swift */; };
+		F1E2D3C4B5A6978877665814 /* FYSettingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665813 /* FYSettingViewModel.swift */; };
+		F1E2D3C4B5A6978877665816 /* FYThemeSelectionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665815 /* FYThemeSelectionViewModel.swift */; };
+		F1E2D3C4B5A6978877665818 /* ScanQRCodeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665817 /* ScanQRCodeViewModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -428,6 +436,14 @@
 		F1E2D3C4B5A6978877665702 /* FYSesstionListViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYSesstionListViewModel.swift; sourceTree = "<group>"; };
 		F1E2D3C4B5A6978877665704 /* FYContactsViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYContactsViewModel.swift; sourceTree = "<group>"; };
 		F1E2D3C4B5A6978877665705 /* FYChatRoomListViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYChatRoomListViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665801 /* FYContactsInfoViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYContactsInfoViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665803 /* FYEditChatInfoViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYEditChatInfoViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665805 /* FYMessageForwardViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYMessageForwardViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665807 /* FYMomentsViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYMomentsViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665810 /* FYMineViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYMineViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665813 /* FYSettingViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYSettingViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665815 /* FYThemeSelectionViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYThemeSelectionViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665817 /* ScanQRCodeViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ScanQRCodeViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -997,6 +1013,8 @@
 			isa = PBXGroup;
 			children = (
 				F1E2D3C4B5A6978877665704 /* FYContactsViewModel.swift */,
+				F1E2D3C4B5A6978877665801 /* FYContactsInfoViewModel.swift */,
+				F1E2D3C4B5A6978877665803 /* FYEditChatInfoViewModel.swift */,
 			);
 			path = ViewModel;
 			sourceTree = "<group>";
@@ -1023,10 +1041,19 @@
 		4C75A4172817D0F300E9EF54 /* QrScan */ = {
 			isa = PBXGroup;
 			children = (
+				F1E2D3C4B5A6978877665819 /* ViewModel */,
 				4C75A4182817D0F300E9EF54 /* ScanQRCodeViewController.swift */,
 				4C75A4192817D0F300E9EF54 /* Image */,
 			);
 			path = QrScan;
+			sourceTree = "<group>";
+		};
+		F1E2D3C4B5A6978877665819 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				F1E2D3C4B5A6978877665817 /* ScanQRCodeViewModel.swift */,
+			);
+			path = ViewModel;
 			sourceTree = "<group>";
 		};
 		4C75A4192817D0F300E9EF54 /* Image */ = {
@@ -1055,6 +1082,7 @@
 			children = (
 				4C75A41E2817D0F300E9EF54 /* FYMessageViewModel.swift */,
 				F1E2D3C4B5A6978877665705 /* FYChatRoomListViewModel.swift */,
+				F1E2D3C4B5A6978877665805 /* FYMessageForwardViewModel.swift */,
 			);
 			path = ViewModel;
 			sourceTree = "<group>";
@@ -1095,9 +1123,20 @@
 			isa = PBXGroup;
 			children = (
 				4C75A42D2817D0F300E9EF54 /* Controller */,
+				F1E2D3C4B5A6978877665812 /* ViewModel */,
 				4C75A4302817D0F300E9EF54 /* View */,
 			);
 			path = Mine;
+			sourceTree = "<group>";
+		};
+		F1E2D3C4B5A6978877665812 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				F1E2D3C4B5A6978877665810 /* FYMineViewModel.swift */,
+				F1E2D3C4B5A6978877665813 /* FYSettingViewModel.swift */,
+				F1E2D3C4B5A6978877665815 /* FYThemeSelectionViewModel.swift */,
+			);
+			path = ViewModel;
 			sourceTree = "<group>";
 		};
 		4C75A42D2817D0F300E9EF54 /* Controller */ = {
@@ -1217,6 +1256,7 @@
 		4CF8562B281A2F8900F48D4D /* Moments */ = {
 			isa = PBXGroup;
 			children = (
+				F1E2D3C4B5A6978877665809 /* ViewModel */,
 				4CF856BC281A4D2800F48D4D /* JSONData */,
 				F1E2D3C4B5A6978877665605 /* Service */,
 				4CF856B6281A454200F48D4D /* Sections */,
@@ -1225,6 +1265,14 @@
 				4CF8562F281A2FFA00F48D4D /* FYMomentsViewController.swift */,
 			);
 			path = Moments;
+			sourceTree = "<group>";
+		};
+		F1E2D3C4B5A6978877665809 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				F1E2D3C4B5A6978877665807 /* FYMomentsViewModel.swift */,
+			);
+			path = ViewModel;
 			sourceTree = "<group>";
 		};
 		4CF8562C281A2F8900F48D4D /* Model */ = {
@@ -1742,6 +1790,14 @@
 				F1E2D3C4B5A6978877665706 /* FYSesstionListViewModel.swift in Sources */,
 				F1E2D3C4B5A6978877665707 /* FYContactsViewModel.swift in Sources */,
 				F1E2D3C4B5A6978877665708 /* FYChatRoomListViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665802 /* FYContactsInfoViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665804 /* FYEditChatInfoViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665806 /* FYMessageForwardViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665808 /* FYMomentsViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665811 /* FYMineViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665814 /* FYSettingViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665816 /* FYThemeSelectionViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665818 /* ScanQRCodeViewModel.swift in Sources */,
 				F1E2D3C4B5A6978877665549 /* FYMediaLayout.swift in Sources */,
 				4CF856A9281A40D400F48D4D /* MomentHeaderImageCell.swift in Sources */,
 				4C75A4432817D0F400E9EF54 /* FYMessageItem.swift in Sources */,

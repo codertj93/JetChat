@@ -7,23 +7,32 @@
 //
 
 import UIKit
+import RxSwift
+import RxCocoa
 
 enum ForwardStyle {
     case friend
     case grouped
 }
 
-
+/// 消息转发控制器。
+/// 遵循 RxSwift + MVVM 架构规范，使用 `FYMessageForwardViewModel` 管理目标选择与消息转发逻辑。
 class FYMessageForwardViewController: FYBaseViewController {
 
-    // MARK: - lazy var
+    // MARK: - 业务模型与 ViewModel
 
-    /// 转发方式
     public var forwardStyle = ForwardStyle.friend
     public var messageItem: FYMessageItem?
 
+    private let forwardStyleRelay = BehaviorRelay<ForwardStyle>(value: .friend)
+    private let selectTargetRelay = PublishRelay<FYMessageChatModel>()
+    private let sendForwardRelay = PublishRelay<FYMessageItem?>()
+    private let viewModel = FYMessageForwardViewModel()
+
     private var dataSource: [FYMessageChatModel] = []
     private var selectedModel: FYMessageChatModel?
+
+    // MARK: - UI 控件
 
     private lazy var forwardBtn: UIButton = {
         let button = UIButton(type: .custom)
@@ -32,19 +41,22 @@ class FYMessageForwardViewController: FYBaseViewController {
         button.sizeToFit()
         button.isHidden = true
         button.rxTapClosure { [weak self] in
-            self?.forwardAction()
+            guard let self = self else { return }
+            MBHUD.showStatus("正在发送...".rLocalized())
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+                guard let self = self else { return }
+                self.sendForwardRelay.accept(self.messageItem)
+            }
         }
         return button
     }()
 
-
-    // MARK: - life cycle
+    // MARK: - 生命周期
 
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "消息转发".rLocalized()
-
-        loadChatBodyData(forwardStyle)
+        forwardStyleRelay.accept(forwardStyle)
     }
 
     override func makeUI() {
@@ -62,53 +74,39 @@ class FYMessageForwardViewController: FYBaseViewController {
         }
     }
 
-    private func loadChatBodyData(_ style: ForwardStyle) {
-        if (style == .friend) {
-            dataSource = FYDBQueryHelper.shared.qureyFromChatsWithType(1)
-        }else {
-            dataSource = FYDBQueryHelper.shared.qureyFromChatsWithType(2)
-        }
+    // MARK: - 响应式绑定
 
-        plainTabView.reloadData()
-    }
+    override func bindViewModel() {
+        let input = FYMessageForwardViewModel.Input(
+            forwardStyle: forwardStyleRelay.asObservable(),
+            selectTarget: selectTargetRelay.asObservable(),
+            sendForwardTrigger: sendForwardRelay.asObservable()
+        )
 
-    // 开始转发
-    private func forwardAction() {
+        let output = viewModel.transform(input: input)
 
-        if let model = selectedModel {
-            MBHUD.showStatus("正在发送...")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                if let message = self.messageItem {
-                    // 须实例化新的对象（避免数据库插入新值失败）
-                    let msgItem = FYMessageItem()
-                    msgItem.message = message.message
-                    msgItem.chatId = model.uid
-                    msgItem.sendType = 0 //始终是发送方
-                    msgItem.name = message.name
-                    msgItem.avatar = message.avatar
-                    msgItem.date = Date().fyTimestampString
-                    msgItem.msgType = message.msgType
-                    msgItem.chatType = message.chatType
-                    if (message.msgType == 2) {
-                        msgItem.image = message.image
-                    }else if (message.msgType == 3) {
-                        msgItem.video = message.video
-                        msgItem.image = message.image
-                    }
+        // 绑定目标联系人/群组列表
+        output.targets
+            .drive(onNext: { [weak self] list in
+                guard let self = self else { return }
+                self.dataSource = list
+                self.plainTabView.reloadData()
+            })
+            .disposed(by: rx.disposeBag)
 
-                    guard let uid = model.uid else { return }
-                    let chat = FYDBQueryHelper.shared.qureyFromChatId(uid)
-                    guard chat.uid != nil else { return }
-                    let chatVC = FYChatBaseViewController(chatModel: chat, isForward: true)
-                    chatVC.forwardData = msgItem
+        // 绑定发送按钮显示状态
+        output.isSendButtonVisible
+            .map { !$0 }
+            .drive(forwardBtn.rx.isHidden)
+            .disposed(by: rx.disposeBag)
 
-                    MBHUD.showSuccess("转发成功")
-                    self.navigationController?.pushViewController(chatVC, completion: {
-                        self.navigationController?.remove(withName: "FYMessageForwardViewController")
-                    })
-                }
-            }
-        }
+        // 绑定转发成功后导航返回
+        output.forwardSuccess
+            .emit(onNext: { [weak self] in
+                MBHUD.hide()
+                self?.navigationController?.popViewController(animated: true)
+            })
+            .disposed(by: rx.disposeBag)
     }
 }
 
@@ -121,10 +119,10 @@ extension FYMessageForwardViewController: UITableViewDataSource, UITableViewDele
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withClass: FYContactsTableViewCell.self, for: indexPath)
-        cell.selectedView.isHidden = false
+        let cell = tableView.dequeueReusableCell(withClass: FYContactsTableViewCell.self)
         if let model = dataSource[safe: indexPath.row] {
             cell.model = model
+            cell.accessoryType = (selectedModel == model) ? .checkmark : .none
         }
         return cell
     }
@@ -132,14 +130,12 @@ extension FYMessageForwardViewController: UITableViewDataSource, UITableViewDele
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if let model = dataSource[safe: indexPath.row] {
             selectedModel = model
-            forwardBtn.isHidden = false
+            plainTabView.reloadData()
+            selectTargetRelay.accept(model)
         }
     }
 
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 82
+        return 70
     }
 }
-
-
-

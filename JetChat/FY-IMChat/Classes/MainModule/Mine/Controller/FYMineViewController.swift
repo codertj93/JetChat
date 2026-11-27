@@ -8,27 +8,38 @@
 
 import UIKit
 import RxSwift
+import RxCocoa
 import SafariServices
 
+/// “我”主页面控制器。
+/// 遵循 RxSwift + MVVM 架构规范，统一通过 FYMineViewModel 管理菜单选项与导航跳转。
 class FYMineViewController: FYBaseViewController {
 
-    // MARK: - life cycle
-    
+    // MARK: - ViewModel & Triggers
+
+    private let viewModel = FYMineViewModel()
+
+    private let selectMomentsTrigger = PublishSubject<Void>()
+    private let selectSettingsTrigger = PublishSubject<Void>()
+    private let selectAuthorTrigger = PublishSubject<Void>()
+
+    // MARK: - Life Cycle
+
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "我".rLocalized()
         view.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V10 }
     }
-    
+
     override func makeUI() {
         super.makeUI()
-    
-        let moments = FYFastGridListView().config { (view) in
+
+        let moments = FYFastGridListView().config { [weak self] view in
             view.isHiddenArrow(isHidden: false)
                 .title(text: "朋友圈".rLocalized())
                 .contentState(state: .normal)
-                .clickClosure({ [weak self] in
-                    self?.momentsAction()
+                .clickClosure({
+                    self?.selectMomentsTrigger.onNext(())
                 }).last(isLine: true)
         }
         .adhere(toSuperView: self.view)
@@ -37,13 +48,13 @@ class FYMineViewController: FYBaseViewController {
             make.left.right.equalTo(self.view)
             make.height.equalTo(50)
         })
-        
-        let settings = FYFastGridListView().config { (view) in
+
+        let settings = FYFastGridListView().config { [weak self] view in
             view.isHiddenArrow(isHidden: false)
                 .title(text: "设置".rLocalized())
                 .contentState(state: .normal)
-                .clickClosure({ [weak self] in
-                    self?.settingAction()
+                .clickClosure({
+                    self?.selectSettingsTrigger.onNext(())
                 }).last(isLine: false)
         }
         .adhere(toSuperView: self.view)
@@ -52,14 +63,14 @@ class FYMineViewController: FYBaseViewController {
             make.left.right.equalTo(self.view)
             make.height.equalTo(moments)
         })
-        
-        _ = FYFastGridListView().config { (view) in
+
+        _ = FYFastGridListView().config { [weak self] view in
             view.isHiddenArrow(isHidden: false)
                 .title(text: "作者github".rLocalized())
                 .content(text: "Jett")
                 .contentState(state: .normal)
-                .clickClosure({ [weak self] in
-                    self?.openSafariURL(url: "https://github.com/developerjet")
+                .clickClosure({
+                    self?.selectAuthorTrigger.onNext(())
                 }).last(isLine: false)
         }
         .adhere(toSuperView: self.view)
@@ -69,26 +80,36 @@ class FYMineViewController: FYBaseViewController {
             make.height.equalTo(settings)
         })
     }
-    
 
-    // MARK: - Action
-    
-    private func momentsAction() {
-        let momentsVc = FYMomentsViewController()
-        navigationController?.pushViewController(momentsVc)
-    }
+    override func bindViewModel() {
+        super.bindViewModel()
 
-    private func settingAction() {
-        let settingVC = FYSettingViewController()
-        navigationController?.pushViewController(settingVC)
-    }
-    
-    
-    private func openSafariURL(url: String) {
-        if let urlValue = url.URLValue {
-            let safariVC = SFSafariViewController(url: urlValue)
-            present(safariVC, animated: true, completion: nil)
-        }
+        let input = FYMineViewModel.Input(
+            selectMomentsTrigger: selectMomentsTrigger.asObservable(),
+            selectSettingsTrigger: selectSettingsTrigger.asObservable(),
+            selectAuthorTrigger: selectAuthorTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+
+        output.navigateToMoments
+            .emit(onNext: { [weak self] in
+                let momentsVc = FYMomentsViewController()
+                self?.navigationController?.pushViewController(momentsVc)
+            })
+            .disposed(by: rx.disposeBag)
+
+        output.navigateToSettings
+            .emit(onNext: { [weak self] in
+                let settingVC = FYSettingViewController()
+                self?.navigationController?.pushViewController(settingVC)
+            })
+            .disposed(by: rx.disposeBag)
+
+        output.openAuthorURL
+            .emit(onNext: { [weak self] url in
+                let safariVC = SFSafariViewController(url: url)
+                self?.present(safariVC, animated: true)
+            })
+            .disposed(by: rx.disposeBag)
     }
 }
-

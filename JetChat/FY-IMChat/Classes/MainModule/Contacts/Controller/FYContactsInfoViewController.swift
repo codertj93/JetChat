@@ -7,27 +7,29 @@
 //
 
 import UIKit
+import RxSwift
+import RxCocoa
 
+/// 个人/联系人信息详情控制器。
+/// 遵循 RxSwift + MVVM 架构规范，使用 `FYContactsInfoViewModel` 管理业务数据与事件驱动。
 class FYContactsInfoViewController: FYBaseViewController {
+
+    // MARK: - 业务模型与 ViewModel
 
     var chatModel: FYMessageChatModel? {
         didSet {
-            guard let model = chatModel else {
-                return
-            }
-
-            headerView.chatModel = model
-            if model.chatType == 1 {
-                dataSource = ["设置备注名".rLocalized()]
-            }
-
-            plainTabView.reloadData()
+            chatModelRelay.accept(chatModel)
         }
     }
 
-    // MARK: - lazy var
+    private let chatModelRelay = BehaviorRelay<FYMessageChatModel?>(value: nil)
+    private let sendMessageRelay = PublishRelay<Void>()
+    private let remarkRelay = PublishRelay<Void>()
+    private let viewModel = FYContactsInfoViewModel()
 
     private var dataSource: [String] = []
+
+    // MARK: - UI 控件
 
     private lazy var headerView: FYContactsInfoView = {
         let view = FYContactsInfoView()
@@ -55,15 +57,12 @@ class FYContactsInfoViewController: FYBaseViewController {
         button.backgroundColor = .appThemeHexColor()
         button.radius = 7
         button.rxTapClosure { [weak self] in
-            if let model = self?.chatModel {
-                let chatVC = FYChatBaseViewController(chatModel: model)
-                self?.navigationController?.pushViewController(chatVC)
-            }
+            self?.sendMessageRelay.accept(())
         }
         return button
     }()
 
-    // MARK: - life cycle
+    // MARK: - 生命周期
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -86,8 +85,52 @@ class FYContactsInfoViewController: FYBaseViewController {
         }
     }
 
-}
+    // MARK: - 响应式绑定
 
+    override func bindViewModel() {
+        let input = FYContactsInfoViewModel.Input(
+            chatModel: chatModelRelay.asObservable(),
+            sendMessageTrigger: sendMessageRelay.asObservable(),
+            remarkTrigger: remarkRelay.asObservable()
+        )
+
+        let output = viewModel.transform(input: input)
+
+        // 绑定头部视图数据
+        output.chatModel
+            .drive(onNext: { [weak self] model in
+                guard let self = self, let model = model else { return }
+                self.headerView.chatModel = model
+            })
+            .disposed(by: rx.disposeBag)
+
+        // 绑定菜单选项列表
+        output.menuItems
+            .drive(onNext: { [weak self] items in
+                guard let self = self else { return }
+                self.dataSource = items
+                self.plainTabView.reloadData()
+            })
+            .disposed(by: rx.disposeBag)
+
+        // 绑定发消息导航信号
+        output.navigateToChat
+            .emit(onNext: { [weak self] model in
+                let chatVC = FYChatBaseViewController(chatModel: model)
+                self?.navigationController?.pushViewController(chatVC, animated: true)
+            })
+            .disposed(by: rx.disposeBag)
+
+        // 绑定修改备注名导航信号
+        output.navigateToEditRemark
+            .emit(onNext: { [weak self] model in
+                let editVC = FYEditChatInfoViewController()
+                editVC.chatModel = model
+                self?.navigationController?.pushViewController(editVC, animated: true)
+            })
+            .disposed(by: rx.disposeBag)
+    }
+}
 
 // MARK: - UITableViewDataSource && Delegate
 
@@ -98,39 +141,22 @@ extension FYContactsInfoViewController: UITableViewDataSource, UITableViewDelega
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let kContactsInfoCellIdentifier = "kContactsInfoCellIdentifier"
-        var cell = tableView.dequeueReusableCell(withIdentifier: kContactsInfoCellIdentifier)
+        var cell = tableView.dequeueReusableCell(withIdentifier: "cell")
         if cell == nil {
-            cell = UITableViewCell(style: .default, reuseIdentifier: kContactsInfoCellIdentifier)
-            cell?.selectionStyle = .none
-            cell?.textLabel?.text = dataSource[safe: indexPath.row]
-            cell?.textLabel?.theme.textColor = themed { $0.FYColor_Main_TextColor_V1 }
-            cell?.accessoryView = createAccessoryView()
-            cell?.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V5 }
+            cell = UITableViewCell(style: .value1, reuseIdentifier: "cell")
         }
+
+        cell?.textLabel?.text = dataSource[safe: indexPath.row]
+        cell?.textLabel?.font = .PingFangRegular(15)
+        cell?.textLabel?.theme.textColor = themed { $0.FYColor_Main_TextColor_V1 }
+        cell?.theme.backgroundColor = themed { $0.FYColor_BackgroundColor_V5 }
+        cell?.accessoryType = .disclosureIndicator
+
         return cell!
     }
 
-    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        return UIView()
-    }
-
-    func tableView(_ tableView: UITableView, estimatedHeightForHeaderInSection section: Int) -> CGFloat {
-        return 10.0
-    }
-
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if let model = chatModel {
-            let editVC = FYEditChatInfoViewController()
-            editVC.chatModel = model
-            navigationController?.pushViewController(editVC)
-        }
-    }
-
-    private func createAccessoryView() -> UIImageView {
-        let arrowView = UIImageView()
-        arrowView.image = UIImage(named: "icon_arrow_right")
-        arrowView.sizeToFit()
-        return arrowView
+        tableView.deselectRow(at: indexPath, animated: true)
+        remarkRelay.accept(())
     }
 }

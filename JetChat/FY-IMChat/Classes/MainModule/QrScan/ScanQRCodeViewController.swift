@@ -8,50 +8,28 @@
 
 import UIKit
 import AVFoundation
+import RxSwift
+import RxCocoa
 
-class ScanQRCodeViewController: UIViewController {
+/// 二维码扫描控制器。
+/// 遵循 RxSwift + MVVM 架构规范，由 ScanQRCodeViewModel 统一处理扫码结果解析与业务跳转。
+class ScanQRCodeViewController: FYBaseViewController {
+
+    // MARK: - ViewModel & Triggers
+
+    private let viewModel = ScanQRCodeViewModel()
+    private let scannedCodeTrigger = PublishSubject<String>()
 
     final let borderW = CGFloat(240)
     private var borderY: CGFloat {
         max(0, (view.bounds.height - borderW) * 0.5)
     }
 
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        navigationItem.title = "扫一扫".rLocalized()
-        view.backgroundColor = .white
+    private var isStopAnimate = false
+    private var isAnimating = false
+    private var lastMaskSize: CGSize = .zero
 
-        self.extendedLayoutIncludesOpaqueBars = true;
-
-        let authStatus = AVCaptureDevice.authorizationStatus(for: .video)
-        if authStatus == .restricted || authStatus == .denied {
-            let alert = UIAlertController(
-                title: "无法访问相机".rLocalized(),
-                message: "请在设备的设置中允许访问相机。".rLocalized(),
-                preferredStyle: .alert
-            )
-            alert.addAction(UIAlertAction(title: "取消".rLocalized(), style: .cancel))
-            alert.addAction(UIAlertAction(title: "去设置".rLocalized(), style: .default) { _ in
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                }
-            })
-            present(alert, animated: true)
-            return
-        }
-
-        previewLayer.frame = view.bounds
-        view.layer.addSublayer(previewLayer)
-        session.startRunning()
-
-        view.addSubview(borderView)
-        view.addSubview(qrcLine)
-        view.addSubview(maskImageView)
-        view.addSubview(tipsLabel)
-        layoutScannerOverlay()
-
-        NotificationCenter.default.addObserver(self, selector: #selector(startQRCAnimate), name: UIApplication.didBecomeActiveNotification, object: nil)
-    }
+    // MARK: - Subviews
 
     private lazy var borderView: UIImageView = {
         let imageView = UIImageView()
@@ -66,7 +44,6 @@ class ScanQRCodeViewController: UIViewController {
     }()
 
     private lazy var maskImageView = UIImageView()
-    private var lastMaskSize: CGSize = .zero
 
     private lazy var tipsLabel: UILabel = {
         let label = UILabel()
@@ -78,7 +55,64 @@ class ScanQRCodeViewController: UIViewController {
         return label
     }()
 
-    var isStopAnimate = false
+    fileprivate lazy var session: AVCaptureSession = {
+        let session = AVCaptureSession()
+        let device = AVCaptureDevice.default(for: .video)
+        var input: AVCaptureDeviceInput?
+        do {
+            if let device = device {
+                input = try AVCaptureDeviceInput(device: device)
+            }
+        } catch {
+            fyLogError("二维码扫描配置失败：\(error.localizedDescription)")
+        }
+        if let input = input {
+            session.addInput(input)
+        }
+        let output = AVCaptureMetadataOutput()
+        session.addOutput(output)
+        output.metadataObjectTypes = [.qr]
+        output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
+
+        return session
+    }()
+
+    fileprivate lazy var previewLayer: AVCaptureVideoPreviewLayer = {
+        let previewLayer = AVCaptureVideoPreviewLayer(session: self.session)
+        return previewLayer
+    }()
+
+    // MARK: - Life Cycle
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        navigationItem.title = "扫一扫".rLocalized()
+        view.backgroundColor = .white
+        extendedLayoutIncludesOpaqueBars = true
+
+        let authStatus = AVCaptureDevice.authorizationStatus(for: .video)
+        if authStatus == .restricted || authStatus == .denied {
+            showPermissionAlert()
+            return
+        }
+
+        previewLayer.frame = view.bounds
+        view.layer.addSublayer(previewLayer)
+        session.startRunning()
+
+        view.addSubview(borderView)
+        view.addSubview(qrcLine)
+        view.addSubview(maskImageView)
+        view.addSubview(tipsLabel)
+        layoutScannerOverlay()
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(startQRCAnimate),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+    }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -100,7 +134,7 @@ class ScanQRCodeViewController: UIViewController {
         session.stopRunning()
         navigationController?.navigationBar.setBackgroundImage(nil, for: .default)
         navigationController?.navigationBar.shadowImage = nil
-        self.qrcLine.layer.removeAllAnimations()
+        qrcLine.layer.removeAllAnimations()
     }
 
     override func viewWillLayoutSubviews() {
@@ -113,45 +147,44 @@ class ScanQRCodeViewController: UIViewController {
         NotificationCenter.default.removeObserver(self)
     }
 
-    fileprivate lazy var session: AVCaptureSession = {
-        var session = AVCaptureSession()
-        var device = AVCaptureDevice.default(for: AVMediaType(rawValue: convertFromAVMediaType(AVMediaType.video)))
-        var input: AVCaptureDeviceInput?
-        do {
-            guard let device = device else { return AVCaptureSession() }
-            input = try AVCaptureDeviceInput(device: device)
-        } catch {
-            fyLogError("二维码扫描配置失败：\(error.localizedDescription)")
-        }
-        if let input = input {
-            session.addInput(input)
-        }
-        var output = AVCaptureMetadataOutput()
-        session.addOutput(output)
-        output.metadataObjectTypes = [AVMetadataObject.ObjectType.qr]
-        output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
+    override func bindViewModel() {
+        super.bindViewModel()
 
-        return session
-    }()
+        let input = ScanQRCodeViewModel.Input(
+            scannedCodeTrigger: scannedCodeTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
 
-    fileprivate lazy var previewLayer: AVCaptureVideoPreviewLayer = {
-        var previewLayer = AVCaptureVideoPreviewLayer(session: self.session)
-        return previewLayer
-    }()
+        output.scanResult
+            .emit(onNext: { [weak self] result in
+                guard let self = self else { return }
+                switch result {
+                case .openURL(let url):
+                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                    self.navigationController?.popViewController(animated: true)
+                case .message(let text):
+                    MBHUD.showSuccess(text)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                        self.navigationController?.popViewController(animated: true)
+                    }
+                }
+            })
+            .disposed(by: rx.disposeBag)
+    }
 
-    private func _getBackgroundImage() -> UIImage? {
-        UIGraphicsBeginImageContext(view.frame.size)
-        guard let ctx = UIGraphicsGetCurrentContext() else {
-            return nil
-        }
-        ctx.setFillColor(red: 0, green: 0, blue: 0, alpha: 0.5)
-        var drawRect = view.bounds
-        ctx.fill(drawRect)
-        drawRect = CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW)
-        ctx.clear(drawRect)
-        let image = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return image
+    private func showPermissionAlert() {
+        let alert = UIAlertController(
+            title: "无法访问相机".rLocalized(),
+            message: "请在设备的设置中允许访问相机。".rLocalized(),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "取消".rLocalized(), style: .cancel))
+        alert.addAction(UIAlertAction(title: "去设置".rLocalized(), style: .default) { _ in
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            }
+        })
+        present(alert, animated: true)
     }
 
     private func layoutScannerOverlay() {
@@ -181,7 +214,18 @@ class ScanQRCodeViewController: UIViewController {
         )
     }
 
-    var isAnimating = false
+    private func _getBackgroundImage() -> UIImage? {
+        UIGraphicsBeginImageContext(view.frame.size)
+        guard let ctx = UIGraphicsGetCurrentContext() else { return nil }
+        ctx.setFillColor(red: 0, green: 0, blue: 0, alpha: 0.5)
+        var drawRect = view.bounds
+        ctx.fill(drawRect)
+        drawRect = CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW)
+        ctx.clear(drawRect)
+        let image = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+        return image
+    }
 
     @objc func startQRCAnimate() {
         if isStopAnimate || isAnimating {
@@ -210,80 +254,36 @@ extension ScanQRCodeViewController: AVCaptureMetadataOutputObjectsDelegate {
     func metadataOutput(_ captureOutput: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
         for metadataObject in metadataObjects {
             guard let object = metadataObject as? AVMetadataMachineReadableCodeObject else {
-                return
+                continue
             }
 
             let barCodeObject = previewLayer.transformedMetadataObject(for: object)
             guard let frame = barCodeObject?.bounds else {
-                return
+                continue
             }
 
             let validFrame = CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW)
             if frame.origin.x < validFrame.origin.x || frame.origin.x + frame.size.width > validFrame.origin.x + validFrame.size.width {
-                return
+                continue
             }
 
             if frame.size.width > validFrame.size.width {
-                return
+                continue
             }
 
             if frame.origin.y < validFrame.origin.y || frame.origin.y + frame.size.height > validFrame.origin.y + validFrame.size.height {
-                return
+                continue
             }
 
             if frame.size.height > validFrame.size.height {
-                return
+                continue
             }
 
-            if object.type.rawValue == convertFromAVMetadataObjectObjectType(AVMetadataObject.ObjectType.qr) {
-                guard let url = object.stringValue else {
-                    return
-                }
-
-                if let openURL = URL(string: url) {
-                    if UIApplication.shared.canOpenURL(openURL) {
-                        UIApplication.shared.open(openURL, options: [:], completionHandler: nil)
-                    } else {
-                        guard let safeURL = URL(string: "https://" + url) else {
-                            return
-                        }
-
-                        UIApplication.shared.open(safeURL, options: [:], completionHandler: nil)
-                    }
-                    return
-                }
-
-                let jsonData = Data(url.utf8)
-
-                let dict = try? JSONSerialization.jsonObject(with: jsonData, options: .mutableContainers)
-                guard dict is NSDictionary else {
-                    return
-                }
-
+            if object.type == .qr, let rawCode = object.stringValue {
                 session.stopRunning()
+                scannedCodeTrigger.onNext(rawCode)
+                break
             }
         }
     }
-
-
-    func convertStringToDictionary(text: String) -> [String : AnyObject]? {
-        if let data = text.data(using: .utf8) {
-            do {
-                return try JSONSerialization.jsonObject(with: data, options: [JSONSerialization.ReadingOptions.init(rawValue: 0)]) as? [String:AnyObject]
-            } catch let error as NSError {
-                fyLogError("二维码内容解析失败：\(error.localizedDescription)")
-            }
-        }
-        return nil
-    }
-}
-
-// Helper function inserted by Swift 4.2 migrator.
-fileprivate func convertFromAVMediaType(_ input: AVMediaType) -> String {
-	return input.rawValue
-}
-
-// Helper function inserted by Swift 4.2 migrator.
-fileprivate func convertFromAVMetadataObjectObjectType(_ input: AVMetadataObject.ObjectType) -> String {
-	return input.rawValue
 }
