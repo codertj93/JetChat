@@ -7,15 +7,27 @@
 //
 
 import UIKit
-import WCDBSwift
+import RxSwift
+import RxCocoa
 
 fileprivate let kGroupedChatCellIdentifier = "kGroupedChatCellIdentifier"
 
+/// 群聊列表控制器。
+/// 遵循大厂 MVVM 响应式架构设计，使用 `FYChatRoomListViewModel` 管理群组列表流与增删逻辑。
 class FYChatRoomListViewController: FYBaseViewController {
 
-    // MARK: - var lazy
+    // MARK: - 业务模型与 ViewModel
 
     var dataSource: [FYMessageChatModel] = []
+    private let viewModel = FYChatRoomListViewModel()
+
+    // MARK: - 响应式触发事件
+
+    private let refreshRelay = PublishRelay<Void>()
+    private let addGroupRelay = PublishRelay<Void>()
+    private let deleteAllRelay = PublishRelay<Void>()
+
+    // MARK: - UI 控件
 
     private lazy var deleteButton: UIButton = {
         let button = UIButton(type: .custom)
@@ -31,44 +43,30 @@ class FYChatRoomListViewController: FYBaseViewController {
 
     private lazy var deleteBarButtonItem = UIBarButtonItem(customView: deleteButton)
 
-
-    // MARK: - life cycle
-
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        updateDeleteButtonVisibility()
-    }
+    // MARK: - 生命周期
 
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.title = "群聊".rLocalized()
 
-        loadGroupData()
         registerGroupNoti()
+        refreshRelay.accept(())
     }
 
-    @objc private func loadGroupData() {
-        dataSource = FYDBQueryHelper.shared.qureyFromChatsWithType(2)
-        DispatchQueue.main.async {
-            self.plainTabView.reloadData()
-            self.updateDeleteButtonVisibility()
-        }
-    }
-
-    private func updateDeleteButtonVisibility() {
-        navigationItem.leftBarButtonItem = dataSource.isEmpty ? nil : deleteBarButtonItem
-    }
-
-    private func registerGroupNoti() {
-        NotificationCenter.default.addObserver(self, selector: #selector(loadGroupData), name: .kNeedRefreshChatInfoList, object: nil)
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        refreshRelay.accept(())
     }
 
     override func makeUI() {
         super.makeUI()
 
-        updateDeleteButtonVisibility()
-
-        let rightBarButtonItem = UIBarButtonItem(title: "加入群".rLocalized(), style: .plain, target: self, action: #selector(addGroupData))
+        let rightBarButtonItem = UIBarButtonItem(
+            title: "加入群".rLocalized(),
+            style: .plain,
+            target: self,
+            action: #selector(addGroupData)
+        )
         navigationItem.rightBarButtonItem = rightBarButtonItem
 
         plainTabView.register(FYContactsTableViewCell.self, forCellReuseIdentifier: kGroupedChatCellIdentifier)
@@ -80,56 +78,74 @@ class FYChatRoomListViewController: FYBaseViewController {
         }
     }
 
+    // MARK: - 响应式绑定
+
+    override func bindViewModel() {
+        let input = FYChatRoomListViewModel.Input(
+            refreshTrigger: refreshRelay.asObservable(),
+            addGroupTrigger: addGroupRelay.asObservable(),
+            deleteAllGroupsTrigger: deleteAllRelay.asObservable()
+        )
+
+        let output = viewModel.transform(input: input)
+
+        // 绑定群组列表数据
+        output.groups
+            .drive(onNext: { [weak self] list in
+                guard let self = self else { return }
+                self.dataSource = list
+                self.plainTabView.reloadData()
+            })
+            .disposed(by: rx.disposeBag)
+
+        // 绑定删除按钮显示状态
+        output.isDeleteButtonVisible
+            .drive(onNext: { [weak self] isVisible in
+                guard let self = self else { return }
+                self.navigationItem.leftBarButtonItem = isVisible ? self.deleteBarButtonItem : nil
+            })
+            .disposed(by: rx.disposeBag)
+
+        // 绑定群组新增成功滚动
+        output.groupAdded
+            .emit(onNext: { [weak self] _ in
+                self?.scrollToBottom()
+            })
+            .disposed(by: rx.disposeBag)
+    }
+
+    // MARK: - 通知管理
+
+    private func registerGroupNoti() {
+        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .kNeedRefreshChatInfoList, object: nil)
+    }
+
+    @objc private func handleRefreshNotification() {
+        refreshRelay.accept(())
+    }
+
+    // MARK: - 交互事件
+
     @objc private func showClearAlert() {
-
-        EasyAlertView.customAlert(title: "确定删除全部群组吗？".rLocalized(), message: "删除后，会话记录也将清除".rLocalized(), confirm: "确定".rLocalized(), cancel: "取消".rLocalized(), vc: self, confirmBlock: {
-            self.removerGroupData()
-        }, cancelBlock: {
-
-        })
+        EasyAlertView.customAlert(
+            title: "确定删除全部群组吗？".rLocalized(),
+            message: "删除后，会话记录也将清除".rLocalized(),
+            confirm: "确定".rLocalized(),
+            cancel: "取消".rLocalized(),
+            vc: self,
+            confirmBlock: { [weak self] in
+                self?.deleteAllRelay.accept(())
+            },
+            cancelBlock: {}
+        )
     }
 
     @objc private func addGroupData() {
-        var uid = 10
-        if let lastUser = dataSource.last {
-            uid = (lastUser.uid ?? 9) + 1
-        }
-
-        let chat = FYMessageChatModel()
-        chat.uid = uid
-        chat.name = "好好学习群：\(uid)"
-        chat.avatar = "https://img2.woyaogexing.com/2019/11/10/c133b080fcfd43e1916e74eaea4c631b!400x400.jpeg"
-        chat.isShowName = true
-        chat.chatType = 2 //群聊
-
-        dataSource.append(chat)
-        DispatchQueue.main.async {
-            self.plainTabView.reloadData {
-                self.scrollToBottom()
-                FYDBQueryHelper.shared.insertFromChat(chat)
-                self.updateDeleteButtonVisibility()
-            }
-        }
+        addGroupRelay.accept(())
     }
-
-    @objc private func removerGroupData() {
-        dataSource.removeAll()
-        DispatchQueue.main.async {
-            self.plainTabView.reloadData {
-                self.scrollToBottom()
-                FYDBQueryHelper.shared.deleteFromChatsWithType(2)
-                FYDBQueryHelper.shared.deleteFromMessagesWithType(2)
-                self.updateDeleteButtonVisibility()
-                // 刷新会话列表
-                NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
-            }
-        }
-    }
-
 
     /// 滚到底部
     private func scrollToBottom(_ animated: Bool = true) {
-
         plainTabView.scrollToLast(at: .bottom, animated: animated)
     }
 
@@ -137,8 +153,6 @@ class FYChatRoomListViewController: FYBaseViewController {
         NotificationCenter.default.removeObserver(self)
     }
 }
-
-
 
 // MARK: - UITableViewDataSource && Delegate
 
@@ -169,17 +183,25 @@ extension FYChatRoomListViewController: UITableViewDataSource, UITableViewDelega
 
     func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
         if editingStyle == .delete {
-            EasyAlertView.customAlert(title: "确定退出当前群组吗？".rLocalized(), message: "", confirm: "确定".rLocalized(), cancel: "取消".rLocalized(), vc: self, confirmBlock: { [weak self] in
-                guard let self = self, let model = self.dataSource[safe: indexPath.row] else { return }
-                self.dataSource.remove(at: indexPath.row)
-                self.plainTabView.deleteRows(at: [indexPath], with: .left)
-                if let uid = model.uid {
-                    FYDBQueryHelper.shared.deleteFromChatWithId(uid)
-                    FYDBQueryHelper.shared.deleteFromMesssageWithId(uid)
-                    NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
-                }
-                self.updateDeleteButtonVisibility()
-            }, cancelBlock: {})
+            EasyAlertView.customAlert(
+                title: "确定退出当前群组吗？".rLocalized(),
+                message: "",
+                confirm: "确定".rLocalized(),
+                cancel: "取消".rLocalized(),
+                vc: self,
+                confirmBlock: { [weak self] in
+                    guard let self = self, let model = self.dataSource[safe: indexPath.row] else { return }
+                    self.dataSource.remove(at: indexPath.row)
+                    self.plainTabView.deleteRows(at: [indexPath], with: .left)
+                    if let uid = model.uid {
+                        FYDBQueryHelper.shared.deleteFromChatWithId(uid)
+                        FYDBQueryHelper.shared.deleteFromMesssageWithId(uid)
+                        NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
+                    }
+                    self.refreshRelay.accept(())
+                },
+                cancelBlock: {}
+            )
         }
     }
 
@@ -188,22 +210,16 @@ extension FYChatRoomListViewController: UITableViewDataSource, UITableViewDelega
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if let model = dataSource[safe: indexPath.row] {
-            guard let uid = model.uid else { return }
-            let chatModel = FYDBQueryHelper.shared.qureyFromChatId(uid)
-            guard chatModel.uid != nil else { return }
-            let chatVC = FYChatBaseViewController(chatModel: chatModel)
-            navigationController?.pushViewController(chatVC, animated: true)
-            // clear
-            clearCurrentBadge(chatModel)
-        }
-    }
+        guard let model = dataSource[safe: indexPath.row], let uid = model.uid else { return }
+        let chatModel = FYDBQueryHelper.shared.qureyFromChatId(uid)
+        guard chatModel.uid != nil else { return }
+        let chatVC = FYChatBaseViewController(chatModel: chatModel)
+        navigationController?.pushViewController(chatVC, animated: true)
 
-    /// 清空角标
-    private func clearCurrentBadge(_ group: FYMessageChatModel) {
-        if let uid = group.uid, (group.unReadCount ?? 0) > 0 {
-            group.unReadCount = 0
-            FYDBQueryHelper.shared.updateFromChatModel(group, uid: uid)
+        // 清除角标
+        if (chatModel.unReadCount ?? 0) > 0 {
+            chatModel.unReadCount = 0
+            FYDBQueryHelper.shared.updateFromChatModel(chatModel, uid: uid)
             NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
         }
     }

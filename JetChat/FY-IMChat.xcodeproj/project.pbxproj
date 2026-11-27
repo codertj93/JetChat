@@ -186,6 +186,9 @@
 		F1E2D3C4B5A697887766554B /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A697887766554C /* SceneDelegate.swift */; };
 		F1E2D3C4B5A6978877665601 /* FYMessageRowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665602 /* FYMessageRowLayout.swift */; };
 		F1E2D3C4B5A6978877665603 /* FYMomentFeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665604 /* FYMomentFeedLoader.swift */; };
+		F1E2D3C4B5A6978877665706 /* FYSesstionListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665702 /* FYSesstionListViewModel.swift */; };
+		F1E2D3C4B5A6978877665707 /* FYContactsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665704 /* FYContactsViewModel.swift */; };
+		F1E2D3C4B5A6978877665708 /* FYChatRoomListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978877665705 /* FYChatRoomListViewModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -422,6 +425,9 @@
 		F1E2D3C4B5A697887766554C /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		F1E2D3C4B5A6978877665602 /* FYMessageRowLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYMessageRowLayout.swift; sourceTree = "<group>"; };
 		F1E2D3C4B5A6978877665604 /* FYMomentFeedLoader.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYMomentFeedLoader.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665702 /* FYSesstionListViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYSesstionListViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665704 /* FYContactsViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYContactsViewModel.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978877665705 /* FYChatRoomListViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FYChatRoomListViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -981,9 +987,18 @@
 			isa = PBXGroup;
 			children = (
 				4C75A4102817D0F300E9EF54 /* Controller */,
+				F1E2D3C4B5A6978877665703 /* ViewModel */,
 				4C75A4142817D0F300E9EF54 /* View */,
 			);
 			path = Contacts;
+			sourceTree = "<group>";
+		};
+		F1E2D3C4B5A6978877665703 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				F1E2D3C4B5A6978877665704 /* FYContactsViewModel.swift */,
+			);
+			path = ViewModel;
 			sourceTree = "<group>";
 		};
 		4C75A4102817D0F300E9EF54 /* Controller */ = {
@@ -1039,6 +1054,7 @@
 			isa = PBXGroup;
 			children = (
 				4C75A41E2817D0F300E9EF54 /* FYMessageViewModel.swift */,
+				F1E2D3C4B5A6978877665705 /* FYChatRoomListViewModel.swift */,
 			);
 			path = ViewModel;
 			sourceTree = "<group>";
@@ -1106,9 +1122,18 @@
 			isa = PBXGroup;
 			children = (
 				4C75A4332817D0F400E9EF54 /* Controller */,
+				F1E2D3C4B5A6978877665701 /* ViewModel */,
 				4C75A4352817D0F400E9EF54 /* View */,
 			);
 			path = Conversation;
+			sourceTree = "<group>";
+		};
+		F1E2D3C4B5A6978877665701 /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				F1E2D3C4B5A6978877665702 /* FYSesstionListViewModel.swift */,
+			);
+			path = ViewModel;
 			sourceTree = "<group>";
 		};
 		4C75A4332817D0F400E9EF54 /* Controller */ = {
@@ -1714,6 +1739,9 @@
 				4C15484E28362BDA00AD7400 /* WCDataBaseTable.swift in Sources */,
 				4C75A4402817D0F400E9EF54 /* FYChatBaseViewController.swift in Sources */,
 				F1E2D3C4B5A6978877665544 /* FYMediaPickerService.swift in Sources */,
+				F1E2D3C4B5A6978877665706 /* FYSesstionListViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665707 /* FYContactsViewModel.swift in Sources */,
+				F1E2D3C4B5A6978877665708 /* FYChatRoomListViewModel.swift in Sources */,
 				F1E2D3C4B5A6978877665549 /* FYMediaLayout.swift in Sources */,
 				4CF856A9281A40D400F48D4D /* MomentHeaderImageCell.swift in Sources */,
 				4C75A4432817D0F400E9EF54 /* FYMessageItem.swift in Sources */,

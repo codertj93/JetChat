@@ -7,6 +7,7 @@
 //
 
 import XCTest
+import RxSwift
 @testable import JetChat
 
 class FY_IMChatTests: XCTestCase {
@@ -131,5 +132,68 @@ class FY_IMChatTests: XCTestCase {
         comment.comment = "新增评论"
         moment.comments.append(comment)
         XCTAssertGreaterThan(moment.contentHeight, emptyCommentHeight)
+    }
+
+    func testSessionListViewModelTransformEmitsInitialState() {
+        let viewModel = FYSesstionListViewModel()
+        let refreshSubject = PublishSubject<Void>()
+        let input = FYSesstionListViewModel.Input(
+            refreshTrigger: refreshSubject.asObservable(),
+            readAllTrigger: .never(),
+            deleteChatTrigger: .never(),
+            clearBadgeTrigger: .never()
+        )
+        let output = viewModel.transform(input: input)
+        var receivedBadge: String? = "sentinel"
+        var isClearButtonVisible: Bool? = nil
+
+        let badgeDisposable = output.unreadBadge.drive(onNext: { badge in
+            receivedBadge = badge
+        })
+        let clearDisposable = output.isClearButtonVisible.drive(onNext: { visible in
+            isClearButtonVisible = visible
+        })
+
+        XCTAssertNotEqual(receivedBadge, "sentinel")
+        XCTAssertNotNil(isClearButtonVisible)
+
+        badgeDisposable.dispose()
+        clearDisposable.dispose()
+    }
+
+    func testContactsViewModelTransformEmitsInitialState() {
+        let viewModel = FYContactsViewModel()
+        let input = FYContactsViewModel.Input(
+            refreshTrigger: .never(),
+            addContactTrigger: .never(),
+            deleteAllContactsTrigger: .never()
+        )
+        let output = viewModel.transform(input: input)
+        var contactCount: Int? = nil
+
+        let disposable = output.contacts.drive(onNext: { list in
+            contactCount = list.count
+        })
+
+        XCTAssertNotNil(contactCount)
+        disposable.dispose()
+    }
+
+    func testChatRoomListViewModelTransformEmitsInitialState() {
+        let viewModel = FYChatRoomListViewModel()
+        let input = FYChatRoomListViewModel.Input(
+            refreshTrigger: .never(),
+            addGroupTrigger: .never(),
+            deleteAllGroupsTrigger: .never()
+        )
+        let output = viewModel.transform(input: input)
+        var groupCount: Int? = nil
+
+        let disposable = output.groups.drive(onNext: { list in
+            groupCount = list.count
+        })
+
+        XCTAssertNotNil(groupCount)
+        disposable.dispose()
     }
 }

@@ -7,12 +7,28 @@
 //
 
 import UIKit
+import RxSwift
+import RxCocoa
 
 private let kSessionsCellReuseIdentifier = "kSessionsCellReuseIdentifier"
 
+/// 会话列表控制器。
+/// 遵循大厂 MVVM 响应式架构设计，使用 `FYSesstionListViewModel` 管理数据流与业务操作。
 class FYSesstionListViewController: FYBaseViewController {
 
+    // MARK: - 业务模型与 ViewModel
+
     var dataSource: [FYMessageItem] = []
+    private let viewModel = FYSesstionListViewModel()
+
+    // MARK: - 响应式触发事件
+
+    private let refreshRelay = PublishRelay<Void>()
+    private let readAllRelay = PublishRelay<Void>()
+    private let deleteChatRelay = PublishRelay<Int>()
+    private let clearBadgeRelay = PublishRelay<Int>()
+
+    // MARK: - UI 控件
 
     private lazy var clearButton: UIButton = {
         let button = UIButton(type: .custom)
@@ -21,7 +37,8 @@ class FYSesstionListViewController: FYBaseViewController {
         button.titleLabel?.font = .PingFangRegular(16)
         button.sizeToFit()
         button.rxTapClosure { [weak self] in
-            self?.readAllAction()
+            self?.readAllRelay.accept(())
+            MBHUD.showSuccess("已清除全部未读消息数".rLocalized())
         }
         return button
     }()
@@ -38,38 +55,73 @@ class FYSesstionListViewController: FYBaseViewController {
         return items
     }()
 
-    // MARK: - Life cycle
+    // MARK: - 生命周期
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        navigationItem.title = "会话".rLocalized();
+        navigationItem.title = "会话".rLocalized()
 
-        reloadSesstionData()
         registerSessionNoti()
+        refreshRelay.accept(())
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        reloadSesstionData()
+        refreshRelay.accept(())
     }
 
     override func makeUI() {
         super.makeUI()
 
-        updateClearButtonVisibility()
-
-        let rightBarButtonItem = UIBarButtonItem(image: R.image.icon_more_add(), style: .done, target: self, action: #selector(showPopMenu))
+        let rightBarButtonItem = UIBarButtonItem(
+            image: R.image.icon_more_add(),
+            style: .done,
+            target: self,
+            action: #selector(showPopMenu)
+        )
         navigationItem.rightBarButtonItem = rightBarButtonItem
 
         setupTableView()
     }
 
-    private func registerSessionNoti() {
-        NotificationCenter.default.addObserver(self, selector: #selector(reloadSesstionData), name: .kNeedRefreshSesstionList, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(reloadSesstionData), name: .kNeedRefreshChatInfoList, object: nil)
+    // MARK: - 响应式绑定
+
+    override func bindViewModel() {
+        let input = FYSesstionListViewModel.Input(
+            refreshTrigger: refreshRelay.asObservable(),
+            readAllTrigger: readAllRelay.asObservable(),
+            deleteChatTrigger: deleteChatRelay.asObservable(),
+            clearBadgeTrigger: clearBadgeRelay.asObservable()
+        )
+
+        let output = viewModel.transform(input: input)
+
+        // 绑定会话数据流
+        output.sessions
+            .drive(onNext: { [weak self] items in
+                guard let self = self else { return }
+                self.dataSource = items
+                self.plainTabView.reloadData()
+            })
+            .disposed(by: rx.disposeBag)
+
+        // 绑定 TabBar 角标
+        output.unreadBadge
+            .drive(tabBarItem.rx.badgeValue)
+            .disposed(by: rx.disposeBag)
+
+        // 绑定全部已读按钮可见性
+        output.isClearButtonVisible
+            .drive(onNext: { [weak self] isVisible in
+                guard let self = self else { return }
+                self.navigationItem.leftBarButtonItem = isVisible ? self.clearBarButtonItem : nil
+            })
+            .disposed(by: rx.disposeBag)
     }
 
-    func setupTableView() {
+    // MARK: - 布局与通知
+
+    private func setupTableView() {
         plainTabView.register(FYConversationCell.self, forCellReuseIdentifier: kSessionsCellReuseIdentifier)
         view.addSubview(plainTabView)
         plainTabView.snp.makeConstraints { (make) in
@@ -79,64 +131,19 @@ class FYSesstionListViewController: FYBaseViewController {
         }
     }
 
+    private func registerSessionNoti() {
+        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .kNeedRefreshSesstionList, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .kNeedRefreshChatInfoList, object: nil)
+    }
+
+    @objc private func handleRefreshNotification() {
+        refreshRelay.accept(())
+    }
+
     @objc func showPopMenu() {
         let popView = FYNavPopuListMenu(dataSource: menuList)
         popView.delegate = self
         popView.show()
-    }
-
-    @objc func readAllAction() {
-        if FYDBQueryHelper.shared.queryFromSesstionsUnReadCount() > 0 {
-            FYDBQueryHelper.shared.clearAllUnreadCounts()
-            reloadSesstionData()
-            MBHUD.showSuccess("已清除全部未读消息数".rLocalized())
-        }
-    }
-
-    @objc private func reloadSesstionData() {
-        dataSource = FYDBQueryHelper.shared.qureyFromLastSesstions()
-        reloadTableView()
-        updateClearButtonVisibility()
-    }
-
-    /// 未读消息为零时彻底移除导航按钮，避免隐藏自定义视图后仍保留空白胶囊占位。
-    private func updateClearButtonVisibility() {
-        let hasUnreadMessages = FYDBQueryHelper.shared.queryFromSesstionsUnReadCount() > 0
-        navigationItem.leftBarButtonItem = hasUnreadMessages ? clearBarButtonItem : nil
-    }
-
-    private func showSessionBadge() {
-        var badgeValue: String? = nil
-        let unReadCount = FYDBQueryHelper.shared.queryFromSesstionsUnReadCount()
-        if unReadCount > 0 {
-            badgeValue = unReadCount > 99 ? "99+" : "\(unReadCount)"
-        }else {
-            badgeValue = nil
-        }
-        self.tabBarItem.badgeValue = badgeValue
-    }
-
-    /// 清空角标
-    private func clearCurrentBadge(_ user: FYMessageChatModel) {
-        if let uid = user.uid, (user.unReadCount ?? 0) > 0 {
-            user.unReadCount = 0
-            FYDBQueryHelper.shared.updateFromChatModel(user, uid: uid)
-            reloadSesstionData()
-        }
-    }
-
-    /// 滚到底部
-    private func scrollToBottom(_ animated: Bool = true) {
-        if dataSource.count >= 1 {
-            plainTabView.scrollToRow(at: IndexPath(row: dataSource.count - 1, section: 0), at: .bottom, animated: animated)}
-    }
-
-    /// 刷新会话列表
-    private func reloadTableView() {
-        DispatchQueue.main.async {
-            self.plainTabView.reloadData()
-            self.showSessionBadge()
-        }
     }
 
     deinit {
@@ -151,15 +158,14 @@ extension FYSesstionListViewController: FYPopListMenuDelegate {
     func menu(_ model: FYCellDataConfig, didSelectRowAt index: Int) {
         if index == 0 || index == 2 {
             UIViewController.currentViewController()?.tabBarController?.selectedIndex = 2
-        }else if index == 1 {
+        } else if index == 1 {
             UIViewController.currentViewController()?.tabBarController?.selectedIndex = 1
-        }else {
+        } else {
             let scanVC = ScanQRCodeViewController()
             navigationController?.pushViewController(scanVC)
         }
     }
 }
-
 
 // MARK: - UITableViewDataSource && Delegate
 
@@ -185,16 +191,15 @@ extension FYSesstionListViewController: UITableViewDataSource, UITableViewDelega
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        if let model = dataSource[safe: indexPath.row] {
-            guard let chatId = model.chatId else { return }
-            let user = FYDBQueryHelper.shared.qureyFromChatId(chatId)
-            guard user.uid != nil else { return }
-            let chatVC = FYChatBaseViewController(chatModel: user)
-            navigationController?.pushViewController(chatVC, animated: true)
-            // clear
-            model.unReadCount = 0
-            clearCurrentBadge(user)
-        }
+        guard let model = dataSource[safe: indexPath.row], let chatId = model.chatId else { return }
+        let user = FYDBQueryHelper.shared.qureyFromChatId(chatId)
+        guard user.uid != nil else { return }
+
+        let chatVC = FYChatBaseViewController(chatModel: user)
+        navigationController?.pushViewController(chatVC, animated: true)
+
+        // 清空当前会话角标
+        clearBadgeRelay.accept(chatId)
     }
 
     func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
@@ -212,22 +217,12 @@ extension FYSesstionListViewController: UITableViewDataSource, UITableViewDelega
     }
 
     /// 删除会话记录
-    func handleDeleteSesstionAtRow(_ row: Int) {
-        if let model = dataSource[safe: row] {
-            dataSource.remove(at: row)
-            plainTabView.deleteRows(at: [IndexPath.init(row: row, section: 0)], with: .left)
-            if let chatId = model.chatId {
-                // 清除记录
-                FYDBQueryHelper.shared.deleteFromMesssageWithId(chatId)
-                // 清除角标
-                let user = FYDBQueryHelper.shared.qureyFromChatId(chatId)
-                clearCurrentBadge(user)
-                reloadSesstionData()
-            }
-        }
+    private func handleDeleteSesstionAtRow(_ row: Int) {
+        guard let model = dataSource[safe: row], let chatId = model.chatId else { return }
+        deleteChatRelay.accept(chatId)
     }
 
-    func pushChatInfo(_ model: FYMessageItem) {
+    private func pushChatInfo(_ model: FYMessageItem) {
         guard let chatId = model.chatId else { return }
         let userModel = FYDBQueryHelper.shared.qureyFromChatId(chatId)
         guard userModel.uid != nil else { return }
@@ -236,4 +231,3 @@ extension FYSesstionListViewController: UITableViewDataSource, UITableViewDelega
         navigationController?.pushViewController(infoVC)
     }
 }
-

@@ -52,7 +52,13 @@ class FY_IMChatUITests: XCTestCase {
         tabBar.buttons["好友"].tap()
 
         let firstContact = app.tables.cells.firstMatch
-        guard firstContact.waitForExistence(timeout: 3) else {
+        if !firstContact.waitForExistence(timeout: 2) {
+            let addButton = app.buttons["添加好友"]
+            if addButton.waitForExistence(timeout: 2) {
+                addButton.tap()
+            }
+        }
+        guard firstContact.waitForExistence(timeout: 5) else {
             XCTFail("缺少可用的好友会话测试数据")
             return
         }
