@@ -7,9 +7,11 @@
 //
 
 import UIKit
-import Reachability
 import SnapKit
 import OSLog
+@_exported import SmartCodable
+
+public typealias SmartCodable = SmartCodableX
 
 // MARK: - 动态屏幕与安全区度量引擎（全面适配 iPhone Duo 折叠/展开双屏与多窗口 Resizable Scene）
 

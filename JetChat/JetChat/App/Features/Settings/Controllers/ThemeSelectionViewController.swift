@@ -25,7 +25,7 @@ class ThemeSelectionViewController: BaseViewController {
 
     private var systemThemeView: FastGridListView!
     private var lightThemeView: FastGridListView!
-    private var drakThemeView: FastGridListView!
+    private var darkThemeView: FastGridListView!
 
     // MARK: - Life Cycle
 
@@ -41,7 +41,7 @@ class ThemeSelectionViewController: BaseViewController {
         systemThemeView?.titleLabel.text = AppStrings.settingsThemeSystem
         systemThemeView?.contentLabel.text = AppStrings.settingsThemeSystemDesc
         lightThemeView?.titleLabel.text = AppStrings.settingsThemeLight
-        drakThemeView?.titleLabel.text = AppStrings.settingsThemeDark
+        darkThemeView?.titleLabel.text = AppStrings.settingsThemeDark
     }
 
     override func makeUI() {
@@ -80,7 +80,7 @@ class ThemeSelectionViewController: BaseViewController {
             make.height.equalTo(50)
         })
 
-        drakThemeView = FastGridListView().config { [weak self] view in
+        darkThemeView = FastGridListView().config { [weak self] view in
             view.isHiddenArrow(isHidden: true)
                 .title(text: AppStrings.settingsThemeDark)
                 .contentState(state: .normal)
@@ -97,7 +97,7 @@ class ThemeSelectionViewController: BaseViewController {
 
         systemThemeView.rightImageView.image = R.image.ic_list_selection()
         lightThemeView.rightImageView.image = R.image.ic_list_selection()
-        drakThemeView.rightImageView.image = R.image.ic_list_selection()
+        darkThemeView.rightImageView.image = R.image.ic_list_selection()
     }
 
     override func bindViewModel() {
@@ -119,6 +119,6 @@ class ThemeSelectionViewController: BaseViewController {
     private func updateSelection(mode: AppThemeMode) {
         systemThemeView?.isHiddenArrow(isHidden: mode != .system)
         lightThemeView?.isHiddenArrow(isHidden: mode != .light)
-        drakThemeView?.isHiddenArrow(isHidden: mode != .dark)
+        darkThemeView?.isHiddenArrow(isHidden: mode != .dark)
     }
 }

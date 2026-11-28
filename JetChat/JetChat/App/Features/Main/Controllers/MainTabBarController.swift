@@ -161,6 +161,17 @@ public final class MainTabBarController: UITabBarController {
         }
     }
 
+    public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #available(iOS 13.0, *) {
+            if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
+                if ThemeCenter.shared.currentTheme == .system {
+                    ThemeCenter.shared.applyTheme(mode: .system)
+                }
+            }
+        }
+    }
+
     // MARK: - ViewControllers & Badge
 
     private func setupViewControllers() {

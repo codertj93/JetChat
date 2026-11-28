@@ -32,6 +32,7 @@ class EditRemarkViewController: BaseViewController {
         let button = UIButton(type: .custom)
         button.setTitle(AppStrings.commonSave, for: .normal)
         button.theme.titleColor(from: themed { $0.mainTextColor11 }, for: .normal)
+        button.setTitleColor(UIColor.systemGray.withAlphaComponent(0.6), for: .disabled)
         button.titleLabel?.font = .PingFangRegular(16)
         button.sizeToFit()
         button.rxTapClosure { [weak self] in
@@ -100,10 +101,13 @@ class EditRemarkViewController: BaseViewController {
             .drive(myTextField.rx.text)
             .disposed(by: rx.disposeBag)
 
-        // 保存按钮可见性与可用性绑定
+        // 保存按钮可用性绑定（不可点击时保持可见并呈现置灰状态，不隐藏文本）
         output.isSaveEnabled
-            .map { !$0 }
-            .drive(saveButton.rx.isHidden)
+            .drive(onNext: { [weak self] isEnabled in
+                guard let self = self else { return }
+                self.saveButton.isEnabled = isEnabled
+                self.saveButton.alpha = isEnabled ? 1.0 : 0.4
+            })
             .disposed(by: rx.disposeBag)
 
         // 保存成功响应

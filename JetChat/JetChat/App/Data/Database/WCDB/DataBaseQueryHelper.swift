@@ -1,5 +1,5 @@
 //
-//  DBQueryHelper.swift
+//  DataBaseQueryHelper.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2019/11/27.
@@ -10,10 +10,10 @@ import UIKit
 import WCDBSwift
 
 /// WCDB 业务辅助查询类，封装聊天、联系人、会话和消息的快捷 SQL 查询与映射逻辑。
-class DBQueryHelper: NSObject {
+class DataBaseQueryHelper: NSObject {
 
     /// 操作单利
-    static let shared = DBQueryHelper.init()
+    static let shared = DataBaseQueryHelper.init()
 
     override init() {
         super.init()

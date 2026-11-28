@@ -77,7 +77,7 @@ final class ContactListViewModel: AppBaseViewModel, AppViewModelType {
         input.refreshTrigger
             .observe(on: ConcurrentDispatchQueueScheduler(qos: .userInitiated))
             .map { () -> [MessageChatModel] in
-                return DBQueryHelper.shared.qureyFromChatsWithType(1)
+                return DataBaseQueryHelper.shared.qureyFromChatsWithType(1)
             }
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] (list) in
@@ -106,7 +106,7 @@ final class ContactListViewModel: AppBaseViewModel, AppViewModelType {
                         chat.isShowName = true
                         chat.chatType = 1 // 单聊
 
-                        DBQueryHelper.shared.insertFromChat(chat)
+                        DataBaseQueryHelper.shared.insertFromChat(chat)
                         return chat
                     }
             }
@@ -128,9 +128,9 @@ final class ContactListViewModel: AppBaseViewModel, AppViewModelType {
                 guard let self = self else { return .empty() }
                 return self.repository.clearAllContacts()
                     .map { () -> [MessageChatModel] in
-                        DBQueryHelper.shared.deleteFromChatsWithType(1)
-                        DBQueryHelper.shared.deleteFromMessagesWithType(1)
-                        NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
+                        DataBaseQueryHelper.shared.deleteFromChatsWithType(1)
+                        DataBaseQueryHelper.shared.deleteFromMessagesWithType(1)
+                        NotificationCenter.default.post(name: .needRefreshSessionList, object: nil)
                         return []
                     }
             }

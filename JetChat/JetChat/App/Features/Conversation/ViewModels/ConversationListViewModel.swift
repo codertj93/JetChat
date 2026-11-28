@@ -102,8 +102,8 @@ final class ConversationListViewModel: AppBaseViewModel, AppViewModelType {
             }
             .map { [weak self] () -> ([MessageItem], String?, Bool) in
                 guard let self = self else { return ([], nil, false) }
-                if DBQueryHelper.shared.queryFromSesstionsUnReadCount() > 0 {
-                    DBQueryHelper.shared.clearAllUnreadCounts()
+                if DataBaseQueryHelper.shared.queryFromSesstionsUnReadCount() > 0 {
+                    DataBaseQueryHelper.shared.clearAllUnreadCounts()
                 }
                 return self.fetchSessionSnapshot()
             }
@@ -124,11 +124,11 @@ final class ConversationListViewModel: AppBaseViewModel, AppViewModelType {
                 return self.repository.deleteConversation(chatId: chatId)
                     .map { [weak self] () -> ([MessageItem], String?, Bool) in
                         guard let self = self else { return ([], nil, false) }
-                        DBQueryHelper.shared.deleteFromMesssageWithId(chatId)
-                        let user = DBQueryHelper.shared.qureyFromChatId(chatId)
+                        DataBaseQueryHelper.shared.deleteFromMesssageWithId(chatId)
+                        let user = DataBaseQueryHelper.shared.qureyFromChatId(chatId)
                         if let uid = user.uid, (user.unReadCount ?? 0) > 0 {
                             user.unReadCount = 0
-                            DBQueryHelper.shared.updateFromChatModel(user, uid: uid)
+                            DataBaseQueryHelper.shared.updateFromChatModel(user, uid: uid)
                         }
                         return self.fetchSessionSnapshot()
                     }
@@ -147,10 +147,10 @@ final class ConversationListViewModel: AppBaseViewModel, AppViewModelType {
             .observe(on: ConcurrentDispatchQueueScheduler(qos: .userInitiated))
             .map { [weak self] (chatId: Int) -> ([MessageItem], String?, Bool) in
                 guard let self = self else { return ([], nil, false) }
-                let user = DBQueryHelper.shared.qureyFromChatId(chatId)
+                let user = DataBaseQueryHelper.shared.qureyFromChatId(chatId)
                 if let uid = user.uid, (user.unReadCount ?? 0) > 0 {
                     user.unReadCount = 0
-                    DBQueryHelper.shared.updateFromChatModel(user, uid: uid)
+                    DataBaseQueryHelper.shared.updateFromChatModel(user, uid: uid)
                 }
                 return self.fetchSessionSnapshot()
             }
@@ -181,8 +181,8 @@ final class ConversationListViewModel: AppBaseViewModel, AppViewModelType {
     // MARK: - Private Helper
 
     private func fetchSessionSnapshot() -> ([MessageItem], String?, Bool) {
-        let items = DBQueryHelper.shared.qureyFromLastSesstions()
-        let unreadCount = DBQueryHelper.shared.queryFromSesstionsUnReadCount()
+        let items = DataBaseQueryHelper.shared.qureyFromLastSesstions()
+        let unreadCount = DataBaseQueryHelper.shared.queryFromSesstionsUnReadCount()
         let badgeValue: String?
         if unreadCount > 0 {
             badgeValue = unreadCount > 99 ? "99+" : "\(unreadCount)"

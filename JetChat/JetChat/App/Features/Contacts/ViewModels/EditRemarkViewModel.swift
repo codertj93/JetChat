@@ -108,16 +108,16 @@ final class EditRemarkViewModel: AppBaseViewModel, AppViewModelType {
 
                 if let model = self.chatModelRelay.value, let uid = model.uid {
                     model.nickName = newNickName
-                    DBQueryHelper.shared.updateFromChatModel(model, uid: uid)
-                    DBQueryHelper.shared.updatePeerMessagesNickName(newNickName, forChatId: uid)
+                    DataBaseQueryHelper.shared.updateFromChatModel(model, uid: uid)
+                    DataBaseQueryHelper.shared.updatePeerMessagesNickName(newNickName, forChatId: uid)
                 }
                 return .just(())
             }
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] in
                 guard let self = self else { return }
-                NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
-                NotificationCenter.default.post(name: .kNeedRefreshChatInfoList, object: nil)
+                NotificationCenter.default.post(name: .needRefreshSessionList, object: nil)
+                NotificationCenter.default.post(name: .needRefreshChatInfoList, object: nil)
                 self.saveSuccessPublish.accept(())
             })
             .disposed(by: disposeBag)

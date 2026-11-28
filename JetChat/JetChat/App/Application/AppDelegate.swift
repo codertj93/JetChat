@@ -7,7 +7,6 @@
 //
 
 import UIKit
-import Reachability
 import WCDBSwift
 
 @UIApplicationMain
@@ -21,8 +20,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
         return delegate
     }
-
-    let reachability = try? Reachability()
 
     var window: UIWindow?
     var pendingWidgetReload: DispatchWorkItem?
@@ -71,7 +68,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private func openWidgetChat(chatId: Int) {
         guard chatId > 0 else { return }
 
-        let chatModel = DBQueryHelper.shared.qureyFromChatId(chatId)
+        let chatModel = DataBaseQueryHelper.shared.qureyFromChatId(chatId)
         guard chatModel.uid != nil else { return }
 
         if let tabbar = AppDelegate.app.window?.rootViewController as? UITabBarController,
@@ -83,11 +80,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             let chatVc = ChatViewController(chatModel: chatModel)
             nav.pushViewController(chatVc, animated: false)
         }
-    }
-
-    deinit {
-        reachability?.stopNotifier()
-        NotificationCenter.default.removeObserver(self, name: .reachabilityChanged, object: reachability)
     }
 }
 

@@ -11,6 +11,10 @@ import UIKit
 /// 图片消息聊天单元格，自适应媒体原图比例并支持点击原位缩放全屏预览。
 class ImageMessageCell: MessageBaseCell {
 
+    override var menuAnchorView: UIView {
+        return pictureView
+    }
+
     private var mediaSize = CGSize(width: 80, height: 120)
 
     // MARK: - var lazy
@@ -42,6 +46,9 @@ class ImageMessageCell: MessageBaseCell {
 
         initSubview()
         setupLabelLongPressGes(cellType: .imageCell)
+        if let longPress = longPressGesture {
+            pictureTap.require(toFail: longPress)
+        }
     }
 
     func initSubview() {
@@ -76,7 +83,7 @@ class ImageMessageCell: MessageBaseCell {
         pictureView.snp.remakeConstraints { (make) in
             make.top.equalTo(nameLabel.snp.bottom).offset(5)
             make.left.equalTo(avatarView.snp.right).offset(5)
-            make.bottom.equalTo(self.contentView).offset(-17)
+            make.bottom.equalTo(self.contentView).offset(-17).priority(.high)
             make.width.equalTo(mediaSize.width)
             make.height.equalTo(mediaSize.height)
         }
@@ -183,7 +190,7 @@ extension ImageMessageCell {
             pictureView.snp.remakeConstraints { (make) in
                 make.top.equalTo(nameLabel)
                 make.right.equalTo(avatarView.snp.left).offset(-5)
-                make.bottom.equalTo(self.contentView).offset(-17)
+                make.bottom.equalTo(self.contentView).offset(-17).priority(.high)
                 make.width.equalTo(mediaSize.width)
                 make.height.equalTo(mediaSize.height)
             }
@@ -213,7 +220,7 @@ extension ImageMessageCell {
             pictureView.snp.remakeConstraints { (make) in
                 make.top.equalTo(nameLabel.snp.bottom).offset(5)
                 make.left.equalTo(avatarView.snp.right).offset(5)
-                make.bottom.equalTo(self.contentView).offset(-17)
+                make.bottom.equalTo(self.contentView).offset(-17).priority(.high)
                 make.width.equalTo(mediaSize.width)
                 make.height.equalTo(mediaSize.height)
             }

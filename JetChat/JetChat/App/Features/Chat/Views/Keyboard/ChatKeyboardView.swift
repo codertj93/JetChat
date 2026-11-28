@@ -214,7 +214,7 @@ final class ChatKeyboardView: UIView {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(keyboardNeedHide(_:)),
-            name: .kChatTextKeyboardNeedHide,
+            name: .chatKeyboardNeedHide,
             object: nil
         )
     }

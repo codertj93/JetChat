@@ -180,7 +180,7 @@ extension ChatGrowingTextView {
     /// 广播输入框内容变更通知（用于更新表情面板发送按钮可用状态）
     func sendChangedNoti() {
         NotificationCenter.default.post(
-            name: .kChatTextKeyboardChanged,
+            name: .chatKeyboardChanged,
             object: getEmotionString(),
             userInfo: nil
         )

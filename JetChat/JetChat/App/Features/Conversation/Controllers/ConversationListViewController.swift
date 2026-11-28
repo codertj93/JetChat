@@ -144,8 +144,8 @@ class ConversationListViewController: BaseViewController {
     }
 
     private func registerSessionNoti() {
-        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .kNeedRefreshSesstionList, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .kNeedRefreshChatInfoList, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .needRefreshSessionList, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .needRefreshChatInfoList, object: nil)
     }
 
     @objc private func handleRefreshNotification() {
@@ -204,7 +204,7 @@ extension ConversationListViewController: UITableViewDataSource, UITableViewDele
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         guard let model = dataSource[safe: indexPath.row], let chatId = model.chatId else { return }
-        let user = DBQueryHelper.shared.qureyFromChatId(chatId)
+        let user = DataBaseQueryHelper.shared.qureyFromChatId(chatId)
         guard user.uid != nil else { return }
 
         let chatVC = ChatViewController(chatModel: user)
@@ -236,7 +236,7 @@ extension ConversationListViewController: UITableViewDataSource, UITableViewDele
 
     private func pushChatInfo(_ model: MessageItem) {
         guard let chatId = model.chatId else { return }
-        let userModel = DBQueryHelper.shared.qureyFromChatId(chatId)
+        let userModel = DataBaseQueryHelper.shared.qureyFromChatId(chatId)
         guard userModel.uid != nil else { return }
         let infoVC = ContactInfoViewController()
         infoVC.chatModel = userModel

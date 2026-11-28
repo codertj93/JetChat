@@ -396,7 +396,18 @@ class ThemeCenter: NSObject {
             updateWindowUserInterfaceStyle(.dark)
         case .system:
             updateWindowUserInterfaceStyle(.unspecified)
-            let systemStyle = kActiveWindow?.traitCollection.userInterfaceStyle ?? .light
+            let systemStyle: UIUserInterfaceStyle = {
+                if #available(iOS 13.0, *) {
+                    if let window = kActiveWindow, window.traitCollection.userInterfaceStyle != .unspecified {
+                        return window.traitCollection.userInterfaceStyle
+                    }
+                    if UITraitCollection.current.userInterfaceStyle != .unspecified {
+                        return UITraitCollection.current.userInterfaceStyle
+                    }
+                    return UIScreen.main.traitCollection.userInterfaceStyle
+                }
+                return .light
+            }()
             themeService.switch(systemStyle == .dark ? .dark : .light)
         }
     }
@@ -408,12 +419,12 @@ class ThemeCenter: NSObject {
         }
     }
 
-    /// 当前已选主题模式
+    /// 当前已选主题模式（默认遵循系统模式）
     var currentTheme: AppThemeMode {
         if let lastTheme = UserDefaults.standard.value(forKey: kThemeSettingUserDefaultKey) as? Int {
-            return AppThemeMode(rawValue: lastTheme) ?? .light
+            return AppThemeMode(rawValue: lastTheme) ?? .system
         } else {
-            return .light
+            return .system
         }
     }
 }

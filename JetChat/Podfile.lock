@@ -4,7 +4,6 @@ PODS:
     - AttributedString/Privacy (= 3.4.2)
   - AttributedString/Privacy (3.4.2)
   - FDFullscreenPopGesture (1.1)
-  - HandyJSON (5.0.2)
   - IGListDiffKit (4.0.0)
   - IGListKit (4.0.0):
     - IGListDiffKit (= 4.0.0)
@@ -32,13 +31,15 @@ PODS:
   - R.swift (6.1.0):
     - R.swift.Library (~> 5.3.0)
   - R.swift.Library (5.3.0)
-  - ReachabilitySwift (5.2.4)
   - RxCocoa (6.9.0):
     - RxRelay (= 6.9.0)
     - RxSwift (= 6.9.0)
   - RxRelay (6.9.0):
     - RxSwift (= 6.9.0)
   - RxSwift (6.9.0)
+  - SmartCodable (6.0.8):
+    - SmartCodable/Core (= 6.0.8)
+  - SmartCodable/Core (6.0.8)
   - SnapKit (5.7.1)
   - SQLiteRepairKit (1.2.2):
     - WCDBOptimizedSQLCipher (~> 1.2.0)
@@ -81,7 +82,6 @@ PODS:
 DEPENDENCIES:
   - AttributedString
   - FDFullscreenPopGesture
-  - HandyJSON
   - IGListKit
   - IQKeyboardManagerSwift
   - JXPhotoBrowser
@@ -94,9 +94,9 @@ DEPENDENCIES:
   - "NSObject+Rx"
   - R.swift (from `./LocalPods/R.swift`)
   - R.swift.Library (from `./LocalPods/R.swift.Library`)
-  - ReachabilitySwift
   - RxCocoa
   - RxSwift
+  - SmartCodable
   - SnapKit
   - SwiftDate
   - SwifterSwift
@@ -110,7 +110,6 @@ SPEC REPOS:
     - Alamofire
     - AttributedString
     - FDFullscreenPopGesture
-    - HandyJSON
     - IGListDiffKit
     - IGListKit
     - IQKeyboardManagerSwift
@@ -122,10 +121,10 @@ SPEC REPOS:
     - MJRefresh
     - Moya
     - "NSObject+Rx"
-    - ReachabilitySwift
     - RxCocoa
     - RxRelay
     - RxSwift
+    - SmartCodable
     - SnapKit
     - SQLiteRepairKit
     - SwiftDate
@@ -146,7 +145,6 @@ SPEC CHECKSUMS:
   Alamofire: c5f37d8f438dc1d7fd3ff767f2f80fd01ca381d7
   AttributedString: 48343fcecea107c89319e09436b6d19e90e69981
   FDFullscreenPopGesture: a8a620179e3d9c40e8e00256dcee1c1a27c6d0f0
-  HandyJSON: 9e4e236f5d2dbefad5155a77417bbea438201c03
   IGListDiffKit: 665d6cf43ce726e676013db9c7d6c4294259b6b2
   IGListKit: fd5a5d21935298f5849fa49d426843cff97b77c7
   IQKeyboardManagerSwift: 12d89768845bb77b55cc092ecc2b1f9370f06b76
@@ -160,10 +158,10 @@ SPEC CHECKSUMS:
   "NSObject+Rx": 61cf1f7306a73dcef8b36649198af0813ec18dfd
   R.swift: 81cc541c948fa4fbce62e7a1b102a4bcb65949e9
   R.swift.Library: 5828448cff2c500a065b032fdadf622f5205fdf7
-  ReachabilitySwift: 32793e867593cfc1177f5d16491e3a197d2fccda
   RxCocoa: ac16414696ae706516be3e1ab00fcce5bdc9be8a
   RxRelay: 6b0c930e5cef57d5fe2032571e5e65b78e3cbdb1
   RxSwift: 31649ace6aceeb422e16ff71c60804f9c3281ed9
+  SmartCodable: db7f9dc94eb9022ede18adf5052772432c5286c7
   SnapKit: d612e99e678a2d3b95bf60b0705ed0a35c03484a
   SQLiteRepairKit: 35aaae5a8838adb85f5b1eb4d796055be6060a4b
   SwiftDate: 72d28954e8e1c6c1c0f917ccc8005e4f83c7d4b2
@@ -174,6 +172,6 @@ SPEC CHECKSUMS:
   WCDBOptimizedSQLCipher: baf44493b0c7a3d49e97bc5b64a3856f6428ddd1
   ZLPhotoBrowser: 3ab257069177bb68f37c5283f5bcec8efa7dd7f9
 
-PODFILE CHECKSUM: 688b13772b0d5a1424c7df1a3b813e337015d5d1
+PODFILE CHECKSUM: 56790c6adb862f79f92774b174620db0c10935e0
 
 COCOAPODS: 1.17.0

@@ -292,9 +292,12 @@ fileprivate extension MomentLabel {
 
         let matches = MomentLabelRegex.getMatches(type: type, from: textString, range: range)
         for match in matches {
-            let range = NSRange(location: match.range.location + type.startIndex, length: match.range.length + type.tenderLength - type.startIndex)
+            let start = match.range.location + type.startIndex
+            let len = match.range.length + type.tenderLength - type.startIndex
+            guard start >= 0, len > 0, start + len <= nsstring.length else { continue }
+            let range = NSRange(location: start, length: len)
             let word = nsstring.substring(with: range)
-            guard word.count > 0 else { continue }
+            guard !word.isEmpty else { continue }
             elementTupleArr.append((range, MomentLabelElement.creat(with: type, text: word), type))
         }
         return elementTupleArr

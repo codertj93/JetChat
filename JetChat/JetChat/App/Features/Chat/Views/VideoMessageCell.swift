@@ -11,6 +11,10 @@ import UIKit
 /// 视频消息聊天单元格，展示视频封面缩略图、播放时长、播放三角图标并支持调用播放器。
 class VideoMessageCell: MessageBaseCell {
 
+    override var menuAnchorView: UIView {
+        return videoImageView
+    }
+
     private var mediaSize = CGSize(width: 100, height: 145)
 
     // MARK: - var lazy
@@ -48,6 +52,9 @@ class VideoMessageCell: MessageBaseCell {
 
         initSubview()
         setupLabelLongPressGes(cellType: .viodeCell)
+        if let longPress = longPressGesture {
+            videoTap.require(toFail: longPress)
+        }
     }
 
     func initSubview() {
@@ -82,7 +89,7 @@ class VideoMessageCell: MessageBaseCell {
         videoImageView.snp.remakeConstraints { (make) in
             make.top.equalTo(nameLabel.snp.bottom).offset(5)
             make.left.equalTo(avatarView.snp.right).offset(5)
-            make.bottom.equalTo(self.contentView).offset(-17)
+            make.bottom.equalTo(self.contentView).offset(-17).priority(.high)
             make.width.equalTo(mediaSize.width)
             make.height.equalTo(mediaSize.height)
         }
@@ -117,7 +124,7 @@ class VideoMessageCell: MessageBaseCell {
         }
 
         let availableWidth = contentView.bounds.width > 0 ? contentView.bounds.width : kScreenW
-        mediaSize = MediaLayout.displaySize(imageURL: model?.image, availableWidth: availableWidth)
+        mediaSize = MediaLayout.displaySize(imageURL: model?.image, videoURL: model?.video, availableWidth: availableWidth)
 
         if let imageURL = model?.image {
             videoImageView.setImageWithURL(imageURL) { [weak self] result in
@@ -128,7 +135,7 @@ class VideoMessageCell: MessageBaseCell {
                     let actualRatio = image.size.width / image.size.height
                     MediaLayout.updateAspectRatio(for: imageURL, ratio: actualRatio)
                     let currentAvailableWidth = self.contentView.bounds.width > 0 ? self.contentView.bounds.width : kScreenW
-                    let updatedSize = MediaLayout.displaySize(imageURL: imageURL, availableWidth: currentAvailableWidth)
+                    let updatedSize = MediaLayout.displaySize(imageURL: imageURL, videoURL: self.model?.video, availableWidth: currentAvailableWidth)
                     if abs(updatedSize.width - self.mediaSize.width) > 2 || abs(updatedSize.height - self.mediaSize.height) > 2 {
                         self.mediaSize = updatedSize
                         if let sendType = self.model?.sendType {
@@ -195,7 +202,7 @@ extension VideoMessageCell {
             videoImageView.snp.remakeConstraints { (make) in
                 make.top.equalTo(nameLabel)
                 make.right.equalTo(avatarView.snp.left).offset(-5)
-                make.bottom.equalTo(self.contentView).offset(-17)
+                make.bottom.equalTo(self.contentView).offset(-17).priority(.high)
                 make.width.equalTo(mediaSize.width)
                 make.height.equalTo(mediaSize.height)
             }
@@ -224,7 +231,7 @@ extension VideoMessageCell {
             videoImageView.snp.remakeConstraints { (make) in
                 make.top.equalTo(nameLabel.snp.bottom).offset(5)
                 make.left.equalTo(avatarView.snp.right).offset(5)
-                make.bottom.equalTo(self.contentView).offset(-17)
+                make.bottom.equalTo(self.contentView).offset(-17).priority(.high)
                 make.width.equalTo(mediaSize.width)
                 make.height.equalTo(mediaSize.height)
             }

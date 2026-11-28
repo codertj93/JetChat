@@ -7,11 +7,11 @@
 //
 
 import UIKit
-import HandyJSON
+import SmartCodable
 import IGListDiffKit
 
 /// 朋友圈单条动态数据模型，整合发布者信息、多图列表、点赞人员与评论集合。
-class MomentInfo: HandyJSON {
+class MomentInfo: SmartCodable {
 
     var id: Int = 0
     var avatar: String = ""
@@ -53,6 +53,10 @@ class MomentInfo: HandyJSON {
     private var cachedTextNeedsExpansion = false
     private var cachedTextHeight: CGFloat?
     private var cachedContentHeight: CGFloat?
+
+    enum CodingKeys: String, CodingKey {
+        case id, avatar, userName, content, location, publicTime, limage, userInfo, comments, isTextExpend
+    }
 
     required init() { }
 }

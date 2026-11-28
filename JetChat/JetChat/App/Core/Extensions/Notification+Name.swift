@@ -13,24 +13,16 @@ import Foundation
 extension NSNotification.Name {
 
     /// 主题更改通知
-    public static let themeDidChange = Notification.Name("kThemeDidChanged")
-    public static let kThemeDidChanged = themeDidChange
-
-    /// 网络状态监听通知
-    public static let reachabilityDidChange = Notification.Name("ReachabilityChangedNotification")
-    public static let kReachabilityChanged = reachabilityDidChange
+    public static let themeDidChange = Notification.Name("themeDidChangeNotification")
 
     /// 刷新消息列表通知
-    public static let needRefreshSessionList = Notification.Name("kNeedRefreshSesstionList")
-    public static let kNeedRefreshSesstionList = needRefreshSessionList
+    public static let needRefreshSessionList = Notification.Name("needRefreshSessionListNotification")
 
-    /// 刷新群聊信息列表通知
-    public static let needRefreshChatInfoList = Notification.Name("kNeedRefreshChatInfoList")
-    public static let kNeedRefreshChatInfoList = needRefreshChatInfoList
+    /// 刷新群聊/好友信息列表通知
+    public static let needRefreshChatInfoList = Notification.Name("needRefreshChatInfoListNotification")
 
-    /// 系统主题模式改变通知
-    public static let traitCollectionDidChange = Notification.Name("kTraitCollectionDidChange")
-    public static let kTraitCollectionDidChange = traitCollectionDidChange
+    /// 系统主题外观模式改变通知
+    public static let traitCollectionDidChange = Notification.Name("traitCollectionDidChangeNotification")
 }
 
 // MARK: - NotificationCenter 便捷扩展

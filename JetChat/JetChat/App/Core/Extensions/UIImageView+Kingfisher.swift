@@ -143,7 +143,9 @@ extension UIImageView {
                 width: maxPixelSize,
                 height: maxPixelSize
             ))),
+            .scaleFactor(UIScreen.main.scale),
             .cacheOriginalImage,
+            .backgroundDecode,
             .transition(.fade(0.15))
         ]
     }

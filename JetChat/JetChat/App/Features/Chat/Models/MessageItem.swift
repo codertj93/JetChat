@@ -68,4 +68,13 @@ final class MessageItem: MessageBaseModel, TableCodable {
             ]
         }
     }
+
+    /// 转换为字典（供小组件或 UserDefaults 存储）
+    func toDictionary() -> [String: Any]? {
+        guard let data = try? JSONEncoder().encode(self),
+              let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        return dict
+    }
 }

@@ -153,8 +153,6 @@ class ChatViewController: BaseViewController {
         registerChatCell()
         view.addSubview(plainTabView)
         view.addSubview(keyboardView)
-
-        viewModel?.tableView = plainTabView
     }
 
     override func viewDidLayoutSubviews() {
@@ -180,7 +178,7 @@ class ChatViewController: BaseViewController {
 
     @objc private func handleTableTapGesture(_ tap: UITapGestureRecognizer) {
         if isBecome {
-            NotificationCenter.default.post(name: .kChatTextKeyboardNeedHide, object: nil)
+            NotificationCenter.default.post(name: .chatKeyboardNeedHide, object: nil)
         }
     }
 
@@ -190,19 +188,13 @@ class ChatViewController: BaseViewController {
         super.bindViewModel()
 
         let refresh = Observable.of(Observable.never(), loadingTrigger).merge()
-        let input = MessageViewModel.Input(makeMessage: refresh, makeBrowser: refresh)
+        let input = MessageViewModel.Input(makeMessage: refresh)
         let output = viewModel?.transform(input: input)
 
-        output?.message.asDriver(onErrorJustReturn: MessageItem())
+        output?.message
             .drive(onNext: { [weak self] msgItem in
                 guard let self = self, msgItem.msgType != nil else { return }
                 self.reloadChatData(msgItem)
-            }).disposed(by: rx.disposeBag)
-
-        output?.browser.asDriver(onErrorJustReturn: [])
-            .drive(onNext: { [weak self] objects in
-                guard let self = self, !objects.isEmpty else { return }
-                self.browserWithData(objects, index: self.viewModel?.imageIndex.value ?? 0)
             }).disposed(by: rx.disposeBag)
 
         if isForward, let messageItem = forwardData {
@@ -231,7 +223,7 @@ class ChatViewController: BaseViewController {
     }
 
     private func saveWidgetData(item: MessageItem) {
-        if let object = item.toJSON() {
+        if let object = item.toDictionary() {
             UserDefaultManager.saveWidgetObject(object)
         }
         AppDelegate.app.reloadWidgetData()
@@ -260,9 +252,9 @@ class ChatViewController: BaseViewController {
             confirmBlock: { [weak self] in
                 guard let self = self, let uid = self.chatModel?.uid else { return }
                 self.stopChatTimer()
-                DBQueryHelper.shared.deleteFromChatWithId(uid)
-                DBQueryHelper.shared.deleteFromMesssageWithId(uid)
-                NotificationCenter.default.post(name: .kNeedRefreshChatInfoList, object: nil)
+                DataBaseQueryHelper.shared.deleteFromChatWithId(uid)
+                DataBaseQueryHelper.shared.deleteFromMesssageWithId(uid)
+                NotificationCenter.default.post(name: .needRefreshChatInfoList, object: nil)
 
                 let message = String(format: "你已退出%@群聊", self.chatModel?.name ?? "")
                 MBConfiguredHUD.showMessage(message)
@@ -312,7 +304,6 @@ extension ChatViewController: ChatKeyboardViewDelegate {
     }
 
     private func makeChatMessage(_ type: ChatDataType, content: String = "", pickedImageURL: String? = nil) {
-        viewModel?.browserType.accept(.none)
         viewModel?.pickedImageURL.accept(pickedImageURL)
         viewModel?.messageType.accept(type)
         if type == .text {
@@ -324,7 +315,6 @@ extension ChatViewController: ChatKeyboardViewDelegate {
 
     /// 模拟群组聊天自动发送消息
     @objc private func makeGroupAutoSend() {
-        viewModel?.browserType.accept(.none)
         viewModel?.messageType.accept(.autoSend)
         loadingTrigger.onNext(())
     }
@@ -333,7 +323,6 @@ extension ChatViewController: ChatKeyboardViewDelegate {
         isSended = true
         let insertionIndex = dataSource.count
         dataSource.append(msgItem)
-        viewModel?.dataSource.accept(dataSource)
 
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
@@ -393,7 +382,7 @@ extension ChatViewController {
 
     func beginCacheMessage(_ object: MessageItem) {
         guard let chat = chatModel, let uid = chat.uid else {
-            DBQueryHelper.shared.insertFromMessage(object)
+            DataBaseQueryHelper.shared.insertFromMessage(object)
             return
         }
 
@@ -409,8 +398,8 @@ extension ChatViewController {
         chatSnapshot.nickName = chat.nickName
 
         DispatchQueue.global(qos: .utility).async {
-            DBQueryHelper.shared.insertFromMessage(object)
-            DBQueryHelper.shared.updateFromChatModel(chatSnapshot, uid: uid)
+            DataBaseQueryHelper.shared.insertFromMessage(object)
+            DataBaseQueryHelper.shared.updateFromChatModel(chatSnapshot, uid: uid)
         }
     }
 
@@ -421,11 +410,10 @@ extension ChatViewController {
         }
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let messages = DBQueryHelper.shared.qureyFromMessagesWithChatId(chatId)
+            let messages = DataBaseQueryHelper.shared.qureyFromMessagesWithChatId(chatId)
             DispatchQueue.main.async {
                 guard let self = self, self.chatModel?.uid == chatId else { return }
                 self.dataSource = messages
-                self.viewModel?.dataSource.accept(messages)
                 self.plainTabView.reloadData()
                 if toBottom {
                     self.scrollToBottom(false)
@@ -508,12 +496,11 @@ extension ChatViewController: MessageBaseCellDelegate {
         case .delete:
             if let indexPath = plainTabView.indexPath(for: cell) {
                 dataSource.remove(at: indexPath.row)
-                viewModel?.dataSource.accept(dataSource)
                 if let messageId = model.messageId {
-                    DBQueryHelper.shared.deleteFromMessageId(messageId)
+                    DataBaseQueryHelper.shared.deleteFromMessageId(messageId)
                 }
                 plainTabView.deleteRows(at: [indexPath], with: .fade)
-                NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
+                NotificationCenter.default.post(name: .needRefreshSessionList, object: nil)
             }
         case .copy:
             if let message = model.message, !message.isEmpty {
@@ -526,7 +513,7 @@ extension ChatViewController: MessageBaseCellDelegate {
 
     func cell(_ cell: MessageBaseCell, didTapAvatarAt model: MessageItem) {
         guard model.sendType != 0, let chatId = model.chatId else { return }
-        let userModel = DBQueryHelper.shared.qureyFromChatId(chatId)
+        let userModel = DataBaseQueryHelper.shared.qureyFromChatId(chatId)
         let infoVC = ContactInfoViewController()
         infoVC.chatModel = userModel
         navigationController?.pushViewController(infoVC)
@@ -576,12 +563,22 @@ extension ChatViewController: MessageBaseCellDelegate {
         let mediaItems = videoMessages.map { item in
             MediaBrowseItem(
                 isVideo: true,
-                mediaURL: item.video?.URLValue,
+                mediaURL: MediaLayout.resolveVideoURL(item.video),
                 coverURL: item.image?.URLValue,
                 sourceView: nil
             )
         }
-        PhotoBrowserManager.shared.present(items: mediaItems, initialIndex: clickedIndex, from: self)
+        PhotoBrowserManager.shared.present(items: mediaItems, initialIndex: clickedIndex, from: self) { [weak self] pageIdx in
+            guard let self = self, let targetMsg = videoMessages[safe: pageIdx] else { return nil }
+            if let rowIndex = self.dataSource.firstIndex(where: {
+                if let targetId = targetMsg.messageId, let id = $0.messageId { return id == targetId }
+                return $0.video == targetMsg.video && $0.date == targetMsg.date
+            }),
+               let videoCell = self.plainTabView.cellForRow(at: IndexPath(row: rowIndex, section: 0)) as? VideoMessageCell {
+                return videoCell.videoImageView
+            }
+            return nil
+        }
     }
 
     /// 跳转消息转发列表
@@ -601,24 +598,7 @@ extension ChatViewController: UITableViewDelegate, UIScrollViewDelegate {
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         isSended = false
         if isBecome {
-            NotificationCenter.default.post(name: .kChatTextKeyboardNeedHide, object: nil)
+            NotificationCenter.default.post(name: .chatKeyboardNeedHide, object: nil)
         }
-    }
-}
-
-// MARK: - Pure Swift JXPhotoBrowser Media Presentation
-
-extension ChatViewController {
-
-    func browserWithData(_ dataSource: [AnyObject]?, index: Int = 0) {
-        guard let mediaItems = dataSource as? [MediaBrowseItem], !mediaItems.isEmpty else { return }
-        let targetIndex: Int
-        if let mapped = viewModel?.browserIndexs.value[index] {
-            targetIndex = mapped
-        } else {
-            targetIndex = max(0, min(index, mediaItems.count - 1))
-        }
-        let safeIndex = max(0, min(targetIndex, mediaItems.count - 1))
-        PhotoBrowserManager.shared.present(items: mediaItems, initialIndex: safeIndex, from: self)
     }
 }

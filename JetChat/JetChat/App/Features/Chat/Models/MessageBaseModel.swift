@@ -8,10 +8,11 @@
 
 import UIKit
 import WCDBSwift
-import HandyJSON
 
-/// 聊天基础数据模型基类，提供统一的 JSON 序列化与反序列化支撑。
-class MessageBaseModel: NSObject, HandyJSON {
+/// 聊天基础数据模型基类，提供统一的序列化与反序列化支撑。
+class MessageBaseModel: NSObject {
 
-    required override init() { }
+    required override init() {
+        super.init()
+    }
 }

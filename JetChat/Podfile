@@ -17,9 +17,8 @@ target 'JetChat' do
   pod 'Kingfisher'               # 纯 Swift 网络图片异步下载与多级缓存框架
   pod 'WCDB.swift'               # 微信开源的高性能 SQLite 本地数据库 ORM 缓存框架
   pod 'SwiftyJSON'               # 安全的 JSON 数据读取与解析库
-  pod 'HandyJSON'                # Swift 对象与 JSON 字典序列化反射转换库
+  pod 'SmartCodable'             # 强大而灵活的 Swift 现代数据解析与映射库
   pod 'Moya/RxSwift'             # 基于 Alamofire 封装的响应式网络抽象层
-  pod 'ReachabilitySwift'        # 纯 Swift 网络连接状态实时监听库
   pod 'Localize-Swift'           # 应用内多语言国际化动态热切换框架
   pod 'SwifterSwift'             # Swift 标准库与 UIKit 常用高效扩展集合
   pod 'SwiftDate'                # 日期与时区计算格式化工具库

@@ -225,7 +225,7 @@ final class ChatEmojiListView: UIView {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(contentDidChanged(_:)),
-            name: .kChatTextKeyboardChanged,
+            name: .chatKeyboardChanged,
             object: nil
         )
     }

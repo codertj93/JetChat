@@ -123,7 +123,7 @@ class GroupListViewController: BaseViewController {
     // MARK: - 通知管理
 
     private func registerGroupNoti() {
-        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .kNeedRefreshChatInfoList, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .needRefreshChatInfoList, object: nil)
     }
 
     @objc private func handleRefreshNotification() {
@@ -178,7 +178,7 @@ extension GroupListViewController: UITableViewDataSource, UITableViewDelegate {
             cell.model = model
             cell.didAvatarCallClosure = { [weak self] groupModel in
                 guard let self = self, let uid = groupModel.uid else { return }
-                let userModel = DBQueryHelper.shared.qureyFromChatId(uid)
+                let userModel = DataBaseQueryHelper.shared.qureyFromChatId(uid)
                 let infoVC = ContactInfoViewController()
                 infoVC.chatModel = userModel
                 self.navigationController?.pushViewController(infoVC)
@@ -200,9 +200,9 @@ extension GroupListViewController: UITableViewDataSource, UITableViewDelegate {
                     self.dataSource.remove(at: indexPath.row)
                     self.plainTabView.deleteRows(at: [indexPath], with: .left)
                     if let uid = model.uid {
-                        DBQueryHelper.shared.deleteFromChatWithId(uid)
-                        DBQueryHelper.shared.deleteFromMesssageWithId(uid)
-                        NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
+                        DataBaseQueryHelper.shared.deleteFromChatWithId(uid)
+                        DataBaseQueryHelper.shared.deleteFromMesssageWithId(uid)
+                        NotificationCenter.default.post(name: .needRefreshSessionList, object: nil)
                     }
                     self.refreshRelay.accept(())
                 },
@@ -217,7 +217,7 @@ extension GroupListViewController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         guard let model = dataSource[safe: indexPath.row], let uid = model.uid else { return }
-        let chatModel = DBQueryHelper.shared.qureyFromChatId(uid)
+        let chatModel = DataBaseQueryHelper.shared.qureyFromChatId(uid)
         guard chatModel.uid != nil else { return }
         let chatVC = ChatViewController(chatModel: chatModel)
         navigationController?.pushViewController(chatVC, animated: true)
@@ -225,8 +225,8 @@ extension GroupListViewController: UITableViewDataSource, UITableViewDelegate {
         // 清除角标
         if (chatModel.unReadCount ?? 0) > 0 {
             chatModel.unReadCount = 0
-            DBQueryHelper.shared.updateFromChatModel(chatModel, uid: uid)
-            NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
+            DataBaseQueryHelper.shared.updateFromChatModel(chatModel, uid: uid)
+            NotificationCenter.default.post(name: .needRefreshSessionList, object: nil)
         }
     }
 

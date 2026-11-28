@@ -53,7 +53,7 @@ final class GroupListViewModel: BaseViewModel, ViewModelType {
         input.refreshTrigger
             .observe(on: ConcurrentDispatchQueueScheduler(qos: .userInitiated))
             .map { () -> [MessageChatModel] in
-                return DBQueryHelper.shared.qureyFromChatsWithType(2)
+                return DataBaseQueryHelper.shared.qureyFromChatsWithType(2)
             }
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] (list) in
@@ -79,7 +79,7 @@ final class GroupListViewModel: BaseViewModel, ViewModelType {
                 chat.isShowName = true
                 chat.chatType = 2 // 群聊
 
-                DBQueryHelper.shared.insertFromChat(chat)
+                DataBaseQueryHelper.shared.insertFromChat(chat)
                 return chat
             }
             .observe(on: MainScheduler.instance)
@@ -97,9 +97,9 @@ final class GroupListViewModel: BaseViewModel, ViewModelType {
         input.deleteAllGroupsTrigger
             .observe(on: ConcurrentDispatchQueueScheduler(qos: .userInitiated))
             .map { () -> [MessageChatModel] in
-                DBQueryHelper.shared.deleteFromChatsWithType(2)
-                DBQueryHelper.shared.deleteFromMessagesWithType(2)
-                NotificationCenter.default.post(name: .kNeedRefreshSesstionList, object: nil)
+                DataBaseQueryHelper.shared.deleteFromChatsWithType(2)
+                DataBaseQueryHelper.shared.deleteFromMessagesWithType(2)
+                NotificationCenter.default.post(name: .needRefreshSessionList, object: nil)
                 return []
             }
             .observe(on: MainScheduler.instance)

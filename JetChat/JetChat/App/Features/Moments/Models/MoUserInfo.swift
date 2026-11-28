@@ -7,11 +7,11 @@
 //
 
 import UIKit
-import HandyJSON
+import SmartCodable
 import IGListDiffKit
 
 /// 朋友圈用户信息模型，包含用户 ID、头像 URL、背景大图与昵称。
-class MoUserInfo: HandyJSON {
+class MoUserInfo: SmartCodable {
 
     /// 用户个人id
     var user_id: Int = 0

@@ -93,7 +93,7 @@ final class MessageForwardViewModel: BaseViewModel, ViewModelType {
                 }
 
                 // 写入数据库（DBQueryHelper 内部会自动同步更新 sessionTable 快照）
-                DBQueryHelper.shared.insertFromMessage(msgItem)
+                DataBaseQueryHelper.shared.insertFromMessage(msgItem)
             }
             .observe(on: MainScheduler.instance)
             .subscribe(onNext: { [weak self] in
@@ -117,9 +117,9 @@ final class MessageForwardViewModel: BaseViewModel, ViewModelType {
     private func loadTargets(for style: ForwardStyle) -> [MessageChatModel] {
         switch style {
         case .friend:
-            return DBQueryHelper.shared.qureyFromChatsWithType(1)
+            return DataBaseQueryHelper.shared.qureyFromChatsWithType(1)
         case .grouped:
-            return DBQueryHelper.shared.qureyFromChatsWithType(2)
+            return DataBaseQueryHelper.shared.qureyFromChatsWithType(2)
         }
     }
 }

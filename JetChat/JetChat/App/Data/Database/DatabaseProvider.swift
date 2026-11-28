@@ -37,8 +37,12 @@ public final class DatabaseProvider {
             try database.create(table: Self.chatTable, of: MessageChatModel.self)
             try database.create(table: Self.messageTable, of: MessageItem.self)
             try database.create(table: Self.sessionTable, of: MessageItem.self)
+            // 建立高频外键索引，将会话消息全表扫描 (O(N)) 优化为 B-Tree 索引检索 (O(log N))
+            try database.create(index: "idx_message_chatId", with: [MessageItem.Properties.chatId], forTable: Self.messageTable)
+            try database.create(index: "idx_session_chatId", with: [MessageItem.Properties.chatId], forTable: Self.sessionTable)
+            try database.create(index: "idx_chat_uid", with: [MessageChatModel.Properties.uid], forTable: Self.chatTable)
         } catch {
-            AppLogger.database.error("建表失败：\(error.localizedDescription)")
+            AppLogger.database.error("建表或建索引失败：\(error.localizedDescription)")
         }
     }
 

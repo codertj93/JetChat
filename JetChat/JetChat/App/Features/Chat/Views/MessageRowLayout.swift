@@ -37,12 +37,31 @@ enum MessageRowLayout {
             let height = calculateTextRowHeight(for: message, availableWidth: safeWidth)
             heightCache.setObject(NSNumber(value: Double(height)), forKey: cacheKey)
             return height
-        case 2, 3:
+        case 2:
+            let cacheKey = mediaCacheKey(for: message, availableWidth: safeWidth)
+            if let cachedHeight = heightCache.object(forKey: cacheKey) {
+                return CGFloat(cachedHeight.doubleValue)
+            }
             let mediaSize = MediaLayout.displaySize(
                 imageURL: message.image,
                 availableWidth: safeWidth
             )
-            return MediaLayout.rowHeight(mediaHeight: mediaSize.height, sendType: message.sendType)
+            let height = MediaLayout.rowHeight(mediaHeight: mediaSize.height, sendType: message.sendType)
+            heightCache.setObject(NSNumber(value: Double(height)), forKey: cacheKey)
+            return height
+        case 3:
+            let cacheKey = mediaCacheKey(for: message, availableWidth: safeWidth)
+            if let cachedHeight = heightCache.object(forKey: cacheKey) {
+                return CGFloat(cachedHeight.doubleValue)
+            }
+            let mediaSize = MediaLayout.displaySize(
+                imageURL: message.image,
+                videoURL: message.video,
+                availableWidth: safeWidth
+            )
+            let height = MediaLayout.rowHeight(mediaHeight: mediaSize.height, sendType: message.sendType)
+            heightCache.setObject(NSNumber(value: Double(height)), forKey: cacheKey)
+            return height
         default:
             return 0.01
         }
@@ -92,5 +111,19 @@ enum MessageRowLayout {
             String(message.message?.hashValue ?? 0)
         ].joined(separator: "|")
         return "\(fingerprint)|\(widthBucket)" as NSString
+    }
+
+    private static func mediaCacheKey(for message: MessageItem, availableWidth: CGFloat) -> NSString {
+        let widthBucket = Int((availableWidth * 2).rounded())
+        let messageIdentity = message.messageId.map(String.init) ?? "pending"
+        let mediaResource = message.video ?? message.image ?? ""
+        let fingerprint = [
+            messageIdentity,
+            String(message.chatId ?? 0),
+            String(message.sendType ?? -1),
+            String(message.msgType ?? -1),
+            String(mediaResource.hashValue)
+        ].joined(separator: "|")
+        return "media|\(fingerprint)|\(widthBucket)" as NSString
     }
 }

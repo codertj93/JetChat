@@ -120,7 +120,7 @@ class MessageBaseCell: UITableViewCell {
         contentView.addSubview(bubbleView)
         contentView.addSubview(nameLabel)
         contentView.addSubview(activityIndicatorView)
-        addInteraction(editMenuInteraction)
+        contentView.addInteraction(editMenuInteraction)
     }
 
     /// 提供子类调用
@@ -146,41 +146,60 @@ class MessageBaseCell: UITableViewCell {
         }
     }
 
+    /// 气泡菜单弹出的锚点视图，子类可按需返回气泡或媒体视图
+    open var menuAnchorView: UIView {
+        return bubbleView
+    }
+
+    /// 长按手势识别器，子类可用于建立手势互斥依赖
+    open private(set) var longPressGesture: UILongPressGestureRecognizer?
+
     /// 提供子类调用
     /// - Parameter cellType: cell类型
     open func setupLabelLongPressGes(cellType: RootCellType) {
         allowsCopyInMenu = cellType == .textCell
+        if let existing = longPressGesture {
+            contentView.removeGestureRecognizer(existing)
+        }
         let longPressGes = UILongPressGestureRecognizer(
             target: self,
             action: #selector(handleLongPress(_:))
         )
 
-        longPressGes.minimumPressDuration = 1
-        //longPressGes.numberOfTapsRequired = 1
+        longPressGes.minimumPressDuration = 0.5
         longPressGes.numberOfTouchesRequired = 1
-        // 长按有效移动范围（从点击开始，长按移动的允许范围 单位 px
         longPressGes.allowableMovement = 15
+        longPressGes.delegate = self
 
-        self.addGestureRecognizer(longPressGes)
+        contentView.addGestureRecognizer(longPressGes)
+        self.longPressGesture = longPressGes
     }
 
     @objc private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
         guard gesture.state == .began else {
             return
         }
+        let pointInContent = gesture.location(in: contentView)
+        let anchor = menuAnchorView
+        let anchorFrameInContent = anchor.convert(anchor.bounds, to: contentView)
+        let touchTargetFrame = anchorFrameInContent.insetBy(dx: -10, dy: -10)
+        guard touchTargetFrame.contains(pointInContent) else {
+            return
+        }
         let configuration = UIEditMenuConfiguration(
             identifier: nil,
-            sourcePoint: gesture.location(in: self)
+            sourcePoint: pointInContent
         )
+        // 判断气泡在屏幕中的垂直空间，显式设置箭头方向，防止系统自动省略指向箭头
+        let anchorRectInWindow = anchor.convert(anchor.bounds, to: nil)
+        let isNearScreenTop = anchorRectInWindow.minY < 160
+        configuration.preferredArrowDirection = isNearScreenTop ? .up : .down
+
         editMenuInteraction.presentEditMenu(with: configuration)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        editMenuInteraction.dismissMenu()
     }
 
     // MARK: - Action
@@ -208,6 +227,28 @@ class MessageBaseCell: UITableViewCell {
     }
 
 
+    override func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        // 点击手势与长按手势严格互斥，防止长按完成松手时误触发点击进入浏览
+        if gestureRecognizer is UITapGestureRecognizer || otherGestureRecognizer is UITapGestureRecognizer {
+            return false
+        }
+        return true
+    }
+
+    override func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRequireFailureOf otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        // 任何子视图的点击手势均必须在长按手势失败后方可触发
+        if gestureRecognizer is UITapGestureRecognizer && otherGestureRecognizer is UILongPressGestureRecognizer {
+            return true
+        }
+        return false
+    }
+
     /// 点击用户头像
     @objc func avatarTapAction(_ tap: UIGestureRecognizer) {
         if let dataModel = self.model {
@@ -221,7 +262,7 @@ extension MessageBaseCell: UIEditMenuInteractionDelegate {
     func editMenuInteraction(
         _ interaction: UIEditMenuInteraction,
         menuFor configuration: UIEditMenuConfiguration,
-        defaultMenu: UIMenu?
+        suggestedActions: [UIMenuElement]
     ) -> UIMenu? {
         var actions = [
             UIAction(title: AppStrings.commonForward, image: UIImage(systemName: "arrowshape.turn.up.right")) {
@@ -235,7 +276,7 @@ extension MessageBaseCell: UIEditMenuInteractionDelegate {
                     [weak self] _ in
                     self?.menuCopyAction()
                 },
-                at: 1
+                at: 0
             )
         }
         actions.append(
@@ -254,6 +295,21 @@ extension MessageBaseCell: UIEditMenuInteractionDelegate {
         _ interaction: UIEditMenuInteraction,
         targetRectFor configuration: UIEditMenuConfiguration
     ) -> CGRect {
-        bubbleView.frame.isEmpty ? bounds : bubbleView.frame
+        let anchor = menuAnchorView
+        guard anchor.window != nil && !anchor.bounds.isEmpty else {
+            return .null
+        }
+        let anchorFrame = anchor.convert(anchor.bounds, to: contentView)
+        // 将箭头精准对齐至长按触点在气泡顶底边缘的横向投影处，并限制在气泡安全宽度内
+        let touchX = configuration.sourcePoint.x
+        let minX = anchorFrame.minX + 16
+        let maxX = max(minX, anchorFrame.maxX - 16)
+        let clampedX = min(max(touchX, minX), maxX)
+        return CGRect(
+            x: clampedX - 10,
+            y: anchorFrame.minY,
+            width: 20,
+            height: anchorFrame.height
+        )
     }
 }

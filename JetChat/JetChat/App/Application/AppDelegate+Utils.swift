@@ -8,7 +8,6 @@
 
 import Foundation
 import UIKit
-import Reachability
 import IQKeyboardManagerSwift
 import SnapKit
 import Localize_Swift
@@ -18,37 +17,9 @@ import NSObject_Rx
 import SwifterSwift
 import SwiftTheme
 import WidgetKit
+import Kingfisher
 
 extension AppDelegate {
-
-    // MARK: - NetworkStatusListener
-    // 开始网络连接状态监听
-    func networkStatusListener() {
-        guard let reachability = reachability else { return }
-        NotificationCenter.default.addObserver(self, selector: #selector(reachabilityChanged(note:)), name: .reachabilityChanged, object: reachability)
-        do {
-            try reachability.startNotifier()
-        } catch {
-            appLogError("网络状态监听启动失败：\(error.localizedDescription)")
-        }
-    }
-
-    @objc func reachabilityChanged(note: NSNotification) {
-        guard let curReachability = note.object as? Reachability else { return }
-        switch curReachability.connection {
-        case .wifi:
-            appLogInfo("网络状态：Wi-Fi")
-        case .cellular:
-            appLogInfo("网络状态：蜂窝网络")
-        case .unavailable:
-            appLogInfo("网络状态：不可用")
-            showReachability(AppStrings.networkDisconnected)
-        }
-    }
-
-    func showReachability(_ message: String) {
-        MBConfiguredHUD.showImageError(message)
-    }
 
     // MARK: - AppearanceSetting
     func appearanceSetting() {
@@ -130,11 +101,31 @@ extension AppDelegate {
 #endif
     }
 
+    /// 配置全局图片缓存策略：设置内存上限、数量限制与后台自动释放
+    func configKingfisherCache() {
+        let cache = ImageCache.default
+        // 限制内存缓存上限为 80MB，最多 120 张，5 分钟未访问过期
+        cache.memoryStorage.config.totalCostLimit = 80 * 1024 * 1024
+        cache.memoryStorage.config.countLimit = 120
+        cache.memoryStorage.config.expiration = .seconds(300)
+        // 限制磁盘缓存上限为 500MB，7 天过期
+        cache.diskStorage.config.sizeLimit = 500 * 1024 * 1024
+        cache.diskStorage.config.expiration = .days(7)
+        // 进入后台清理过期内存缓存
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            cache.cleanExpiredMemoryCache()
+        }
+    }
+
     func appInitializes() {
         configTheme()
+        configKingfisherCache()
         keyboardManager()
         appearanceSetting()
-        networkStatusListener()
         LanguageManager.manager.initConfig()
     }
 }

@@ -13,9 +13,9 @@ import UIKit
 
 public extension NSNotification.Name {
     /// 点击聊天空白处或滚动列表时收起键盘的通知
-    static let kChatTextKeyboardNeedHide = Notification.Name("kChatTextKeyboardNeedHide")
+    static let chatKeyboardNeedHide = Notification.Name("chatKeyboardNeedHideNotification")
     /// 聊天输入框内容变化通知
-    static let kChatTextKeyboardChanged = Notification.Name("kChatTextKeyboardChanged")
+    static let chatKeyboardChanged = Notification.Name("chatKeyboardChangedNotification")
 }
 
 // MARK: - Emoji Bundle URL

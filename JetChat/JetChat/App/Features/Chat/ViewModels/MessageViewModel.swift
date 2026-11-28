@@ -9,9 +9,6 @@
 import UIKit
 import RxSwift
 import RxCocoa
-import HandyJSON
-import Kingfisher
-import AVKit
 
 public enum ChatDataType {
     case none
@@ -21,105 +18,72 @@ public enum ChatDataType {
     case autoSend
 }
 
-public enum BrowserTypeData {
-    case none
-    case image
-    case video
-}
-
-/// 聊天界面综合 ViewModel，管理聊天会话消息流、语音录制、图片视频浏览转场与键盘交互。
+/// 聊天会话消息流业务逻辑层 ViewModel。
+/// 遵循 RxSwift + MVVM 标准架构规范，彻底解耦 UI 控件（无 UITableView 依赖）。
+/// 媒体浏览（大图/视频展示及转场动画）完全交由视图控制器（ChatViewController）统筹。
 class MessageViewModel: BaseViewModel, ViewModelType {
 
+    // MARK: - 响应式输入状态
+
     /// 消息类型
-    var messageType = BehaviorRelay<ChatDataType>(value: .none)
-    /// 浏览图片&视频类型
-    var browserType = BehaviorRelay<BrowserTypeData>(value: .none)
-
-    /// 文本
-    var content = BehaviorRelay<String>(value: "")
+    let messageType = BehaviorRelay<ChatDataType>(value: .none)
+    /// 文本内容
+    let content = BehaviorRelay<String>(value: "")
     /// 用户从相册选择的真实图片本地缓存 URL（为空时回退至默认示例图片）
-    var pickedImageURL = BehaviorRelay<String?>(value: nil)
+    let pickedImageURL = BehaviorRelay<String?>(value: nil)
     /// 用户从相册选择的视频本地缓存 URL
-    var pickedVideoURL = BehaviorRelay<String?>(value: nil)
+    let pickedVideoURL = BehaviorRelay<String?>(value: nil)
     /// 用户从相册选择的视频缩略图本地缓存 URL
-    var pickedVideoCoverURL = BehaviorRelay<String?>(value: nil)
-    /// 图片索引
-    var imageIndex = BehaviorRelay<Int>(value: 0)
+    let pickedVideoCoverURL = BehaviorRelay<String?>(value: nil)
 
-    weak var tableView: UITableView?
     var chatModel: MessageChatModel?
 
-    /// 图片视频浏览
-    var dataSource = BehaviorRelay<[MessageItem]>.init(value: [])
-    var browserIndexs = BehaviorRelay<[Int: Int]>.init(value: [:])
-
-    // MARK: - Transform
+    // MARK: - Transform 契约
 
     struct Input {
         let makeMessage: Observable<Void>
-        let makeBrowser: Observable<Void>
     }
 
     struct Output {
-        let message: BehaviorRelay<MessageItem>
-        let browser: BehaviorRelay<[AnyObject]>
+        let message: Driver<MessageItem>
     }
 
     func transform(input: MessageViewModel.Input) -> MessageViewModel.Output {
-        let outMessage = BehaviorRelay<MessageItem>(value: MessageItem())
-        let outBrowsers = BehaviorRelay<[AnyObject]>(value: [])
+        let messageRelay = PublishRelay<MessageItem>()
 
-        // 发送消息
-        input.makeMessage.flatMapLatest ({ [weak self]() -> Single<MessageItem> in
+        // 发送/生成消息
+        input.makeMessage.flatMapLatest { [weak self] () -> Single<MessageItem> in
             guard let self = self else {
                 return Single.never()
             }
 
-            if self.messageType.value == .text {
+            switch self.messageType.value {
+            case .text:
                 return self.makeChatTextMessage().trackActivity(self.loading).asSingle()
-            } else if self.messageType.value == .image {
+            case .image:
                 return self.makeChatImageMessage().trackActivity(self.loading).asSingle()
-            } else if self.messageType.value == .video {
+            case .video:
                 return self.makeChatVideoMessage().trackActivity(self.loading).asSingle()
-            } else if self.messageType.value == .autoSend {
+            case .autoSend:
                 return self.makeChatGroupAutoSend().trackActivity(self.loading).asSingle()
-            } else {
+            case .none:
                 return Single.never()
             }
+        }
+        .asObservable()
+        .subscribe(onNext: { data in
+            messageRelay.accept(data)
         })
-            .asObservable()
-            .subscribe(onNext: { (data) in
-                outMessage.accept(data)
-            }).disposed(by: rx.disposeBag)
+        .disposed(by: rx.disposeBag)
 
-        // 浏览图片
-        input.makeBrowser.flatMapLatest ({ [weak self]() -> Single<[AnyObject]> in
-            guard let self = self else {
-                return Single.never()
-            }
-
-            if self.browserType.value == .image {
-                return self.makeBrowserImagesData().trackActivity(self.loading).asSingle()
-            } else if self.browserType.value == .video {
-                return self.makeBrowserVideosData().trackActivity(self.loading).asSingle()
-            } else {
-                return Single.never()
-            }
-        })
-            .asObservable()
-            .subscribe(onNext: { (objects) in
-                outBrowsers.accept(objects)
-            }).disposed(by: rx.disposeBag)
-
-        return Output(message: outMessage, browser: outBrowsers)
+        return Output(message: messageRelay.asDriver(onErrorJustReturn: MessageItem()))
     }
 
-    // MARK: - init
+    // MARK: - Initializer
 
     init(chatModel: MessageChatModel) {
-        super.init()
-
         self.chatModel = chatModel
+        super.init()
     }
 }
 
@@ -159,7 +123,6 @@ extension MessageViewModel {
             return Disposables.create()
         }
     }
-
 
     /// 图片消息
     private func makeChatImageMessage() -> Single<MessageItem> {
@@ -205,7 +168,6 @@ extension MessageViewModel {
         }
     }
 
-
     /// 视频消息
     private func makeChatVideoMessage() -> Single<MessageItem> {
         return Single<MessageItem>.create { [weak self] single in
@@ -248,16 +210,13 @@ extension MessageViewModel {
             msgItem.message = "【视频】"
             msgItem.chatType = self.chatModel?.chatType
 
-
             single(.success(msgItem))
             return Disposables.create()
         }
     }
 
-
     /// 自动发送文本信息
     private func makeChatAutoSendText() -> Single<MessageItem> {
-
         return Single<MessageItem>.create { [weak self] single in
             guard let self = self else {
                 return Disposables.create()
@@ -273,17 +232,14 @@ extension MessageViewModel {
             msgItem.msgType = 1 //文字
             msgItem.chatType = self.chatModel?.chatType
 
-
             single(.success(msgItem))
             return Disposables.create()
         }
     }
 
-
     /// 模拟群组群员自动发送消息
     private func makeChatGroupAutoSend() -> Single<MessageItem> {
         let random = arc4random() % 3
-
         switch random {
         case 0:
             return makeChatImageMessage()
@@ -291,125 +247,6 @@ extension MessageViewModel {
             return makeChatVideoMessage()
         default:
             return makeChatAutoSendText()
-        }
-    }
-}
-
-
-// MARK: - Configuration ImageData
-
-extension MessageViewModel {
-
-    private func makeBrowserImagesData() -> Single<[AnyObject]> {
-        return Single<[AnyObject]>.create { [weak self] single in
-            guard let self = self else {
-                return Disposables.create()
-            }
-            var indexs: [Int: Int] = [:]
-            var images: [MediaBrowseItem] = []
-
-            var imageIndex = 0
-            for (index, model) in self.dataSource.value.enumerated() {
-                if model.msgType == 2, let imgUrlStr = model.image {
-                    let data = MediaBrowseItem(
-                        isVideo: false,
-                        mediaURL: imgUrlStr.URLValue,
-                        coverURL: imgUrlStr.URLValue,
-                        sourceView: self.projectiveViewAtRow(index)
-                    )
-                    images.append(data)
-                    indexs[index] = imageIndex
-                    imageIndex += 1 //图片索引
-                }
-            }
-
-            self.browserIndexs.accept(indexs)
-
-            single(.success(images))
-            return Disposables.create()
-        }
-    }
-
-    private func makeBrowserVideosData() -> Single<[AnyObject]> {
-        return Single<[AnyObject]>.create { [weak self] single in
-            guard let self = self else {
-                return Disposables.create()
-            }
-            var videos: [MediaBrowseItem] = []
-            var indexs: [Int: Int] = [:]
-
-            var videoIndex = 0
-            for (index, model) in self.dataSource.value.enumerated() {
-                if model.msgType == 3, let videoStr = model.video {
-                    let projective = self.projectiveViewAtRow(index)
-                    if let videoURL = self.resolveVideoURL(videoStr) {
-                        let data = MediaBrowseItem(
-                            isVideo: true,
-                            mediaURL: videoURL,
-                            coverURL: model.image?.URLValue,
-                            sourceView: projective
-                        )
-                        videos.append(data)
-                        indexs[index] = videoIndex
-                        videoIndex += 1
-                    }
-                }
-            }
-
-            self.browserIndexs.accept(indexs)
-
-            single(.success(videos))
-            return Disposables.create()
-        }
-    }
-
-    private func resolveVideoURL(_ rawValue: String) -> URL? {
-        if let url = URL(string: rawValue),
-           let scheme = url.scheme?.lowercased(),
-           scheme == "http" || scheme == "https" {
-            return url
-        }
-
-        if let url = URL(string: rawValue), url.isFileURL, FileManager.default.fileExists(atPath: url.path) {
-            return url
-        }
-
-        if FileManager.default.fileExists(atPath: rawValue) {
-            return URL(fileURLWithPath: rawValue)
-        }
-
-        // 适配应用重启沙盒 UUID 改变：在当前沙盒 ChatMedia 缓存中查找
-        let filename = (rawValue as NSString).lastPathComponent
-        let cachesDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        let chatMediaPath = cachesDirectory.appendingPathComponent("ChatMedia").appendingPathComponent(filename)
-        if FileManager.default.fileExists(atPath: chatMediaPath.path) {
-            return chatMediaPath
-        }
-
-        let baseName = (filename as NSString).deletingPathExtension
-        let ext = (filename as NSString).pathExtension
-        if let path = Bundle.main.path(
-            forResource: baseName,
-            ofType: ext.isEmpty ? "mp4" : ext
-        ) {
-            return URL(fileURLWithPath: path)
-        }
-
-        return nil
-    }
-
-
-    private func projectiveViewAtRow(_ row: Int) -> UIView {
-        guard let table = tableView else {
-            return UIView()
-        }
-
-        let indexPath = IndexPath(row: row, section: 0)
-        if let imageCell = table.cellForRow(at: indexPath) as? ImageMessageCell {
-            return imageCell.pictureView
-        } else {
-            let videoCell = table.cellForRow(at: indexPath) as? VideoMessageCell
-            return videoCell?.videoImageView ?? UIView()
         }
     }
 }

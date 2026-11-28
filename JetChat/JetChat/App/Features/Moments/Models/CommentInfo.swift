@@ -7,10 +7,10 @@
 //
 
 import UIKit
-import HandyJSON
+import SmartCodable
 
 /// 朋友圈评论实体模型，记录评论发布者、头像与文本正文。
-class CommentInfo: HandyJSON {
+class CommentInfo: SmartCodable {
 
     var user_id: Int = 0
     var person: String = ""

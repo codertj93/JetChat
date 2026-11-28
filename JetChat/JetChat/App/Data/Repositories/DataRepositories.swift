@@ -77,7 +77,7 @@ public final class WCDBContactRepository: ContactRepositoryType {
             chat.avatar = "http://img.duoziwang.com/2019/02/04232036664241.jpg"
             chat.isShowName = true
             chat.chatType = 1
-            DBQueryHelper.shared.insertFromChat(chat)
+            DataBaseQueryHelper.shared.insertFromChat(chat)
             self.reloadContacts()
             observer.onNext(())
             observer.onCompleted()
@@ -88,7 +88,7 @@ public final class WCDBContactRepository: ContactRepositoryType {
     public func clearAllContacts() -> Observable<Void> {
         return Observable.create { [weak self] observer in
             guard let self = self else { return Disposables.create() }
-            DBQueryHelper.shared.deleteFromChatsWithType(1)
+            DataBaseQueryHelper.shared.deleteFromChatsWithType(1)
             self.reloadContacts()
             observer.onNext(())
             observer.onCompleted()
@@ -131,7 +131,7 @@ public final class WCDBConversationRepository: ConversationRepositoryType {
         return Observable.create { [weak self] observer in
             guard let self = self else { return Disposables.create() }
             self.database.performAsync { db in
-                DBQueryHelper.shared.clearAllUnreadCounts()
+                DataBaseQueryHelper.shared.clearAllUnreadCounts()
                 self.reloadConversations()
                 observer.onNext(())
                 observer.onCompleted()
@@ -195,7 +195,7 @@ public final class WCDBMessageRepository: MessageRepositoryType {
             guard let self = self else { return Disposables.create() }
             self.database.performAsync { _ in
                 let item = RecordMappers.mapToMessageItem(from: message)
-                DBQueryHelper.shared.insertFromMessage(item)
+                DataBaseQueryHelper.shared.insertFromMessage(item)
                 observer.onNext(())
                 observer.onCompleted()
             }
@@ -247,7 +247,7 @@ public final class WCDBGroupRepository: GroupRepositoryType {
             chat.avatar = "http://img.duoziwang.com/2019/02/04232036664241.jpg"
             chat.isShowName = true
             chat.chatType = 2
-            DBQueryHelper.shared.insertFromChat(chat)
+            DataBaseQueryHelper.shared.insertFromChat(chat)
             self.reloadGroups()
             observer.onNext(())
             observer.onCompleted()
@@ -258,7 +258,7 @@ public final class WCDBGroupRepository: GroupRepositoryType {
     public func clearAllGroups() -> Observable<Void> {
         return Observable.create { [weak self] observer in
             guard let self = self else { return Disposables.create() }
-            DBQueryHelper.shared.deleteFromChatsWithType(2)
+            DataBaseQueryHelper.shared.deleteFromChatsWithType(2)
             self.reloadGroups()
             observer.onNext(())
             observer.onCompleted()

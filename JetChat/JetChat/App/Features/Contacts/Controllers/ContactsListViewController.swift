@@ -123,8 +123,8 @@ class ContactsListViewController: BaseViewController {
     // MARK: - 通知管理
 
     private func registerUsersNoti() {
-        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .kNeedRefreshSesstionList, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .kNeedRefreshChatInfoList, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .needRefreshSessionList, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleRefreshNotification), name: .needRefreshChatInfoList, object: nil)
     }
 
     @objc private func handleRefreshNotification() {
