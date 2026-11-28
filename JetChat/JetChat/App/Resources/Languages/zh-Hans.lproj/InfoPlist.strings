@@ -1,0 +1,13 @@
+/* 
+  InfoPlist.strings
+  JetChat
+ 
+  简体中文
+
+  Created by iOS.Jet on 2019/3/4.
+  Copyright © 2019 development. All rights reserved.
+*/
+
+NSCameraUsageDescription = "需要扫描二维码或拍照,是否允许打开相机?";
+NSPhotoLibraryUsageDescription = "App需要您的同意,才能访问相册保存图片";
+NSPhotoLibraryAddUsageDescription = "App需要您的同意,才能访问相册保存图片";

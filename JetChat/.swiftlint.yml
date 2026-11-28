@@ -17,9 +17,9 @@ opt_in_rules:
   - unneeded_break_in_switch
 
 included:
-  - FY-IMChat/App
+  - JetChat/App
 
 excluded:
   - Pods
   - LocalPods
-  - FY-IMChat/Classes/Resource/R.generated.swift
+  - JetChat/App/Resources/R.generated.swift

@@ -1,7 +1,7 @@
 # 定义工程全局最低支持 iOS 版本
 platform :ios, '17.6'
 
-target 'FY-IMChat' do
+target 'JetChat' do
   # 启用动态 Framework 支持 Swift 三方库
   use_frameworks!
 
@@ -37,7 +37,7 @@ target 'FY-IMChat' do
   pod 'LookinServer', :configurations => ['Debug'] # Debug 环境下的 3D UI 视图层级实时调试服务
 
   # 测试 Target 继承宿主应用 Pods 的搜索路径，避免 @testable import 无法解析宿主模块依赖。
-  target 'FY-IMChatTests' do
+  target 'JetChatTests' do
     inherit! :search_paths
   end
 
