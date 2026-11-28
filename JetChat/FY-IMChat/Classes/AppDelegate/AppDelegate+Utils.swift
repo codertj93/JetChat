@@ -62,7 +62,7 @@ extension AppDelegate {
         self.window = window
         window.backgroundColor = UIColor.white
 
-        let tabBar = FYBaseTabBarController()
+        let tabBar = MainTabBarController(container: AppContainer.shared)
         window.rootViewController = tabBar
         window.makeKeyAndVisible()
         setupFPSStatus()

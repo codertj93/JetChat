@@ -572,4 +572,289 @@ class FY_IMChatTests: XCTestCase {
         scannedCodeTrigger.onNext("普通纯文本内容")
         XCTAssertEqual(receivedResult, .message("普通纯文本内容"))
     }
+
+    // MARK: - Clean Architecture (App Layer) Tests
+
+    func testCleanArchitectureRecordMappers() {
+        let contact = Contact(id: 101, name: "王五", nickName: "小五", avatar: "avatar.png", chatType: 1)
+        let chatModel = RecordMappers.mapToChatModel(from: contact)
+        XCTAssertEqual(chatModel.uid, 101)
+        XCTAssertEqual(chatModel.name, "王五")
+        XCTAssertEqual(chatModel.nickName, "小五")
+
+        let mappedContact = RecordMappers.mapToContact(from: chatModel)
+        XCTAssertEqual(mappedContact.id, 101)
+        XCTAssertEqual(mappedContact.displayName, "小五")
+
+        let message = Message(id: 501, chatId: 101, content: "你好呀", type: .text, direction: .outgoing)
+        let item = RecordMappers.mapToMessageItem(from: message)
+        XCTAssertEqual(item.messageId, 501)
+        XCTAssertEqual(item.chatId, 101)
+        XCTAssertEqual(item.message, "你好呀")
+
+        let mappedMessage = RecordMappers.mapToMessage(from: item)
+        XCTAssertEqual(mappedMessage.id, 501)
+        XCTAssertEqual(mappedMessage.content, "你好呀")
+
+        let conversation = RecordMappers.mapToConversation(from: item)
+        XCTAssertEqual(conversation.chatId, 101)
+        XCTAssertEqual(conversation.subtitle, "你好呀")
+    }
+
+    func testCleanConversationListViewModel() {
+        let viewModel = ConversationListViewModel()
+        let input = ConversationListViewModel.Input(
+            refreshTrigger: .never(),
+            markAllAsReadTrigger: .never(),
+            deleteConversationTrigger: .never()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var receivedConversations: [Conversation]?
+        output.conversations
+            .drive(onNext: { list in
+                receivedConversations = list
+            })
+            .disposed(by: disposeBag)
+
+        XCTAssertNotNil(receivedConversations)
+    }
+
+    func testCleanContactListViewModel() {
+        let viewModel = ContactListViewModel()
+        let input = ContactListViewModel.Input(
+            refreshTrigger: .never(),
+            addMockContactTrigger: .never(),
+            clearAllContactsTrigger: .never()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var receivedContacts: [Contact]?
+        output.contacts
+            .drive(onNext: { list in
+                receivedContacts = list
+            })
+            .disposed(by: disposeBag)
+
+        XCTAssertNotNil(receivedContacts)
+    }
+
+    func testCleanContactDetailViewModel() {
+        let contact = Contact(id: 777, name: "测试好友", nickName: "好友昵称")
+        let viewModel = ContactDetailViewModel(initialContact: contact)
+
+        let msgTrigger = PublishSubject<Void>()
+        let remarkTrigger = PublishSubject<Void>()
+        let input = ContactDetailViewModel.Input(
+            contactId: .never(),
+            sendMessageTrigger: msgTrigger.asObservable(),
+            editRemarkTrigger: remarkTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var currentContact: Contact?
+        var chatNavigated = false
+        var remarkNavigated = false
+
+        output.contact
+            .drive(onNext: { c in currentContact = c })
+            .disposed(by: disposeBag)
+
+        output.navigateToChat
+            .emit(onNext: { _ in chatNavigated = true })
+            .disposed(by: disposeBag)
+
+        output.navigateToEditRemark
+            .emit(onNext: { _ in remarkNavigated = true })
+            .disposed(by: disposeBag)
+
+        XCTAssertEqual(currentContact?.id, 777)
+
+        msgTrigger.onNext(())
+        XCTAssertTrue(chatNavigated)
+
+        remarkTrigger.onNext(())
+        XCTAssertTrue(remarkNavigated)
+    }
+
+    func testCleanChatViewModel() {
+        let contact = Contact(id: 888, name: "聊天对象")
+        let viewModel = ChatViewModel(targetContact: contact)
+
+        let sendTextTrigger = PublishSubject<String>()
+        let input = ChatViewModel.Input(
+            refreshTrigger: .never(),
+            sendTextTrigger: sendTextTrigger.asObservable(),
+            sendImageTrigger: .never(),
+            sendVideoTrigger: .never()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var title: String?
+        var messageSent = false
+
+        output.targetTitle
+            .drive(onNext: { t in title = t })
+            .disposed(by: disposeBag)
+
+        output.messageSent
+            .emit(onNext: { messageSent = true })
+            .disposed(by: disposeBag)
+
+        XCTAssertEqual(title, "聊天对象")
+
+        sendTextTrigger.onNext("架构升级测试消息")
+
+        let exp = expectation(description: "消息已发送")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            exp.fulfill()
+        }
+        waitForExpectations(timeout: 2.0)
+        XCTAssertTrue(messageSent)
+    }
+
+    func testCleanScannerViewModel() {
+        let viewModel = ScannerViewModel()
+        let scanTrigger = PublishSubject<String>()
+        let input = ScannerViewModel.Input(scannedCodeTrigger: scanTrigger.asObservable())
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var parsedResult: ScannerResult?
+
+        output.scanResult
+            .emit(onNext: { res in parsedResult = res })
+            .disposed(by: disposeBag)
+
+        scanTrigger.onNext("https://example.com")
+        XCTAssertEqual(parsedResult, .openURL(URL(string: "https://example.com")!))
+
+        scanTrigger.onNext("纯文本提示")
+        XCTAssertEqual(parsedResult, .message("纯文本提示"))
+    }
+
+    func testCleanThemeSelectionViewModel() {
+        let viewModel = ThemeSelectionViewModel()
+        let selectTrigger = PublishSubject<AppThemeManager.Mode>()
+        let input = ThemeSelectionViewModel.Input(
+            initialTrigger: .just(()),
+            selectModeTrigger: selectTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var currentMode: AppThemeManager.Mode?
+        output.currentMode
+            .drive(onNext: { mode in currentMode = mode })
+            .disposed(by: disposeBag)
+
+        XCTAssertNotNil(currentMode)
+
+        var changedMode: AppThemeManager.Mode?
+        output.modeChanged
+            .emit(onNext: { mode in changedMode = mode })
+            .disposed(by: disposeBag)
+
+        selectTrigger.onNext(.dark)
+        XCTAssertEqual(changedMode, .dark)
+        XCTAssertEqual(AppThemeManager.shared.currentMode, .dark)
+
+        // 复原为系统模式
+        selectTrigger.onNext(.system)
+        XCTAssertEqual(AppThemeManager.shared.currentMode, .system)
+    }
+
+    func testCleanEditRemarkViewModel() {
+        let contact = Contact(id: 999, name: "原始名称", nickName: "旧备注")
+        let viewModel = EditRemarkViewModel(contact: contact)
+        let remarkText = BehaviorSubject<String>(value: "新备注名")
+        let saveTrigger = PublishSubject<Void>()
+
+        let input = EditRemarkViewModel.Input(
+            remarkText: remarkText.asObservable(),
+            saveTrigger: saveTrigger.asObservable()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var isSaveEnabled: Bool?
+        output.isSaveEnabled
+            .drive(onNext: { enabled in isSaveEnabled = enabled })
+            .disposed(by: disposeBag)
+
+        XCTAssertEqual(isSaveEnabled, true)
+
+        var saved = false
+        output.saveSuccess
+            .emit(onNext: { saved = true })
+            .disposed(by: disposeBag)
+
+        saveTrigger.onNext(())
+        let exp = expectation(description: "保存备注")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            exp.fulfill()
+        }
+        waitForExpectations(timeout: 2.0)
+        XCTAssertTrue(saved)
+    }
+
+    func testCleanSettingsViewModel() {
+        let viewModel = SettingsViewModel()
+        let input = SettingsViewModel.Input(
+            refreshTrigger: .just(()),
+            clearCacheTrigger: .never()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var ver: String?
+        output.versionText
+            .drive(onNext: { v in ver = v })
+            .disposed(by: disposeBag)
+
+        let exp = expectation(description: "加载设置项")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            exp.fulfill()
+        }
+        waitForExpectations(timeout: 2.0)
+        XCTAssertNotNil(ver)
+    }
+
+    func testCleanGroupListViewModel() {
+        let viewModel = GroupListViewModel()
+        let input = GroupListViewModel.Input(
+            refreshTrigger: .just(()),
+            addMockGroupTrigger: .never(),
+            clearAllGroupsTrigger: .never()
+        )
+        let output = viewModel.transform(input: input)
+        let disposeBag = DisposeBag()
+
+        var text: String?
+        output.groupCountText
+            .drive(onNext: { t in text = t })
+            .disposed(by: disposeBag)
+
+        XCTAssertNotNil(text)
+    }
+
+    func testDesignTokensAndComponents() {
+        XCTAssertEqual(DesignTokens.Spacing.sm, 8)
+        XCTAssertEqual(DesignTokens.Spacing.lg, 16)
+        XCTAssertEqual(DesignTokens.CornerRadius.bubble, 6)
+
+        let rowView = SettingRowView(title: "测试标题", content: "测试内容", showArrow: true)
+        XCTAssertNotNil(rowView)
+
+        let appContainer = AppContainer.shared
+        XCTAssertNotNil(appContainer.contactRepository)
+        XCTAssertNotNil(appContainer.conversationRepository)
+        XCTAssertNotNil(appContainer.messageRepository)
+        XCTAssertNotNil(appContainer.groupRepository)
+        XCTAssertNotNil(appContainer.momentRepository)
+    }
 }

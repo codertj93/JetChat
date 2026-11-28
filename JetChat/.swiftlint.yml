@@ -1,0 +1,25 @@
+disabled_rules:
+  - trailing_whitespace
+  - line_length
+  - function_body_length
+  - type_body_length
+  - file_length
+  - cyclomatic_complexity
+  - function_parameter_count
+
+opt_in_rules:
+  - empty_count
+  - empty_string
+  - fatal_error_message
+  - first_where
+  - modifier_order
+  - redundant_nil_coalescing
+  - unneeded_break_in_switch
+
+included:
+  - FY-IMChat/App
+
+excluded:
+  - Pods
+  - LocalPods
+  - FY-IMChat/Classes/Resource/R.generated.swift
