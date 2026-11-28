@@ -74,9 +74,9 @@ public class ActionSheetCell: UITableViewCell {
         contentView.addSubview(lineView)
 
         titleLabel.snp.makeConstraints { make in
-            make.left.equalToSuperview().offset(16)
-            make.right.equalToSuperview().offset(-16)
-            make.centerY.equalToSuperview()
+            make.left.greaterThanOrEqualToSuperview().offset(16)
+            make.right.lessThanOrEqualToSuperview().offset(-16)
+            make.center.equalToSuperview()
         }
 
         lineView.snp.makeConstraints { make in

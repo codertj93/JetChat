@@ -117,6 +117,44 @@ xcodebuild test \
 | :---: | :---: | :---: | :---: |
 | ![聊天](ScreenShot/JetChat.gif) | ![朋友圈](ScreenShot/Moments.png) | ![夜间模式](ScreenShot/DarkTheme.png) | ![白天模式](ScreenShot/LightTheme.png) |
 
+### 桌面小组件 (Widget)
+
+Widget 基于 App Groups 同步最近聊天，支持小号与中号卡片规格，锁屏状态下保护隐私内容，点击支持 `jetchat://chat?chatId=<id>` 深度链接直达目标会话。
+
+<table>
+  <tr>
+    <th align="center">小号与中号组件</th>
+    <th align="center">点击直达聊天</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="ScreenShot/WidgetHome.png" width="240" alt="iPhone Widget 小号与中号组件" />
+    </td>
+    <td align="center">
+      <img src="ScreenShot/WidgetChat.png" width="240" alt="点击 Widget 后直达会话" />
+    </td>
+  </tr>
+</table>
+
+### iPhone Duo 双屏折叠适配
+
+全面支持 iPhone Duo 闭合折叠态与展开双屏态的动态窗口自适应与流式布局重绘。
+
+<table>
+  <tr>
+    <th align="center">闭合态 (Closed)</th>
+    <th align="center">展开态 (Expanded)</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="ScreenShot/DuoClosed.jpg" width="240" alt="iPhone Duo 闭合态" />
+    </td>
+    <td align="center">
+      <img src="ScreenShot/DuoExpanded.jpg" width="480" alt="iPhone Duo 展开态" />
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## License

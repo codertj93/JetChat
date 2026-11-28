@@ -57,6 +57,8 @@ public class ActionSheet: BottomPopupViewController {
         button.frame = CGRect(x: 0, y: bottomSpace, width: kScreenW, height: cancelHeight)
         button.setTitle(AppStrings.cancel, for: .normal)
         button.titleLabel?.font = .PingFangRegular(16)
+        button.titleLabel?.textAlignment = .center
+        button.contentHorizontalAlignment = .center
         button.theme.titleColor(from: themed { $0.mainTextColor2 }, for: .normal)
         button.addTarget(self, action: #selector(dismissAction), for: .touchUpInside)
         button.theme.backgroundColor = themed { $0.backgroundColor12 }
