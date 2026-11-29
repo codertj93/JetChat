@@ -116,7 +116,7 @@ struct R: Rswift.Validatable {
     fileprivate init() {}
   }
 
-  /// This `R.file` struct is generated, and contains static references to 49 files.
+  /// This `R.file` struct is generated, and contains static references to 56 files.
   struct file {
     /// Resource file `Emoticons.bundle`.
     static let emoticonsBundle = Rswift.FileResource(bundle: R.hostingBundle, name: "Emoticons", pathExtension: "bundle")
@@ -124,8 +124,6 @@ struct R: Rswift.Validatable {
     static let expressionBundle = Rswift.FileResource(bundle: R.hostingBundle, name: "Expression", pathExtension: "bundle")
     /// Resource file `Expression.plist`.
     static let expressionPlist = Rswift.FileResource(bundle: R.hostingBundle, name: "Expression", pathExtension: "plist")
-    /// Resource file `HUDAssets.bundle`.
-    static let hudAssetsBundle = Rswift.FileResource(bundle: R.hostingBundle, name: "HUDAssets", pathExtension: "bundle")
     /// Resource file `ToolViewEmotion@2x.png`.
     static let toolViewEmotion2xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "ToolViewEmotion@2x", pathExtension: "png")
     /// Resource file `ToolViewEmotion@3x.png`.
@@ -206,10 +204,26 @@ struct R: Rswift.Validatable {
     static let icon_emoji_expression2xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_emoji_expression@2x", pathExtension: "png")
     /// Resource file `icon_emoji_expression@3x.png`.
     static let icon_emoji_expression3xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_emoji_expression@3x", pathExtension: "png")
+    /// Resource file `icon_hud_error@2x.png`.
+    static let icon_hud_error2xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_hud_error@2x", pathExtension: "png")
+    /// Resource file `icon_hud_error@3x.png`.
+    static let icon_hud_error3xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_hud_error@3x", pathExtension: "png")
+    /// Resource file `icon_hud_failure@2x.png`.
+    static let icon_hud_failure2xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_hud_failure@2x", pathExtension: "png")
+    /// Resource file `icon_hud_failure@3x.png`.
+    static let icon_hud_failure3xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_hud_failure@3x", pathExtension: "png")
+    /// Resource file `icon_hud_success@2x.png`.
+    static let icon_hud_success2xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_hud_success@2x", pathExtension: "png")
+    /// Resource file `icon_hud_success@3x.png`.
+    static let icon_hud_success3xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_hud_success@3x", pathExtension: "png")
     /// Resource file `icon_qrc_border@3x.png`.
     static let icon_qrc_border3xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_qrc_border@3x", pathExtension: "png")
     /// Resource file `icon_qrc_line@3x.png`.
     static let icon_qrc_line3xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_qrc_line@3x", pathExtension: "png")
+    /// Resource file `icon_status_error@2x.png`.
+    static let icon_status_error2xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_status_error@2x", pathExtension: "png")
+    /// Resource file `icon_status_error@3x.png`.
+    static let icon_status_error3xPng = Rswift.FileResource(bundle: R.hostingBundle, name: "icon_status_error@3x", pathExtension: "png")
     /// Resource file `localVideo0.mp4`.
     static let localVideo0Mp4 = Rswift.FileResource(bundle: R.hostingBundle, name: "localVideo0", pathExtension: "mp4")
     /// Resource file `moments1.json`.
@@ -232,12 +246,6 @@ struct R: Rswift.Validatable {
     /// `bundle.url(forResource: "Expression", withExtension: "plist")`
     static func expressionPlist(_: Void = ()) -> Foundation.URL? {
       let fileResource = R.file.expressionPlist
-      return fileResource.bundle.url(forResource: fileResource)
-    }
-
-    /// `bundle.url(forResource: "HUDAssets", withExtension: "bundle")`
-    static func hudAssetsBundle(_: Void = ()) -> Foundation.URL? {
-      let fileResource = R.file.hudAssetsBundle
       return fileResource.bundle.url(forResource: fileResource)
     }
 
@@ -481,6 +489,42 @@ struct R: Rswift.Validatable {
       return fileResource.bundle.url(forResource: fileResource)
     }
 
+    /// `bundle.url(forResource: "icon_hud_error@2x", withExtension: "png")`
+    static func icon_hud_error2xPng(_: Void = ()) -> Foundation.URL? {
+      let fileResource = R.file.icon_hud_error2xPng
+      return fileResource.bundle.url(forResource: fileResource)
+    }
+
+    /// `bundle.url(forResource: "icon_hud_error@3x", withExtension: "png")`
+    static func icon_hud_error3xPng(_: Void = ()) -> Foundation.URL? {
+      let fileResource = R.file.icon_hud_error3xPng
+      return fileResource.bundle.url(forResource: fileResource)
+    }
+
+    /// `bundle.url(forResource: "icon_hud_failure@2x", withExtension: "png")`
+    static func icon_hud_failure2xPng(_: Void = ()) -> Foundation.URL? {
+      let fileResource = R.file.icon_hud_failure2xPng
+      return fileResource.bundle.url(forResource: fileResource)
+    }
+
+    /// `bundle.url(forResource: "icon_hud_failure@3x", withExtension: "png")`
+    static func icon_hud_failure3xPng(_: Void = ()) -> Foundation.URL? {
+      let fileResource = R.file.icon_hud_failure3xPng
+      return fileResource.bundle.url(forResource: fileResource)
+    }
+
+    /// `bundle.url(forResource: "icon_hud_success@2x", withExtension: "png")`
+    static func icon_hud_success2xPng(_: Void = ()) -> Foundation.URL? {
+      let fileResource = R.file.icon_hud_success2xPng
+      return fileResource.bundle.url(forResource: fileResource)
+    }
+
+    /// `bundle.url(forResource: "icon_hud_success@3x", withExtension: "png")`
+    static func icon_hud_success3xPng(_: Void = ()) -> Foundation.URL? {
+      let fileResource = R.file.icon_hud_success3xPng
+      return fileResource.bundle.url(forResource: fileResource)
+    }
+
     /// `bundle.url(forResource: "icon_qrc_border@3x", withExtension: "png")`
     static func icon_qrc_border3xPng(_: Void = ()) -> Foundation.URL? {
       let fileResource = R.file.icon_qrc_border3xPng
@@ -490,6 +534,18 @@ struct R: Rswift.Validatable {
     /// `bundle.url(forResource: "icon_qrc_line@3x", withExtension: "png")`
     static func icon_qrc_line3xPng(_: Void = ()) -> Foundation.URL? {
       let fileResource = R.file.icon_qrc_line3xPng
+      return fileResource.bundle.url(forResource: fileResource)
+    }
+
+    /// `bundle.url(forResource: "icon_status_error@2x", withExtension: "png")`
+    static func icon_status_error2xPng(_: Void = ()) -> Foundation.URL? {
+      let fileResource = R.file.icon_status_error2xPng
+      return fileResource.bundle.url(forResource: fileResource)
+    }
+
+    /// `bundle.url(forResource: "icon_status_error@3x", withExtension: "png")`
+    static func icon_status_error3xPng(_: Void = ()) -> Foundation.URL? {
+      let fileResource = R.file.icon_status_error3xPng
       return fileResource.bundle.url(forResource: fileResource)
     }
 
@@ -514,7 +570,7 @@ struct R: Rswift.Validatable {
     fileprivate init() {}
   }
 
-  /// This `R.image` struct is generated, and contains static references to 84 images.
+  /// This `R.image` struct is generated, and contains static references to 88 images.
   struct image {
     /// Image `LaunchImage`.
     static let launchImage = Rswift.ImageResource(bundle: R.hostingBundle, name: "LaunchImage")
@@ -634,12 +690,20 @@ struct R: Rswift.Validatable {
     static let icon_arrow_right = Rswift.ImageResource(bundle: R.hostingBundle, name: "icon_arrow_right")
     /// Image `icon_emoji_expression`.
     static let icon_emoji_expression = Rswift.ImageResource(bundle: R.hostingBundle, name: "icon_emoji_expression")
+    /// Image `icon_hud_error`.
+    static let icon_hud_error = Rswift.ImageResource(bundle: R.hostingBundle, name: "icon_hud_error")
+    /// Image `icon_hud_failure`.
+    static let icon_hud_failure = Rswift.ImageResource(bundle: R.hostingBundle, name: "icon_hud_failure")
+    /// Image `icon_hud_success`.
+    static let icon_hud_success = Rswift.ImageResource(bundle: R.hostingBundle, name: "icon_hud_success")
     /// Image `icon_more_add`.
     static let icon_more_add = Rswift.ImageResource(bundle: R.hostingBundle, name: "icon_more_add")
     /// Image `icon_qrc_border`.
     static let icon_qrc_border = Rswift.ImageResource(bundle: R.hostingBundle, name: "icon_qrc_border")
     /// Image `icon_qrc_line`.
     static let icon_qrc_line = Rswift.ImageResource(bundle: R.hostingBundle, name: "icon_qrc_line")
+    /// Image `icon_status_error`.
+    static let icon_status_error = Rswift.ImageResource(bundle: R.hostingBundle, name: "icon_status_error")
     /// Image `message_receiver_background_highlight`.
     static let message_receiver_background_highlight = Rswift.ImageResource(bundle: R.hostingBundle, name: "message_receiver_background_highlight")
     /// Image `message_receiver_background_normal`.
@@ -1099,6 +1163,27 @@ struct R: Rswift.Validatable {
     #endif
 
     #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "icon_hud_error", bundle: ..., traitCollection: ...)`
+    static func icon_hud_error(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.icon_hud_error, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "icon_hud_failure", bundle: ..., traitCollection: ...)`
+    static func icon_hud_failure(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.icon_hud_failure, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "icon_hud_success", bundle: ..., traitCollection: ...)`
+    static func icon_hud_success(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.icon_hud_success, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
     /// `UIImage(named: "icon_more_add", bundle: ..., traitCollection: ...)`
     static func icon_more_add(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
       return UIKit.UIImage(resource: R.image.icon_more_add, compatibleWith: traitCollection)
@@ -1116,6 +1201,13 @@ struct R: Rswift.Validatable {
     /// `UIImage(named: "icon_qrc_line", bundle: ..., traitCollection: ...)`
     static func icon_qrc_line(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
       return UIKit.UIImage(resource: R.image.icon_qrc_line, compatibleWith: traitCollection)
+    }
+    #endif
+
+    #if os(iOS) || os(tvOS)
+    /// `UIImage(named: "icon_status_error", bundle: ..., traitCollection: ...)`
+    static func icon_status_error(compatibleWith traitCollection: UIKit.UITraitCollection? = nil) -> UIKit.UIImage? {
+      return UIKit.UIImage(resource: R.image.icon_status_error, compatibleWith: traitCollection)
     }
     #endif
 
