@@ -1,5 +1,5 @@
 //
-//  SesstionListViewController.swift
+//  ConversationListViewController.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2019/8/18.
@@ -38,22 +38,23 @@ class ConversationListViewController: BaseViewController {
         button.sizeToFit()
         button.rxTapClosure { [weak self] in
             self?.readAllRelay.accept(())
-            MBConfiguredHUD.showSuccess(AppStrings.conversationClearedUnread)
+            JTProgressHUD.showSuccess(AppStrings.conversationClearedUnread)
         }
         return button
     }()
 
     private lazy var clearBarButtonItem = UIBarButtonItem(customView: clearButton)
 
-    private lazy var menuList: [CellDataConfig] = {
-        let items = [
-            CellDataConfig(title: AppStrings.conversationActionSingleChat, image: "ic_tabbar01_selected", isShow: true),
-            CellDataConfig(title: AppStrings.conversationActionGroupChat, image: "ic_tabbar02_selected", isShow: true),
-            CellDataConfig(title: AppStrings.conversationActionAddFriend, image: "ic_tabbar03_selected", isShow: true),
-            CellDataConfig(title: AppStrings.scannerTitle, image: "ic_tabbar04_selected", isShow: false)
+    private lazy var menuList: [NavPopupMenuItem] = makeMenuList()
+
+    private func makeMenuList() -> [NavPopupMenuItem] {
+        return [
+            NavPopupMenuItem(title: AppStrings.conversationActionSingleChat, iconName: "ic_tabbar01_selected", showsSeparator: true),
+            NavPopupMenuItem(title: AppStrings.conversationActionGroupChat, iconName: "ic_tabbar02_selected", showsSeparator: true),
+            NavPopupMenuItem(title: AppStrings.conversationActionAddFriend, iconName: "ic_tabbar03_selected", showsSeparator: true),
+            NavPopupMenuItem(title: AppStrings.scannerTitle, iconName: "ic_tabbar04_selected", showsSeparator: false)
         ]
-        return items
-    }()
+    }
 
     // MARK: - 生命周期
 
@@ -68,12 +69,7 @@ class ConversationListViewController: BaseViewController {
         navigationItem.title = AppStrings.tabConversation
         clearButton.setTitle(AppStrings.conversationMarkAllRead, for: .normal)
         clearButton.sizeToFit()
-        menuList = [
-            CellDataConfig(title: AppStrings.conversationActionSingleChat, image: "ic_tabbar01_selected", isShow: true),
-            CellDataConfig(title: AppStrings.conversationActionGroupChat, image: "ic_tabbar02_selected", isShow: true),
-            CellDataConfig(title: AppStrings.conversationActionAddFriend, image: "ic_tabbar03_selected", isShow: true),
-            CellDataConfig(title: AppStrings.scannerTitle, image: "ic_tabbar04_selected", isShow: false)
-        ]
+        menuList = makeMenuList()
         refreshRelay.accept(())
     }
 
@@ -167,7 +163,7 @@ class ConversationListViewController: BaseViewController {
 
 extension ConversationListViewController: NavPopupListMenuDelegate {
 
-    func menu(_ model: CellDataConfig, didSelectRowAt index: Int) {
+    func menu(_ model: NavPopupMenuItem, didSelectRowAt index: Int) {
         if index == 0 || index == 2 {
             UIViewController.currentViewController()?.tabBarController?.selectedIndex = 2
         } else if index == 1 {

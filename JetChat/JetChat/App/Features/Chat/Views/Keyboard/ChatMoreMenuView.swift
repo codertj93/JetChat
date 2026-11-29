@@ -141,15 +141,9 @@ final class ChatMoreMenuView: UIView {
         layoutIfNeeded()
 
         pageControl.numberOfPages = (dataSource.count + kMoreMenuCellNumberOfOnePage - 1) / kMoreMenuCellNumberOfOnePage
-
-        UIView.animate(withDuration: 0.15, delay: 0, options: .curveEaseOut) {
-            self.pageControl.alpha = 1.0
-            self.pageControl.isHidden = false
-        }
-
-        DispatchQueue.main.async {
-            self.collectionView.reloadData()
-        }
+        pageControl.alpha = 1.0
+        pageControl.isHidden = false
+        collectionView.reloadData()
     }
 }
 

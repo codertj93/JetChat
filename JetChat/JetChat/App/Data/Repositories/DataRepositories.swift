@@ -72,8 +72,8 @@ public final class WCDBContactRepository: ContactRepositoryType {
             let uid = Int.random(in: 10000...99999)
             let chat = MessageChatModel()
             chat.uid = uid
-            chat.name = "联系人 \(uid)"
-            chat.nickName = "好友 \(uid)"
+            chat.name = AppStrings.contactsUsernamePrefix + "\(uid)"
+            chat.nickName = AppStrings.contactsUsernamePrefix + "\(uid)"
             chat.avatar = "http://img.duoziwang.com/2019/02/04232036664241.jpg"
             chat.isShowName = true
             chat.chatType = 1
@@ -242,8 +242,8 @@ public final class WCDBGroupRepository: GroupRepositoryType {
             let uid = Int.random(in: 10000...99999)
             let chat = MessageChatModel()
             chat.uid = uid
-            chat.name = "群聊 \(uid)"
-            chat.nickName = "群聊 \(uid)"
+            chat.name = AppStrings.groupNamePrefix + "\(uid)"
+            chat.nickName = AppStrings.groupNamePrefix + "\(uid)"
             chat.avatar = "http://img.duoziwang.com/2019/02/04232036664241.jpg"
             chat.isShowName = true
             chat.chatType = 2
@@ -292,7 +292,7 @@ public final class LocalMomentRepository: MomentRepositoryType {
             let resourceName = page <= 1 ? "moments1" : "moments2"
             guard let url = Bundle.main.url(forResource: resourceName, withExtension: "json"),
                   let data = try? Data(contentsOf: url) else {
-                observer.onError(NSError(domain: "MomentRepository", code: 404, userInfo: [NSLocalizedDescriptionKey: "资源未找到"]))
+                observer.onError(NSError(domain: "MomentRepository", code: 404, userInfo: [NSLocalizedDescriptionKey: AppStrings.format("moments_error_resource_not_found_format", resourceName)]))
                 return Disposables.create()
             }
 

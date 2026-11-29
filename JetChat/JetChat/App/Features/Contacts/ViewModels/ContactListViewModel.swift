@@ -101,7 +101,7 @@ final class ContactListViewModel: AppBaseViewModel, AppViewModelType {
                         }
                         let chat = MessageChatModel()
                         chat.uid = uid
-                        chat.name = "用户名：" + "\(uid)"
+                        chat.name = AppStrings.contactsUsernamePrefix + "\(uid)"
                         chat.avatar = "http://img.duoziwang.com/2019/02/04232036664241.jpg"
                         chat.isShowName = true
                         chat.chatType = 1 // 单聊
@@ -146,8 +146,8 @@ final class ContactListViewModel: AppBaseViewModel, AppViewModelType {
             .asDriver(onErrorJustReturn: [])
 
         let countTextDriver = contactsRelay
-            .map { "\($0.count) 位联系人" }
-            .asDriver(onErrorJustReturn: "0 位联系人")
+            .map { AppStrings.format("contacts_count_format", $0.count) }
+            .asDriver(onErrorJustReturn: AppStrings.format("contacts_count_format", 0))
 
         return Output(
             domainContacts: domainContactsDriver,

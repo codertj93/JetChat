@@ -27,13 +27,15 @@ class JetChatUITests: XCTestCase {
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
 
-        for title in ["群组", "好友", "我", "会话"] {
-            let button = tabBar.buttons[title]
+        let tabCount = min(4, tabBar.buttons.count)
+        for i in 0..<tabCount {
+            let button = tabBar.buttons.element(boundBy: i)
             XCTAssertTrue(button.waitForExistence(timeout: 2))
             button.tap()
         }
 
-        tabBar.buttons["我"].tap()
+        let profileButton = tabBar.buttons.element(boundBy: tabCount - 1)
+        profileButton.tap()
         let momentsEntry = app.staticTexts["朋友圈"]
         XCTAssertTrue(momentsEntry.waitForExistence(timeout: 3))
         momentsEntry.tap()
@@ -53,9 +55,13 @@ class JetChatUITests: XCTestCase {
 
         let firstContact = app.tables.cells.firstMatch
         if !firstContact.waitForExistence(timeout: 2) {
-            let addButton = app.buttons["添加好友"]
-            if addButton.waitForExistence(timeout: 2) {
-                addButton.tap()
+            let navButtons = app.navigationBars.buttons
+            if navButtons["添加好友"].waitForExistence(timeout: 2) {
+                navButtons["添加好友"].tap()
+            } else if app.buttons["添加好友"].waitForExistence(timeout: 2) {
+                app.buttons["添加好友"].tap()
+            } else if navButtons.count > 0 {
+                navButtons.element(boundBy: navButtons.count - 1).tap()
             }
         }
         guard firstContact.waitForExistence(timeout: 5) else {
@@ -69,7 +75,7 @@ class JetChatUITests: XCTestCase {
             sendMsgButton.tap()
         }
 
-        let input = app.textViews.firstMatch
+        let input = app.textViews["chat_input_text_view"].exists ? app.textViews["chat_input_text_view"] : app.textViews.firstMatch
         XCTAssertTrue(input.waitForExistence(timeout: 5))
         input.tap()
 

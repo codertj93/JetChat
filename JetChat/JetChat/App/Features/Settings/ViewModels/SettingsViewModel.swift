@@ -27,10 +27,10 @@ public final class SettingsViewModel: AppBaseViewModel, AppViewModelType {
         public let clearCacheSuccess: Signal<Void>
     }
 
-    private let languageTextRelay = BehaviorRelay<String>(value: "简体中文")
-    private let versionTextRelay = BehaviorRelay<String>(value: "版本号: 2.0.0")
+    private let languageTextRelay = BehaviorRelay<String>(value: AppStrings.settingsLanguageChinese)
+    private let versionTextRelay = BehaviorRelay<String>(value: "\(AppStrings.settingsVersionNumber) \(majorVersion)")
     private let cacheSizeTextRelay = BehaviorRelay<String>(value: "0.00M")
-    private let themeModeTextRelay = BehaviorRelay<String>(value: "跟随系统")
+    private let themeModeTextRelay = BehaviorRelay<String>(value: AppStrings.settingsThemeSystem)
     private let clearCacheSuccessPublish = PublishRelay<Void>()
 
     public func transform(input: Input) -> Output {
@@ -38,7 +38,7 @@ public final class SettingsViewModel: AppBaseViewModel, AppViewModelType {
             .observe(on: ConcurrentDispatchQueueScheduler(qos: .userInitiated))
             .map { [weak self] () -> (String, String, String, String) in
                 guard let self = self else { return ("", "", "", "") }
-                let lang = LanguageManager.manager.selectedLanguage?.getLanguageRaw() ?? "简体中文"
+                let lang = LanguageManager.manager.selectedLanguage?.title ?? AppStrings.settingsLanguageChinese
                 let ver = AppStrings.settingsVersionNumber + " " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "2.0.0")
                 let cache = FileSizeManager.manager.cacheSize()
                 let theme = ThemeCenter.shared.currentTheme.title

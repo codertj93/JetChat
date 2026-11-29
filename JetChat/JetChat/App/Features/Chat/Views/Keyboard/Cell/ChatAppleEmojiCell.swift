@@ -26,8 +26,8 @@ class ChatAppleEmojiCell: UICollectionViewCell {
             } else if emoticon.isSpace {
                 emojiBtn.setImage(nil, for: .normal)
                 emojiBtn.setTitle(nil, for: .normal)
-            } else if emoticon.emojiCode?.length ?? 0 > 0 {
-                emojiBtn.setTitle(emoticon.emojiCode, for: .normal)
+            } else if let emojiCode = emoticon.emojiCode, !emojiCode.isEmpty {
+                emojiBtn.setTitle(emojiCode, for: .normal)
                 emojiBtn.setImage(nil, for: .normal)
             } else {
                 guard let imgPath = emoticon.imgPath else {
@@ -35,15 +35,21 @@ class ChatAppleEmojiCell: UICollectionViewCell {
                 }
 
                 emojiBtn.setTitle(nil, for: .normal)
-                emojiBtn.setImage(UIImage(contentsOfFile: imgPath), for: .normal)
+                emojiBtn.setImage(ChatFindEmotion.shared.cachedImage(forPath: imgPath), for: .normal)
             }
+        }
+    }
+
+    override var isHighlighted: Bool {
+        didSet {
+            emojiBtn.alpha = isHighlighted ? 0.5 : 1.0
         }
     }
 
     lazy var emojiBtn: UIButton = {
         let button = UIButton(type: .custom)
         button.backgroundColor = .clear
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 26)
         button.isUserInteractionEnabled = false
         return button
     }()
@@ -53,7 +59,7 @@ class ChatAppleEmojiCell: UICollectionViewCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
 
-        self.addSubview(emojiBtn)
+        contentView.addSubview(emojiBtn)
         emojiBtn.snp.makeConstraints { (make) in
             make.centerX.centerY.equalToSuperview()
             make.width.height.equalTo(36)

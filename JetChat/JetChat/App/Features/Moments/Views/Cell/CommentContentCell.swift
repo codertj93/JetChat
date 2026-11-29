@@ -55,7 +55,7 @@ class CommentContentCell: UITableViewCell {
             titleBtn.setTitle(comment.person, for: .normal)
 
             if let parent = comment.reply, !parent.isEmpty {
-                contentLabel.text = "回复\(parent)：\(comment.comment)"
+                contentLabel.text = AppStrings.format("moments_reply_content_format", parent, comment.comment)
             } else {
                 contentLabel.text = comment.comment
             }
@@ -77,9 +77,9 @@ class CommentContentCell: UITableViewCell {
         self.selectionStyle = .none
         self.backgroundColor = .clear
 
-        addSubview(avatarImageView)
-        addSubview(titleBtn)
-        addSubview(contentLabel)
+        contentView.addSubview(avatarImageView)
+        contentView.addSubview(titleBtn)
+        contentView.addSubview(contentLabel)
         setMultiLabel(contentLabel)
 
         avatarImageView.snp.makeConstraints { (make) in

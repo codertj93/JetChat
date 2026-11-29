@@ -78,7 +78,7 @@ extension String {
     public func copyToPasteboard() {
         guard !isEmpty else { return }
         UIPasteboard.general.string = self
-        MBConfiguredHUD.showSuccess(L10n.commonCopied)
+        JTProgressHUD.showSuccess(L10n.commonCopied)
     }
 
     /// 字符串复制（保持历史业务调用一致性）

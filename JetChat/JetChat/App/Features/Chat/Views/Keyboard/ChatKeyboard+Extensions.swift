@@ -79,7 +79,7 @@ extension UITextView {
         }
 
         guard let imgPath = emotion.imgPath,
-              let image = UIImage(contentsOfFile: imgPath) else {
+              let image = ChatFindEmotion.shared.cachedImage(forPath: imgPath) else {
             return
         }
 

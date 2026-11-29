@@ -9,14 +9,19 @@
 import UIKit
 import WCDBSwift
 
-//消息发送类型，我的还是别人的
-enum SendType: Int {
-    case mine = 0
-    case someone = 1
+/// 消息发送投递状态（驱动发送中菊花与状态机，避免基于粗糙时间戳相减引发复用串位）
+enum MessageDeliveryState {
+    case sending
+    case sent
+    case failed
 }
 
 /// 聊天单条消息实体模型，映射数据库 `messageTable`，支持文本、语音、图片、视频全类型数据结构。
-final class MessageItem: MessageBaseModel, TableCodable {
+final class MessageItem: NSObject, TableCodable {
+
+    required override init() {
+        super.init()
+    }
 
     /// 消息id（主键 - 自增长）
     var messageId: Int? = nil
@@ -42,6 +47,15 @@ final class MessageItem: MessageBaseModel, TableCodable {
 
     /// 备注名称
     var nickName: String? = nil
+
+    // MARK: - 内存态 UI 渲染与状态机属性（不参与 WCDB / JSON 序列化）
+
+    /// 运行时唯一标识（保障在数据库自增 ID 生成前及 Cell 高频复用时能够精准匹配回调）
+    let runtimeUUID: String = UUID().uuidString
+    /// 消息发送状态（默认已发送完成，新发消息初始化为 `.sending`）
+    var deliveryState: MessageDeliveryState = .sent
+    /// 是否展示顶部时间胶囊（默认展示，会话列表中按 5 分钟聚合规则动态折叠连续消息时间戳）
+    var showTimestamp: Bool = true
 
     enum CodingKeys: String, CodingTableKey {
         typealias Root = MessageItem

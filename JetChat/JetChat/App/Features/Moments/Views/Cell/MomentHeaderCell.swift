@@ -106,11 +106,11 @@ extension MomentHeaderCell {
     func setup() {
         self.theme.backgroundColor = themed { $0.backgroundColor5 }
 
-        addSubview(avatarImageView)
-        addSubview(usernameLb)
-        addSubview(contentLb)
-        addSubview(expendBtn)
-        addSubview(nineImageView)
+        contentView.addSubview(avatarImageView)
+        contentView.addSubview(usernameLb)
+        contentView.addSubview(contentLb)
+        contentView.addSubview(expendBtn)
+        contentView.addSubview(nineImageView)
         setupLabel()
     }
 
@@ -127,20 +127,21 @@ extension MomentHeaderCell {
                 message: nil,
                 confirmTitle: L10n.commonConfirm,
                 cancelTitle: L10n.commonCancel,
-                from: vc
-            ) {
-                if let url = URL(string: "telprompt://\(phone)") ?? URL(string: "tel://\(phone)") {
-                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                from: vc,
+                confirmHandler: {
+                    if let url = URL(string: "telprompt://\(phone)") ?? URL(string: "tel://\(phone)") {
+                        UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                    }
                 }
-            }
+            )
         }
 
         contentLb.handleMentionTap { (mention) in
-            MBConfiguredHUD.showMessage("查看 \(mention) 的主页")
+            JTProgressHUD.showMessage(AppStrings.format("moments_view_profile_format", mention))
         }
 
         contentLb.handleHashtagTap { (hashtag) in
-            MBConfiguredHUD.showMessage("进入话题 \(hashtag)")
+            JTProgressHUD.showMessage(AppStrings.format("moments_enter_topic_format", hashtag))
         }
     }
 
@@ -167,7 +168,7 @@ extension MomentHeaderCell: ListBindable {
         if viewModel.avatar.length > 0 {
             avatarImageView.setImageWithURL(
                 viewModel.avatar,
-                placeholder: R.image.ic_avatar_placeholder()!,
+                placeholder: R.image.ic_avatar_placeholder() ?? UIImage(),
                 style: .avatar
             )
         }

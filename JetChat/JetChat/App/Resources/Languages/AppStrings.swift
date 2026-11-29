@@ -450,6 +450,151 @@ public enum AppStrings {
         return "date_sunday".localized
     }
 
+    /// 【图片】 ([Photo])
+    public static var chatMessageTagImage: String {
+        return "chat_message_tag_image".localized
+    }
+
+    /// 【视频】 ([Video])
+    public static var chatMessageTagVideo: String {
+        return "chat_message_tag_video".localized
+    }
+
+    /// 转发失败：%@ (Forward failed: %@)
+    public static var chatForwardFailedFormat: String {
+        return "chat_forward_failed_format".localized
+    }
+
+    /// %d 位联系人 (%d Contacts)
+    public static var contactsCountFormat: String {
+        return "contacts_count_format".localized
+    }
+
+    /// 群聊： (Group: )
+    public static var groupNamePrefix: String {
+        return "group_name_prefix".localized
+    }
+
+    /// 无法识别的内容 (Unrecognized QR code content)
+    public static var scannerUnrecognizedContent: String {
+        return "scanner_unrecognized_content".localized
+    }
+
+    /// 保存图片 (Save Image)
+    public static var photoSaveImage: String {
+        return "photo_save_image".localized
+    }
+
+    /// 保存视频 (Save Video)
+    public static var photoSaveVideo: String {
+        return "photo_save_video".localized
+    }
+
+    /// 正在下载图片... (Downloading image...)
+    public static var photoDownloadingImage: String {
+        return "photo_downloading_image".localized
+    }
+
+    /// 图片下载失败：%@ (Failed to download image: %@)
+    public static var photoDownloadImageFailedFormat: String {
+        return "photo_download_image_failed_format".localized
+    }
+
+    /// 图片尚未加载完成 (Image is still loading)
+    public static var photoImageNotReady: String {
+        return "photo_image_not_ready".localized
+    }
+
+    /// 正在缓存视频... (Caching video...)
+    public static var photoCachingVideo: String {
+        return "photo_caching_video".localized
+    }
+
+    /// 视频下载失败 (Failed to download video)
+    public static var photoDownloadVideoFailed: String {
+        return "photo_download_video_failed".localized
+    }
+
+    /// 请在设置中开启相册访问权限 (Please allow Photos access in Settings)
+    public static var photoPermissionDenied: String {
+        return "photo_permission_denied".localized
+    }
+
+    /// 保存失败：%@ (Failed to save: %@)
+    public static var photoSaveFailedFormat: String {
+        return "photo_save_failed_format".localized
+    }
+
+    /// 已保存至系统相册 (Saved to Photos)
+    public static var photoSavedToAlbum: String {
+        return "photo_saved_to_album".localized
+    }
+
+    /// 所选媒体类型不受支持 (Unsupported media type)
+    public static var mediaErrorUnsupportedType: String {
+        return "media_error_unsupported_type".localized
+    }
+
+    /// 无法创建视频导出任务 (Unable to create video export session)
+    public static var mediaErrorExportSessionFailed: String {
+        return "media_error_export_session_failed".localized
+    }
+
+    /// 视频导出失败：%@ (Video export failed: %@)
+    public static var mediaErrorExportFailedFormat: String {
+        return "media_error_export_failed_format".localized
+    }
+
+    /// 媒体文件写入失败 (Failed to save media file)
+    public static var mediaErrorWriteFailed: String {
+        return "media_error_write_failed".localized
+    }
+
+    /// 导出任务未完成 (Video export did not complete)
+    public static var mediaErrorExportIncomplete: String {
+        return "media_error_export_incomplete".localized
+    }
+
+    /// 回复%@：%@ (Reply %@: %@)
+    public static var momentsReplyContentFormat: String {
+        return "moments_reply_content_format".localized
+    }
+
+    /// 回复%@： (Reply %@: )
+    public static var momentsReplyPlaceholderFormat: String {
+        return "moments_reply_placeholder_format".localized
+    }
+
+    /// 查看 %@ 的主页 (View %@'s Profile)
+    public static var momentsViewProfileFormat: String {
+        return "moments_view_profile_format".localized
+    }
+
+    /// 进入话题 %@ (View Topic %@)
+    public static var momentsEnterTopicFormat: String {
+        return "moments_enter_topic_format".localized
+    }
+
+    /// 朋友圈资源不存在：%@.json (Moments resource not found: %@.json)
+    public static var momentsErrorResourceNotFoundFormat: String {
+        return "moments_error_resource_not_found_format".localized
+    }
+
+    /// 朋友圈数据结构无效 (Invalid Moments data format)
+    public static var momentsErrorInvalidData: String {
+        return "moments_error_invalid_data".localized
+    }
+
+    /// 刷新失败：%@ (Refresh failed: %@)
+    public static var momentsErrorRefreshFailedFormat: String {
+        return "moments_error_refresh_failed_format".localized
+    }
+
+    /// 加载更多失败：%@ (Load more failed: %@)
+    public static var momentsErrorLoadMoreFailedFormat: String {
+        return "moments_error_load_more_failed_format".localized
+    }
+
     // MARK: - 高频极简捷别名 (Ultra-convenient Shortcuts)
 
     /// 确定

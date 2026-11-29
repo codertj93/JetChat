@@ -9,7 +9,15 @@
 import UIKit
 import AttributedString
 
-/// 聊天表情与富文本解析引擎（基于纯 Swift `AttributedString` 库构建）
+/// 富文本缓存包装盒（供 `NSCache` 存储值类型 `ASAttributedString`）
+private final class ASAttributedStringCacheBox: NSObject {
+    let value: ASAttributedString
+    init(_ value: ASAttributedString) {
+        self.value = value
+    }
+}
+
+/// 聊天表情与富文本解析引擎（基于纯 Swift `AttributedString` 库构建，内置图元内存池与富文本缓存）
 class ChatFindEmotion: NSObject {
     // MARK: - 单例
     static let shared: ChatFindEmotion = ChatFindEmotion()
@@ -18,6 +26,33 @@ class ChatFindEmotion: NSObject {
     private static let emotionRegex: NSRegularExpression? = {
         return try? NSRegularExpression(pattern: "\\[.*?\\]", options: [])
     }()
+
+    /// 表情小图标内存缓存池（避免滚动与输入时主线程高频 `UIImage(contentsOfFile:)` 磁盘 I/O）
+    private let emotionImageCache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 256
+        return cache
+    }()
+
+    /// 图文混排富文本结果缓存池（消除 `heightForRowAt` 与 `cellForRowAt` 的重复正则匹配与排版开销）
+    private let attributedTextCache: NSCache<NSString, ASAttributedStringCacheBox> = {
+        let cache = NSCache<NSString, ASAttributedStringCacheBox>()
+        cache.countLimit = 2_000
+        return cache
+    }()
+
+    /// 从内存缓存池获取表情图片，未命中时加载并缓存
+    func cachedImage(forPath path: String) -> UIImage? {
+        let key = path as NSString
+        if let cached = emotionImageCache.object(forKey: key) {
+            return cached
+        }
+        guard let image = UIImage(contentsOfFile: path) else {
+            return nil
+        }
+        emotionImageCache.setObject(image, forKey: key)
+        return image
+    }
 
     // MARK: - 基于 AttributedString 构建图文混排富文本
 
@@ -30,19 +65,29 @@ class ChatFindEmotion: NSObject {
     func buildAttributedText(text: String?, font: UIFont, textColor: UIColor? = nil) -> ASAttributedString? {
         guard let text = text else { return nil }
 
+        let colorKey = textColor?.description ?? "nil"
+        let cacheKey = "\(text)|\(font.pointSize)|\(colorKey)" as NSString
+        if let cachedBox = attributedTextCache.object(forKey: cacheKey) {
+            return cachedBox.value
+        }
+
         var baseAttributes: [ASAttributedString.Attribute] = [.font(font)]
         if let textColor = textColor {
             baseAttributes.append(.foreground(textColor))
         }
 
         guard let regex = Self.emotionRegex else {
-            return ASAttributedString(string: text, with: baseAttributes)
+            let plain = ASAttributedString(string: text, with: baseAttributes)
+            attributedTextCache.setObject(ASAttributedStringCacheBox(plain), forKey: cacheKey)
+            return plain
         }
 
         let nsText = text as NSString
         let matches = regex.matches(in: text, options: [], range: NSRange(location: 0, length: nsText.length))
         guard !matches.isEmpty else {
-            return ASAttributedString(string: text, with: baseAttributes)
+            let plain = ASAttributedString(string: text, with: baseAttributes)
+            attributedTextCache.setObject(ASAttributedStringCacheBox(plain), forKey: cacheKey)
+            return plain
         }
 
         var result = ASAttributedString(string: "", with: baseAttributes)
@@ -58,7 +103,7 @@ class ChatFindEmotion: NSObject {
 
             let emojiCode = nsText.substring(with: match.range)
             if let imgPath = findImagePath(emojiCode: emojiCode),
-               let image = UIImage(contentsOfFile: imgPath) {
+               let image = cachedImage(forPath: imgPath) {
                 let attachment: ASAttributedString = "\(.image(image, bounds: emojiBounds))"
                 result += attachment
             } else {
@@ -73,6 +118,7 @@ class ChatFindEmotion: NSObject {
             result += ASAttributedString(string: suffixStr, with: baseAttributes)
         }
 
+        attributedTextCache.setObject(ASAttributedStringCacheBox(result), forKey: cacheKey)
         return result
     }
 

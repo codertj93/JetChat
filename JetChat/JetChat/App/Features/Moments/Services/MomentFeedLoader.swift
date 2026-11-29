@@ -16,9 +16,9 @@ enum MomentFeedLoaderError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case let .resourceNotFound(resource):
-            return "朋友圈资源不存在：\(resource).json"
+            return AppStrings.format("moments_error_resource_not_found_format", resource)
         case .invalidPayload:
-            return "朋友圈数据结构无效"
+            return AppStrings.momentsErrorInvalidData
         }
     }
 }

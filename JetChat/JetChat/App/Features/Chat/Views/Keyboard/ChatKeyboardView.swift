@@ -7,7 +7,6 @@
 //
 
 import UIKit
-import SwiftyJSON
 
 /// 聊天输入键盘核心代理协议
 protocol ChatKeyboardViewDelegate: AnyObject {
@@ -179,6 +178,31 @@ final class ChatKeyboardView: UIView {
         NotificationCenter.default.removeObserver(self)
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let width = bounds.width > 0 ? bounds.width : containerWidth
+        guard width > 0 else { return }
+
+        toolBarView.frame = CGRect(x: 0, y: 0, width: width, height: toolBarHeight)
+
+        let spaceY = toolBarView.height - kSpace - kViewWH
+        let textW = width - kViewWH * 2 - kSpace * 4
+        chatTextView.frame = CGRect(x: kSpace, y: kSpace, width: max(120, textW), height: toolBarHeight - kSpace * 2)
+        emojiButton.frame = CGRect(x: width - kViewWH * 2 - kSpace * 2, y: spaceY, width: kViewWH, height: kViewWH)
+        moreButton.frame = CGRect(x: width - kViewWH - kSpace, y: spaceY, width: kViewWH, height: kViewWH)
+
+        topLineView.frame = CGRect(x: 0, y: 0, width: width, height: kLineHeight)
+        bottomLineView.frame = CGRect(x: 0, y: toolBarView.height - kLineHeight, width: width, height: kLineHeight)
+
+        contentView.frame = CGRect(x: 0, y: toolBarView.maxY, width: width, height: contentHeight)
+        if !emojiListView.isHidden {
+            emojiListView.frame = contentView.bounds
+        }
+        if !moreMenuView.isHidden {
+            moreMenuView.frame = contentView.bounds
+        }
+    }
+
     // MARK: - Setup
 
     private func setupKeyboardView() {
@@ -279,7 +303,7 @@ extension ChatKeyboardView: UITextViewDelegate {
         guard !content.isBlank else { return }
         delegate?.keyboard(self, DidFinish: content)
 
-        chatTextView.clear()
+        chatTextView.resetInput()
         changeKeyboardHeight(height: kDefaultTextHeight)
     }
 }
@@ -302,23 +326,24 @@ extension ChatKeyboardView {
         contentHeight = 0
         emojiButton.isSelected = false
 
-        if isShowEmoji || isShowMore {
-            isShowMore = false
-            isShowEmoji = false
-            emojiListView.isHidden = true
-            moreMenuView.isHidden = true
-            moreMenuView.hidePageController = true
-            emojiListView.hidePageController = true
-        }
+        let wasShowingPanel = isShowEmoji || isShowMore
+        isShowMore = false
+        isShowEmoji = false
 
         delegate?.keyboard(self, DidBecome: true)
 
         let width = containerWidth
         let targetY = max(0, containerHeight - toolBarHeight - keyboardHeight)
 
+        // 采用系统键盘原生曲线执行无缝接力过渡，动画完成后再隐藏底层表情/更多面板，彻底消除掉底闪跳
         UIView.animate(withDuration: duration, delay: 0, options: [animationOptions, .beginFromCurrentState]) {
-            self.contentView.frame = CGRect(x: 0, y: self.toolBarView.maxY, width: width, height: 0)
             self.applyKeyboardFrame(CGRect(x: 0, y: targetY, width: width, height: self.toolBarHeight))
+        } completion: { _ in
+            if wasShowingPanel && self.isShowKeyboard {
+                self.contentView.frame = CGRect(x: 0, y: self.toolBarView.maxY, width: width, height: 0)
+                self.emojiListView.isHidden = true
+                self.moreMenuView.isHidden = true
+            }
         }
     }
 
@@ -352,6 +377,7 @@ extension ChatKeyboardView {
     @objc private func keyboardNeedHide(_ noti: NSNotification) {
         guard isShowKeyboard || isShowEmoji || isShowMore else { return }
 
+        let wasShowingPanel = isShowEmoji || isShowMore
         isShowEmoji = false
         isShowMore = false
         emojiButton.isSelected = false
@@ -360,13 +386,10 @@ extension ChatKeyboardView {
             chatTextView.resignFirstResponder()
         }
 
-        moreMenuView.hidePageController = true
-        emojiListView.hidePageController = true
-        emojiListView.isHidden = true
-        moreMenuView.isHidden = true
-
-        contentHeight = 0.0
-        restToolbarContentHeight(true)
+        if wasShowingPanel {
+            contentHeight = 0.0
+            restToolbarContentHeight(true)
+        }
         delegate?.keyboard(self, DidBecome: false)
     }
 }
@@ -384,16 +407,10 @@ extension ChatKeyboardView {
             if isShowMore {
                 isShowMore = false
                 moreMenuView.isHidden = true
-                moreMenuView.hidePageController = true
             }
             showEmojiView()
         } else {
-            isShowEmoji = false
-            contentHeight = 0.0
-            contentView.isHidden = true
-            moreMenuView.hidePageController = true
-            emojiListView.hidePageController = true
-            emojiListView.isHidden = true
+            // 从表情面板切回系统键盘：保持当前面板占位直至系统键盘动画接管，杜绝瞬间塌陷闪跳
             chatTextView.becomeFirstResponder()
         }
     }
@@ -404,21 +421,17 @@ extension ChatKeyboardView {
         contentView.isHidden = false
         emojiListView.isHidden = false
         moreMenuView.isHidden = true
+        emojiListView.reloadData()
         chatTextView.resignFirstResponder()
 
         restToolbarContentHeight()
-        emojiListView.reloadData()
         delegate?.keyboard(self, DidBecome: true)
     }
 
     /// 更多按钮点击切换（系统键盘/表情面板 ⇄ 更多面板）
     @objc private func moreDidAction(_ button: UIButton) {
         if isShowMore {
-            // 再次点击更多按钮时切换回系统键盘输入
-            isShowMore = false
-            contentHeight = 0.0
-            moreMenuView.isHidden = true
-            moreMenuView.hidePageController = true
+            // 再次点击更多按钮时无缝切换回系统键盘输入
             chatTextView.becomeFirstResponder()
             return
         }
@@ -431,15 +444,14 @@ extension ChatKeyboardView {
         contentView.isHidden = false
         moreMenuView.isHidden = false
         emojiListView.isHidden = true
-        emojiListView.hidePageController = true
+        moreMenuView.reloadData()
         chatTextView.resignFirstResponder()
 
         restToolbarContentHeight()
-        moreMenuView.reloadData()
         delegate?.keyboard(self, DidBecome: true)
     }
 
-    /// 重新计算并动画更新底部功能面板容器高度与纵坐标
+    /// 重新计算并动画更新底部功能面板容器高度与纵坐标（对齐 iOS 原生键盘动画曲线 curve = 7）
     private func restToolbarContentHeight(_ isReset: Bool = false) {
         let width = containerWidth
         let totalH = toolBarHeight + contentHeight
@@ -453,11 +465,17 @@ extension ChatKeyboardView {
             targetY = max(0, containerHeight - totalH)
         }
 
-        UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut, .beginFromCurrentState]) {
+        let keyboardCurveOptions = UIView.AnimationOptions(rawValue: 7 << 16)
+        UIView.animate(withDuration: 0.25, delay: 0, options: [keyboardCurveOptions, .beginFromCurrentState]) {
             self.contentView.frame = CGRect(x: 0, y: self.toolBarView.maxY, width: width, height: self.contentHeight)
             self.emojiListView.frame = self.contentView.bounds
             self.moreMenuView.frame = self.contentView.bounds
             self.applyKeyboardFrame(CGRect(x: 0, y: targetY, width: width, height: totalH))
+        } completion: { _ in
+            if isReset {
+                self.emojiListView.isHidden = true
+                self.moreMenuView.isHidden = true
+            }
         }
     }
 }

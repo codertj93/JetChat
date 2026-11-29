@@ -890,4 +890,269 @@ class JetChatTests: XCTestCase {
         ThemeCenter.shared.saveSelectionTheme(mode: .system)
         XCTAssertTrue(dummyWindow.rootViewController === dummyVC)
     }
+
+    func testChatMessageTimestampGroupingAndPreLayout() {
+        MessageRowLayout.clearCache()
+
+        let msg1 = MessageItem()
+        msg1.messageId = 1001
+        msg1.msgType = 1
+        msg1.sendType = 0
+        msg1.message = "第一条消息[微笑]"
+        msg1.date = "2026-11-29 14:00:00"
+
+        let msg2 = MessageItem()
+        msg2.messageId = 1002
+        msg2.msgType = 1
+        msg2.sendType = 0
+        msg2.message = "1分钟内的连续消息[得意]"
+        msg2.date = "2026-11-29 14:01:00"
+
+        let msg3 = MessageItem()
+        msg3.messageId = 1003
+        msg3.msgType = 1
+        msg3.sendType = 1
+        msg3.message = "10分钟后的消息"
+        msg3.date = "2026-11-29 14:11:30"
+
+        MessageRowLayout.applyTimestampGrouping(to: [msg1, msg2, msg3])
+
+        XCTAssertTrue(msg1.showTimestamp)
+        XCTAssertFalse(msg2.showTimestamp)
+        XCTAssertTrue(msg3.showTimestamp)
+
+        let fullHeaderHeight = MessageRowLayout.rowHeight(for: msg1, availableWidth: 375)
+        msg1.showTimestamp = false
+        let collapsedHeaderHeight = MessageRowLayout.rowHeight(for: msg1, availableWidth: 375)
+        XCTAssertLessThan(collapsedHeaderHeight, fullHeaderHeight)
+
+        let bubbleSize = MessageRowLayout.textBubbleSize(for: msg1, availableWidth: 375)
+        XCTAssertGreaterThan(bubbleSize.width, 0)
+        XCTAssertGreaterThan(bubbleSize.height, 0)
+    }
+
+    func testMessageViewModelDeterministicOutgoingDirection() {
+        let singleChat = MessageChatModel()
+        singleChat.uid = 20001
+        singleChat.name = "测试好友"
+        singleChat.chatType = 1
+
+        let viewModel = MessageViewModel(chatModel: singleChat)
+        let trigger = PublishSubject<Void>()
+        let output = viewModel.transform(input: MessageViewModel.Input(makeMessage: trigger.asObservable()))
+        let disposeBag = DisposeBag()
+
+        var generatedMessages: [MessageItem] = []
+        output.message
+            .drive(onNext: { item in
+                if item.msgType != nil {
+                    generatedMessages.append(item)
+                }
+            })
+            .disposed(by: disposeBag)
+
+        // 连续发送 10 次文本消息，验证在单聊下 100% 确定性作为本人发送（sendType == 0），绝不随机翻转为对方消息
+        for index in 0..<10 {
+            viewModel.messageType.accept(.text)
+            viewModel.content.accept("确定性发送测试 \(index)")
+            trigger.onNext(())
+        }
+
+        XCTAssertEqual(generatedMessages.count, 10)
+        for msg in generatedMessages {
+            XCTAssertEqual(msg.sendType, 0)
+            XCTAssertEqual(msg.deliveryState, .sending)
+        }
+    }
+
+    func testNavPopupMenuItemAndBilingualLocalizationCoverage() {
+        let menuItem = NavPopupMenuItem(
+            title: AppStrings.conversationActionSingleChat,
+            iconName: "ic_tabbar01_selected",
+            showsSeparator: true
+        )
+        XCTAssertEqual(menuItem.title, AppStrings.conversationActionSingleChat)
+        XCTAssertEqual(menuItem.iconName, "ic_tabbar01_selected")
+        XCTAssertTrue(menuItem.showsSeparator)
+
+        let originalLang = LanguageManager.manager.selectedLanguage ?? .chinese
+        defer {
+            LanguageManager.manager.setCurrentLanguage(originalLang)
+        }
+
+        LanguageManager.manager.setCurrentLanguage(.english)
+        XCTAssertEqual(AppStrings.chatMessageTagImage, "[Photo]")
+        XCTAssertEqual(AppStrings.chatMessageTagVideo, "[Video]")
+        XCTAssertEqual(AppStrings.photoSaveImage, "Save Image")
+        XCTAssertEqual(AppStrings.photoSaveVideo, "Save Video")
+        XCTAssertEqual(AppStrings.scannerUnrecognizedContent, "Unrecognized QR code content")
+
+        LanguageManager.manager.setCurrentLanguage(.chinese)
+        XCTAssertEqual(AppStrings.chatMessageTagImage, "【图片】")
+        XCTAssertEqual(AppStrings.chatMessageTagVideo, "【视频】")
+        XCTAssertEqual(AppStrings.photoSaveImage, "保存图片")
+        XCTAssertEqual(AppStrings.photoSaveVideo, "保存视频")
+        XCTAssertEqual(AppStrings.scannerUnrecognizedContent, "无法识别的内容")
+    }
+
+    func testPureSwiftJTHUDAndJTProgressHUDIntegration() {
+        let testContainer = UIView(frame: CGRect(x: 0, y: 0, width: 375, height: 667))
+
+        // 1. 验证各种 Mode 初始化及指示器装配
+        let hud = JTHUD.show(addedTo: testContainer, animated: false)
+        XCTAssertNotNil(hud)
+        XCTAssertEqual(hud.mode, .indeterminate)
+        XCTAssertTrue(testContainer.subviews.contains(hud))
+
+        // 2. 验证 HUDAssets 文件夹图片资源加载与动态配置器 JTHUDAssetImage
+        XCTAssertNotNil(JTHUDAssetImage.success)
+        XCTAssertNotNil(JTHUDAssetImage.failure)
+        XCTAssertNotNil(JTHUDAssetImage.error)
+        XCTAssertNotNil(JTHUDAssetImage.statusError)
+
+        // 验证全局自定义图片覆盖与恢复机制
+        let overrideImage = UIImage()
+        JTHUDAssetImage.customSuccessImage = overrideImage
+        XCTAssertEqual(JTHUDAssetImage.success, overrideImage)
+        JTHUDAssetImage.customSuccessImage = nil
+        XCTAssertNotNil(JTHUDAssetImage.success)
+
+        // 3. 模式切换 (支持图片与矢量 fallback)
+        hud.mode = .success(JTHUDAssetImage.success)
+        XCTAssertEqual(hud.mode, .success(JTHUDAssetImage.success))
+
+        hud.mode = .failure(JTHUDAssetImage.failure)
+        XCTAssertEqual(hud.mode, .failure(JTHUDAssetImage.failure))
+
+        hud.mode = .error(JTHUDAssetImage.error)
+        XCTAssertEqual(hud.mode, .error(JTHUDAssetImage.error))
+
+        hud.mode = .warning(JTHUDAssetImage.statusError)
+        XCTAssertEqual(hud.mode, .warning(JTHUDAssetImage.statusError))
+
+        hud.mode = .annularDeterminate
+        hud.progress = 0.75
+        XCTAssertEqual(hud.progress, 0.75)
+
+        hud.mode = .determinate
+        hud.progress = 0.5
+        XCTAssertEqual(hud.progress, 0.5)
+
+        hud.mode = .determinateHorizontalBar
+        hud.progress = 0.3
+        XCTAssertEqual(hud.progress, 0.3)
+
+        hud.mode = .text
+        hud.label.text = "测试纯文本 Toast"
+        XCTAssertEqual(hud.label.text, "测试纯文本 Toast")
+
+        let customLabel = UILabel()
+        customLabel.text = "Custom"
+        hud.mode = .customView(customLabel)
+        XCTAssertEqual(hud.mode, .customView(customLabel))
+
+        // 4. 样式定制与正方形模式
+        hud.isSquare = true
+        XCTAssertTrue(hud.isSquare)
+        hud.minSize = CGSize(width: 120, height: 120)
+        XCTAssertEqual(hud.minSize, CGSize(width: 120, height: 120))
+        hud.contentColor = .systemYellow
+        XCTAssertEqual(hud.contentColor, .systemYellow)
+
+        testContainer.layoutIfNeeded()
+        hud.layoutIfNeeded()
+
+        // 5. 触控拦截模式测试 (blockTouches vs passThroughTouches)
+        hud.interactionMode = .blockTouches
+        XCTAssertTrue(hud.point(inside: CGPoint(x: 10, y: 10), with: nil))
+
+        hud.interactionMode = .passThroughTouches
+        // 点击在左上角空白区域应穿透 (返回 false)
+        XCTAssertFalse(hud.point(inside: CGPoint(x: 10, y: 10), with: nil))
+        // 点击在居中卡片内部应拦截 (返回 true)
+        XCTAssertTrue(hud.point(inside: CGPoint(x: 187, y: 333), with: nil))
+
+        // 6. 查找与隐藏
+        let foundHud = JTHUD.hud(for: testContainer)
+        XCTAssertEqual(foundHud, hud)
+
+        let hideResult = JTHUD.hide(for: testContainer, animated: false)
+        XCTAssertTrue(hideResult)
+        XCTAssertNil(JTHUD.hud(for: testContainer))
+
+        // 7. 验证 JTProgressHUD 门面调用
+        JTProgressHUD.showStatus("加载中...", view: testContainer)
+        let statusHud = JTHUD.hud(for: testContainer)
+        XCTAssertNotNil(statusHud)
+        XCTAssertEqual(statusHud?.label.text, "加载中...")
+
+        JTProgressHUD.hide(testContainer)
+        XCTAssertNil(JTHUD.hud(for: testContainer))
+
+        // 8. 验证成功状态图片资源装配 (icon_hud_success)
+        JTProgressHUD.showSuccess("保存成功", view: testContainer)
+        let successHud = JTHUD.hud(for: testContainer)
+        XCTAssertNotNil(successHud)
+        XCTAssertEqual(successHud?.label.text, "保存成功")
+        XCTAssertEqual(successHud?.mode, .success(JTHUDAssetImage.success))
+
+        JTProgressHUD.hide(testContainer)
+        XCTAssertNil(JTHUD.hud(for: testContainer))
+
+        // 9. 验证错误状态图片资源装配 (icon_hud_error)
+        JTProgressHUD.showImageError("权限拒绝", view: testContainer)
+        let errorHud = JTHUD.hud(for: testContainer)
+        XCTAssertNotNil(errorHud)
+        XCTAssertEqual(errorHud?.label.text, "权限拒绝")
+        XCTAssertEqual(errorHud?.mode, .error(JTHUDAssetImage.error))
+
+        JTProgressHUD.hide(testContainer)
+        XCTAssertNil(JTHUD.hud(for: testContainer))
+
+        // 10. 验证 UIView 便捷扩展 (view.showToast / view.hideHUD) 与 AppHUD 全局别名
+        testContainer.showToast(message: "视图扩展调用")
+        let extHud = JTHUD.hud(for: testContainer)
+        XCTAssertNotNil(extHud)
+        XCTAssertEqual(extHud?.label.text, "视图扩展调用")
+
+        let hideExtResult = testContainer.hideHUD(animated: false)
+        XCTAssertTrue(hideExtResult)
+        XCTAssertNil(JTHUD.hud(for: testContainer))
+
+        AppHUD.showMessageInView("操作成功", view: testContainer)
+        let messageHud = JTHUD.hud(for: testContainer)
+        XCTAssertNotNil(messageHud)
+        XCTAssertEqual(messageHud?.label.text, "操作成功")
+        XCTAssertEqual(messageHud?.mode, .text)
+
+        AppHUD.hide(testContainer)
+        XCTAssertNil(JTHUD.hud(for: testContainer))
+
+        // 11. 验证界面适配性：位置枚举 (Top / Bottom / Center / Custom)、Margin与防溢出边界
+        let positionHud = JTHUD.show(addedTo: testContainer, animated: false)
+        positionHud.position = .top(offset: 30)
+        XCTAssertEqual(positionHud.position, .top(offset: 30))
+        positionHud.position = .bottom(offset: 40)
+        XCTAssertEqual(positionHud.position, .bottom(offset: 40))
+        positionHud.position = .custom(CGPoint(x: 10, y: -50))
+        XCTAssertEqual(positionHud.position, .custom(CGPoint(x: 10, y: -50)) )
+        positionHud.position = .center
+        XCTAssertEqual(positionHud.position, .center)
+
+        positionHud.margin = 25.0
+        XCTAssertEqual(positionHud.margin, 25.0)
+
+        // 验证 customView 双向绑定
+        let myCustomView = UIView(frame: CGRect(x: 0, y: 0, width: 60, height: 60))
+        positionHud.customView = myCustomView
+        XCTAssertEqual(positionHud.mode, .customView(myCustomView))
+        XCTAssertEqual(positionHud.customView, myCustomView)
+
+        // 验证无障碍辅助特性 (VoiceOver)
+        positionHud.label.text = "无障碍播报测试"
+        XCTAssertTrue(positionHud.bezelView.isAccessibilityElement)
+
+        positionHud.hide(animated: false)
+        XCTAssertNil(JTHUD.hud(for: testContainer))
+    }
 }

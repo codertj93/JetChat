@@ -1,5 +1,5 @@
 //
-//  JXTextView.swift
+//  MomentTextView.swift
 //
 //  Created by Jett on 2020/5/9.
 //  Copyright © 2022 Jett. All rights reserved.
@@ -19,7 +19,7 @@ class MomentTextView: UITextView {
 
     fileprivate lazy var placeholderLb: UILabel = {
         let lb = UILabel()
-        lb.text = "请输入内容...."
+        lb.text = AppStrings.commonInputPlaceholder
         lb.font = self.font
         lb.textColor = UIColor.lightGray
         lb.frame.origin = CGPoint(x: 5, y: 8)
@@ -85,7 +85,7 @@ fileprivate extension MomentTextView {
 
     }
     @objc func keyboardChanged(n: Notification){
-        guard isFirstResponder || window != nil else { return }
+        guard isFirstResponder else { return }
         guard let rect = (n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
             let duration = (n.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue else{
                 return
@@ -106,8 +106,10 @@ extension MomentTextView: UITextViewDelegate {
             onKeyAction?(.done)
             return false
         }
-        if textView.text.count >= maxCount {
-            textView.text = String(textView.text.prefix(maxCount-1))
+        let currentText = textView.text ?? ""
+        guard let stringRange = Range(range, in: currentText) else { return false }
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
+        if updatedText.count > maxCount {
             return false
         }
         return true

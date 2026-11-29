@@ -1,5 +1,5 @@
 //
-//  DraggableDismissAnimator.swift
+//  BottomPopupDismissAnimator.swift
 //  PresentationController
 //
 //  Created by Emre on 11.09.2018.

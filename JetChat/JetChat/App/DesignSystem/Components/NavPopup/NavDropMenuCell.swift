@@ -13,22 +13,35 @@ class NavDropMenuCell: UITableViewCell {
 
     // MARK: - setter && getter
 
-    var model: CellDataConfig? {
+    var model: NavPopupMenuItem? {
         didSet {
             guard let model = model else {
                 return
             }
 
             titleLabel.text = model.title
-            if let imageName = model.image {
+            if let imageName = model.iconName, !imageName.isBlank {
                 leftImageView.image = UIImage(named: imageName)
             }
-            lineView.isHidden = !model.isShow
+            lineView.isHidden = !model.showsSeparator
 
-            if model.image.isBlank {
-                titleLabel.snp.remakeConstraints { (make) in
+            if model.iconName.isBlank {
+                leftImageView.isHidden = true
+                leftImageView.image = nil
+                titleLabel.snp.remakeConstraints { make in
+                    make.center.equalToSuperview()
+                }
+            } else {
+                leftImageView.isHidden = false
+                leftImageView.snp.remakeConstraints { make in
                     make.centerY.equalToSuperview()
-                    make.centerX.equalToSuperview()
+                    make.left.equalToSuperview().offset(16)
+                    make.width.height.equalTo(25)
+                }
+                titleLabel.snp.remakeConstraints { make in
+                    make.centerY.equalToSuperview()
+                    make.left.equalTo(leftImageView.snp.right).offset(8)
+                    make.right.lessThanOrEqualToSuperview().offset(-10)
                 }
             }
         }

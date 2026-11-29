@@ -1,5 +1,5 @@
 //
-//  ContactsInfoView.swift
+//  ContactInfoView.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2019/11/30.
@@ -23,6 +23,8 @@ class ContactInfoView: UIView {
 
             if let nickName = model.nickName, nickName.length > 0 {
                 nickLabel.text = AppStrings.contactsRemarkPrefix + nickName
+            } else {
+                nickLabel.text = nil
             }
 
             uidLabel.text = "uid：\(model.uid ?? 1000)"
@@ -39,7 +41,7 @@ class ContactInfoView: UIView {
 
     private lazy var avatarView: UIImageView = {
         let imageView = UIImageView()
-        imageView.backgroundColor = .random
+        imageView.theme.backgroundColor = themed { $0.backgroundColor2 }
         imageView.cornerRadius = 5
         return imageView
     }()
@@ -94,16 +96,19 @@ class ContactInfoView: UIView {
         nameLabel.snp.remakeConstraints { (make) in
             make.top.equalTo(avatarView).offset(2)
             make.left.equalTo(avatarView.snp.right).offset(10)
+            make.right.lessThanOrEqualToSuperview().offset(-10)
         }
 
         nickLabel.snp.remakeConstraints { (make) in
             make.left.equalTo(nameLabel)
             make.top.equalTo(nameLabel.snp.bottom).offset(5)
+            make.right.lessThanOrEqualToSuperview().offset(-10)
         }
 
         uidLabel.snp.remakeConstraints { (make) in
             make.bottom.equalTo(avatarView).offset(-2)
             make.left.equalTo(nameLabel)
+            make.right.lessThanOrEqualToSuperview().offset(-10)
         }
     }
 }

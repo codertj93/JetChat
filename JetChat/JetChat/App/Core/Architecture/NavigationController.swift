@@ -79,6 +79,12 @@ open class NavigationController: UINavigationController {
 
 extension NavigationController: UINavigationControllerDelegate, UIGestureRecognizerDelegate {
 
+    private static var isTransitioningKey: UInt8 = 0
+    private var isTransitioning: Bool {
+        get { (objc_getAssociatedObject(self, &Self.isTransitioningKey) as? Bool) ?? false }
+        set { objc_setAssociatedObject(self, &Self.isTransitioningKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+    }
+
     open override func pushViewController(_ viewController: UIViewController, animated: Bool) {
         if viewControllers.count > 0 {
             viewController.hidesBottomBarWhenPushed = true
@@ -86,7 +92,16 @@ extension NavigationController: UINavigationControllerDelegate, UIGestureRecogni
             viewController.navigationItem.leftBarButtonItem = backItem
             interactivePopGestureRecognizer?.isEnabled = true
         }
+        isTransitioning = true
         super.pushViewController(viewController, animated: animated)
+    }
+
+    public func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
+        isTransitioning = false
+        if viewController is ChatViewController {
+            interactivePopGestureRecognizer?.isEnabled = false
+            fd_fullscreenPopGestureRecognizer.isEnabled = false
+        }
     }
 
     @objc private func pop() {
@@ -95,7 +110,7 @@ extension NavigationController: UINavigationControllerDelegate, UIGestureRecogni
 
     public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard viewControllers.count > 1 else { return false }
-        if let isTransitioning = value(forKey: "_isTransitioning") as? Bool, isTransitioning {
+        if isTransitioning {
             return false
         }
         return true

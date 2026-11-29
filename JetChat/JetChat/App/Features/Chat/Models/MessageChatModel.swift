@@ -10,7 +10,11 @@ import UIKit
 import WCDBSwift
 
 /// 聊天对象会话模型，映射数据库 `chatTable`，记录单聊/群聊元数据与最近消息摘要。
-final class MessageChatModel: MessageBaseModel, TableCodable {
+final class MessageChatModel: NSObject, TableCodable {
+
+    required override init() {
+        super.init()
+    }
 
     /// 主键自增id
     var identifier: Int? = nil

@@ -10,7 +10,7 @@ import UIKit
 import IGListKit
 import IGListDiffKit
 
-enum ViewModelEnum: String {
+private enum MomentSectionItemType: String {
     case top, header, image_single, location, bottom, comment
 }
 
@@ -140,26 +140,26 @@ extension MomentBindingSection: ListBindingSectionControllerDataSource, ListBind
     func sectionController(_ sectionController: ListBindingSectionController<ListDiffable>, viewModelsFor object: Any) -> [ListDiffable] {
         guard let object = object as? MomentInfo else { return [] }
         if object.userInfo?.background_url != nil || object.userInfo != nil {
-            return [ViewModelEnum.top.rawValue as ListDiffable]
+            return [MomentSectionItemType.top.rawValue as ListDiffable]
         }
         var results: [ListDiffable] = []
         if object.images.count == 1 {
-            results.append(ViewModelEnum.image_single.rawValue as ListDiffable)
+            results.append(MomentSectionItemType.image_single.rawValue as ListDiffable)
         } else {
-            results.append(ViewModelEnum.header.rawValue as ListDiffable)
+            results.append(MomentSectionItemType.header.rawValue as ListDiffable)
         }
         if !object.location.isEmpty {
-            results.append(ViewModelEnum.location.rawValue as ListDiffable)
+            results.append(MomentSectionItemType.location.rawValue as ListDiffable)
         }
-        results.append(ViewModelEnum.bottom.rawValue as ListDiffable)
-        results.append(ViewModelEnum.comment.rawValue as ListDiffable)
+        results.append(MomentSectionItemType.bottom.rawValue as ListDiffable)
+        results.append(MomentSectionItemType.comment.rawValue as ListDiffable)
         return results
     }
 
     func sectionController(_ sectionController: ListBindingSectionController<ListDiffable>, cellForViewModel viewModel: Any, at index: Int) -> UICollectionViewCell & ListBindable {
 
         guard let rawViewModel = viewModel as? String,
-              let resolvedViewModel = ViewModelEnum(rawValue: rawViewModel) else {
+              let resolvedViewModel = MomentSectionItemType(rawValue: rawViewModel) else {
             return momentTopCell(at: index)
         }
         switch resolvedViewModel {
@@ -181,7 +181,7 @@ extension MomentBindingSection: ListBindingSectionControllerDataSource, ListBind
     func sectionController(_ sectionController: ListBindingSectionController<ListDiffable>, sizeForViewModel viewModel: Any, at index: Int) -> CGSize {
         guard let object = object as? MomentInfo,
               let rawViewModel = viewModel as? String,
-              let resolvedViewModel = ViewModelEnum(rawValue: rawViewModel),
+              let resolvedViewModel = MomentSectionItemType(rawValue: rawViewModel),
               let collectionContext = collectionContext else {
             return .zero
         }

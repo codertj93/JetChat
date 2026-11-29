@@ -63,7 +63,7 @@ public final class ChatViewModel: AppBaseViewModel, AppViewModelType {
                 guard let self = self else { return .empty() }
                 let msg = Message(
                     chatId: self.targetContact.id,
-                    content: "[图片]",
+                    content: AppStrings.chatMessageTagImage,
                     type: .image,
                     direction: .outgoing,
                     imageURL: imageURL,
@@ -79,7 +79,7 @@ public final class ChatViewModel: AppBaseViewModel, AppViewModelType {
                 guard let self = self else { return .empty() }
                 let msg = Message(
                     chatId: self.targetContact.id,
-                    content: "[视频]",
+                    content: AppStrings.chatMessageTagVideo,
                     type: .video,
                     direction: .outgoing,
                     imageURL: pair.imageURL,

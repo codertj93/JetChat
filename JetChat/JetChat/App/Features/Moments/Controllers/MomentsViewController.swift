@@ -203,7 +203,7 @@ fileprivate extension MomentsViewController {
         ) { [weak self] noti in
             guard let self = self else { return }
             let infoVC = ContactInfoViewController()
-            if let userInfo = noti.object as? MoUserInfo {
+            if let userInfo = noti.object as? MomentUserInfo {
                 let chatModel = MessageChatModel()
                 chatModel.uid = userInfo.user_id
                 chatModel.nickName = userInfo.user_name

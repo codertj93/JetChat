@@ -57,6 +57,11 @@ public class ActionSheetCell: UITableViewCell {
 
     // MARK: - Lifecycle
 
+    public override func setHighlighted(_ highlighted: Bool, animated: Bool) {
+        super.setHighlighted(highlighted, animated: animated)
+        contentView.alpha = highlighted ? 0.6 : 1.0
+    }
+
     public override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         selectionStyle = .none

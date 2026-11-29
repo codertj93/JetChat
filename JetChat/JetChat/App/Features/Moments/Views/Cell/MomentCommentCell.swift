@@ -92,7 +92,7 @@ class MomentCommentCell: UICollectionViewCell {
     func setup() {
         self.theme.backgroundColor = themed { $0.backgroundColor5 }
 
-        addSubview(containerView)
+        contentView.addSubview(containerView)
         containerView.addSubview(thumbIcon)
         containerView.addSubview(thumbView)
 
@@ -100,7 +100,7 @@ class MomentCommentCell: UICollectionViewCell {
         containerView.addSubview(commentIcon)
         containerView.addSubview(commentView)
 
-        addSubview(separatorV)
+        contentView.addSubview(separatorV)
     }
 
     var viewModel: MomentInfo?

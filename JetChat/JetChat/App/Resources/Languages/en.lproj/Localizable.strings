@@ -109,3 +109,36 @@
 "date_friday" = "Friday";
 "date_saturday" = "Saturday";
 "date_sunday" = "Sunday";
+
+/* Media & Photo Browser */
+"chat_message_tag_image" = "[Photo]";
+"chat_message_tag_video" = "[Video]";
+"chat_forward_failed_format" = "Forward failed: %@";
+"contacts_count_format" = "%d Contacts";
+"group_name_prefix" = "Group: ";
+"scanner_unrecognized_content" = "Unrecognized QR code content";
+"photo_save_image" = "Save Image";
+"photo_save_video" = "Save Video";
+"photo_downloading_image" = "Downloading image...";
+"photo_download_image_failed_format" = "Failed to download image: %@";
+"photo_image_not_ready" = "Image is still loading";
+"photo_caching_video" = "Caching video...";
+"photo_download_video_failed" = "Failed to download video";
+"photo_permission_denied" = "Please allow Photos access in Settings";
+"photo_save_failed_format" = "Failed to save: %@";
+"photo_saved_to_album" = "Saved to Photos";
+"media_error_unsupported_type" = "Unsupported media type";
+"media_error_export_session_failed" = "Unable to create video export session";
+"media_error_export_failed_format" = "Video export failed: %@";
+"media_error_write_failed" = "Failed to save media file";
+"media_error_export_incomplete" = "Video export did not complete";
+
+/* Moments Extended */
+"moments_reply_content_format" = "Reply %@: %@";
+"moments_reply_placeholder_format" = "Reply %@: ";
+"moments_view_profile_format" = "View %@'s Profile";
+"moments_enter_topic_format" = "View Topic %@";
+"moments_error_resource_not_found_format" = "Moments resource not found: %@.json";
+"moments_error_invalid_data" = "Invalid Moments data format";
+"moments_error_refresh_failed_format" = "Refresh failed: %@";
+"moments_error_load_more_failed_format" = "Load more failed: %@";

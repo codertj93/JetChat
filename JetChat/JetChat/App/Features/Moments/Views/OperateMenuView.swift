@@ -61,16 +61,22 @@ class OperateMenuView: UIView {
 
     static func show(_ relative: UIView, isLiked: Bool, canComment: Bool, completed: ((Int)->Void)?) {
         let v = OperateMenuView(isLiked, canComment: canComment, completed: completed)
-        kActiveWindow?.addSubview(v)
-        // 计算相对于屏幕的位置
-        let frame = relative.convert(relative.bounds, to: kActiveWindow)
+        let targetWindow = kActiveWindow ?? UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
+        guard let window = targetWindow else { return }
+
+        window.addSubview(v)
+        v.frame = window.bounds
+        let frame = relative.convert(relative.bounds, to: window)
         v.show(by: frame)
     }
 
     fileprivate var completed: ((Int)->Void)?
     fileprivate var canComment = true
     private init(_ isLiked: Bool, canComment: Bool, completed: ((Int)->Void)?) {
-        super.init(frame: kScreen)
+        super.init(frame: UIScreen.main.bounds)
         self.completed = completed
         thumbupBtn.isSelected = isLiked
         self.canComment = canComment

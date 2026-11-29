@@ -191,25 +191,25 @@ public final class PhotoBrowserManager: NSObject, JXPhotoBrowserDelegate {
         showMediaActionSheet(
             title: nil,
             message: nil,
-            saveActionTitle: "保存图片",
+            saveActionTitle: AppStrings.photoSaveImage,
             from: browser
         ) { [weak self] in
             guard let self = self else { return }
             if let image = currentImage {
                 self.saveImageToAlbum(image)
             } else if let url = self.items[safe: currentIndex]?.mediaURL {
-                MBConfiguredHUD.showStatus("正在下载图片...")
+                JTProgressHUD.showStatus(AppStrings.photoDownloadingImage)
                 KingfisherManager.shared.retrieveImage(with: url) { [weak self] result in
-                    MBConfiguredHUD.hide()
+                    JTProgressHUD.hide()
                     switch result {
                     case .success(let value):
                         self?.saveImageToAlbum(value.image)
                     case .failure(let error):
-                        MBConfiguredHUD.showImageError("图片下载失败：\(error.localizedDescription)")
+                        JTProgressHUD.showImageError(AppStrings.format("photo_download_image_failed_format", error.localizedDescription))
                     }
                 }
             } else {
-                MBConfiguredHUD.showImageError("图片尚未加载完成")
+                JTProgressHUD.showImageError(AppStrings.photoImageNotReady)
             }
         }
     }
@@ -222,7 +222,7 @@ public final class PhotoBrowserManager: NSObject, JXPhotoBrowserDelegate {
         showMediaActionSheet(
             title: nil,
             message: nil,
-            saveActionTitle: "保存视频",
+            saveActionTitle: AppStrings.photoSaveVideo,
             from: playerVC
         ) { [weak self] in
             self?.saveVideoToAlbum(videoURL)
@@ -250,7 +250,7 @@ public final class PhotoBrowserManager: NSObject, JXPhotoBrowserDelegate {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 guard status == .authorized || status == .limited else {
-                    MBConfiguredHUD.showImageError("请在设置中开启相册访问权限")
+                    JTProgressHUD.showImageError(AppStrings.photoPermissionDenied)
                     return
                 }
                 UIImageWriteToSavedPhotosAlbum(
@@ -265,9 +265,9 @@ public final class PhotoBrowserManager: NSObject, JXPhotoBrowserDelegate {
 
     @objc private func image(_ image: UIImage, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer) {
         if let error = error {
-            MBConfiguredHUD.showImageError("保存失败：\(error.localizedDescription)")
+            JTProgressHUD.showImageError(AppStrings.format("photo_save_failed_format", error.localizedDescription))
         } else {
-            MBConfiguredHUD.showSuccess("已保存至系统相册")
+            JTProgressHUD.showSuccess(AppStrings.photoSavedToAlbum)
         }
     }
 
@@ -276,7 +276,7 @@ public final class PhotoBrowserManager: NSObject, JXPhotoBrowserDelegate {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 guard status == .authorized || status == .limited else {
-                    MBConfiguredHUD.showImageError("请在设置中开启相册访问权限")
+                    JTProgressHUD.showImageError(AppStrings.photoPermissionDenied)
                     return
                 }
 
@@ -288,12 +288,12 @@ public final class PhotoBrowserManager: NSObject, JXPhotoBrowserDelegate {
                         nil
                     )
                 } else {
-                    MBConfiguredHUD.showStatus("正在缓存视频...")
+                    JTProgressHUD.showStatus(AppStrings.photoCachingVideo)
                     URLSession.shared.downloadTask(with: videoURL) { [weak self] tempURL, _, error in
                         DispatchQueue.main.async {
-                            MBConfiguredHUD.hide()
+                            JTProgressHUD.hide()
                             guard let self = self, let tempURL = tempURL, error == nil else {
-                                MBConfiguredHUD.showImageError("视频下载失败")
+                                JTProgressHUD.showImageError(AppStrings.photoDownloadVideoFailed)
                                 return
                             }
                             let targetURL = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("saved_\(Date().timeIntervalSince1970).mp4")
@@ -313,9 +313,9 @@ public final class PhotoBrowserManager: NSObject, JXPhotoBrowserDelegate {
 
     @objc private func video(_ videoPath: String, didFinishSavingWithError error: Error?, contextInfo: UnsafeRawPointer) {
         if let error = error {
-            MBConfiguredHUD.showImageError("保存失败：\(error.localizedDescription)")
+            JTProgressHUD.showImageError(AppStrings.format("photo_save_failed_format", error.localizedDescription))
         } else {
-            MBConfiguredHUD.showSuccess("已保存至系统相册")
+            JTProgressHUD.showSuccess(AppStrings.photoSavedToAlbum)
         }
     }
 }

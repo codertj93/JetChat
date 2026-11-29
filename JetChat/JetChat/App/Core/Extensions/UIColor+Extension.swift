@@ -47,11 +47,6 @@ extension UIColor {
         return UIColor(red: r / 255.0, green: g / 255.0, blue: b / 255.0, alpha: 1.0)
     }
 
-    /// RGB 颜色快捷构造（大写兼容）
-    public class func RGB(r: CGFloat, g: CGFloat, b: CGFloat) -> UIColor {
-        return rgb(r: r, g: g, b: b)
-    }
-
     /// RGBA 颜色快捷构造
     public class func rgba(r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) -> UIColor {
         return UIColor(red: r / 255.0, green: g / 255.0, blue: b / 255.0, alpha: a)
@@ -60,14 +55,6 @@ extension UIColor {
     /// RGBA 颜色快捷构造（大写兼容）
     public class func RGBA(r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) -> UIColor {
         return rgba(r: r, g: g, b: b, a: a)
-    }
-
-    /// 随机颜色（调试使用）
-    public class func randomColor() -> UIColor {
-        let red = CGFloat(arc4random_uniform(256))
-        let green = CGFloat(arc4random_uniform(256))
-        let blue = CGFloat(arc4random_uniform(256))
-        return rgb(r: red, g: green, b: blue)
     }
 
     /// App 品牌主题绿色 (#1FB922)

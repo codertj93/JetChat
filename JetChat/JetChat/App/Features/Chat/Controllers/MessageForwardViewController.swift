@@ -42,7 +42,7 @@ class MessageForwardViewController: BaseViewController {
         button.isHidden = true
         button.rxTapClosure { [weak self] in
             guard let self = self else { return }
-            MBConfiguredHUD.showStatus(AppStrings.commonSending)
+            JTProgressHUD.showStatus(AppStrings.commonSending)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
                 guard let self = self else { return }
                 self.sendForwardRelay.accept(self.messageItem)
@@ -103,7 +103,7 @@ class MessageForwardViewController: BaseViewController {
         // 绑定转发成功后导航返回
         output.forwardSuccess
             .emit(onNext: { [weak self] in
-                MBConfiguredHUD.hide()
+                JTProgressHUD.hide()
                 self?.navigationController?.popViewController(animated: true)
             })
             .disposed(by: rx.disposeBag)

@@ -23,7 +23,7 @@ class MomentNavBar: UIView {
     lazy var titleLabel: UILabel = {
         let label = UILabel()
         label.text = AppStrings.momentsTitle
-        label.textColor = .white
+        label.theme.textColor = themed { $0.mainTextColor1 }
         label.alpha = 0
         label.font = UIFont.boldSystemFont(ofSize: 17)
         label.textAlignment = .center
@@ -34,11 +34,11 @@ class MomentNavBar: UIView {
         let btn = UIButton(type: .custom)
         btn.setImage(UIImage(named: "nav_back_white"), for: .normal)
         btn.addTarget(self, action: #selector(clickAction(_:)), for: .touchUpInside)
-        btn.tag = 100;
+        btn.tag = 100
         return btn
     }()
 
-    lazy var camareBtn: UIButton = {
+    lazy var cameraBtn: UIButton = {
         let btn = UIButton(type: .custom)
         btn.setImage(UIImage(named: "nav_camera_white"), for: .normal)
         btn.addTarget(self, action: #selector(clickAction(_:)), for: .touchUpInside)
@@ -46,24 +46,44 @@ class MomentNavBar: UIView {
         return btn
     }()
 
+    @available(*, deprecated, renamed: "cameraBtn")
+    var camareBtn: UIButton {
+        get { cameraBtn }
+        set { cameraBtn = newValue }
+    }
+
     var isScrollUp: Bool = false {
         didSet {
-            let backImage = isScrollUp ? "nav_back_black" : "nav_back_white"
-            let cameraImage = isScrollUp ? "nav_camera_black" : "nav_camera_white"
-
-            backBtn.setImage(UIImage(named: backImage), for: .normal)
-            camareBtn.setImage(UIImage(named: cameraImage), for: .normal)
+            updateIcons()
         }
+    }
+
+    private func updateIcons() {
+        let isDark = (themeService.type == .dark)
+        let backImage = (isScrollUp && !isDark) ? "nav_back_black" : "nav_back_white"
+        let cameraImage = (isScrollUp && !isDark) ? "nav_camera_black" : "nav_camera_white"
+
+        backBtn.setImage(UIImage(named: backImage), for: .normal)
+        cameraBtn.setImage(UIImage(named: cameraImage), for: .normal)
     }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
 
         makeUI()
+        NotificationCenter.default.addObserver(self, selector: #selector(themeDidChange), name: .themeDidChange, object: nil)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func themeDidChange() {
+        updateIcons()
     }
 }
 
@@ -74,7 +94,7 @@ fileprivate extension MomentNavBar {
         addSubview(navBarView)
         addSubview(titleLabel)
         addSubview(backBtn)
-        addSubview(camareBtn)
+        addSubview(cameraBtn)
 
         navBarView.snp.makeConstraints { make in
             make.edges.equalTo(self)
@@ -91,7 +111,7 @@ fileprivate extension MomentNavBar {
             make.width.height.equalTo(30)
         }
 
-        camareBtn.snp.makeConstraints { make in
+        cameraBtn.snp.makeConstraints { make in
             make.right.equalTo(self).offset(-16)
             make.centerY.equalTo(self.snp.bottom).offset(-22)
             make.width.height.equalTo(30)

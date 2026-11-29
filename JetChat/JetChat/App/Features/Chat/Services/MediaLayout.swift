@@ -78,11 +78,13 @@ enum MediaLayout {
     }
 
     /// 计算媒体消息的整行高度，与 Cell 内部约束严格保持一致。
-    static func rowHeight(mediaHeight: CGFloat, sendType: Int?) -> CGFloat {
+    static func rowHeight(mediaHeight: CGFloat, sendType: Int?, showTimestamp: Bool = true) -> CGFloat {
         // sendType == 0 (发送方)：顶部偏移 41 + 底部边距 17 = 58
         // sendType != 0 (接收方)：顶部昵称+气泡偏移 64 + 底部边距 17 = 81 (留 2pt 呼吸间距，统一定义为 83)
+        // 当 5 分钟内连续消息折叠顶部时间条（showTimestamp == false）时，顶部高度收敛 28pt
         let basePadding: CGFloat = (sendType == 0) ? 58 : 83
-        return basePadding + mediaHeight
+        let timestampReduction: CGFloat = showTimestamp ? 0 : 28
+        return max(56, basePadding - timestampReduction + mediaHeight)
     }
 
     /// 解析媒体文件或网络资源的实际播放/展示 URL

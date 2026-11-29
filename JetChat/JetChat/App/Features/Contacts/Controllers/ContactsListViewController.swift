@@ -76,6 +76,8 @@ class ContactsListViewController: BaseViewController {
         navigationItem.rightBarButtonItem = rightBarButtonItem
 
         plainTabView.register(ContactCell.self, forCellReuseIdentifier: kContactsCellReuseIdentifier)
+        plainTabView.delegate = self
+        plainTabView.dataSource = self
         view.addSubview(plainTabView)
         plainTabView.snp.makeConstraints { (make) in
             make.top.equalTo(self.view.safeAreaLayoutGuide.snp.top)
@@ -184,6 +186,7 @@ extension ContactsListViewController: UITableViewDataSource, UITableViewDelegate
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
         if let model = dataSource[safe: indexPath.row] {
             let chatVC = ChatViewController(chatModel: model)
             navigationController?.pushViewController(chatVC, animated: true)

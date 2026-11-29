@@ -46,7 +46,7 @@ public final class ScannerViewModel: AppBaseViewModel, AppViewModelType {
     public func parseScannedCode(_ rawString: String) -> ScannerResult {
         let trimmed = rawString.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            return .message("无法识别的内容")
+            return .message(AppStrings.scannerUnrecognizedContent)
         }
 
         if let directURL = URL(string: trimmed), directURL.scheme != nil {

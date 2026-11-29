@@ -1,5 +1,5 @@
 //
-//  ChatRoomListViewModel.swift
+//  GroupListViewModel.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2026/11/27.
@@ -74,7 +74,7 @@ final class GroupListViewModel: BaseViewModel, ViewModelType {
                 }
                 let chat = MessageChatModel()
                 chat.uid = uid
-                chat.name = "群聊：" + "\(uid)"
+                chat.name = AppStrings.groupNamePrefix + "\(uid)"
                 chat.avatar = "http://img.duoziwang.com/2019/02/04232036664241.jpg"
                 chat.isShowName = true
                 chat.chatType = 2 // 群聊

@@ -38,7 +38,7 @@ class MomentLocationCell: UICollectionViewCell {
     func makeUI() {
         self.theme.backgroundColor = themed { $0.backgroundColor5 }
 
-        addSubview(locationBtn)
+        contentView.addSubview(locationBtn)
     }
 
     @objc func click(_ btn: UIButton) {

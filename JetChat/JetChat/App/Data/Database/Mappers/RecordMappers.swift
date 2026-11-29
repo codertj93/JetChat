@@ -74,9 +74,9 @@ enum RecordMappers {
         case .text:
             subtitle = item.message ?? ""
         case .image:
-            subtitle = "[图片]"
+            subtitle = AppStrings.chatMessageTagImage
         case .video:
-            subtitle = "[视频]"
+            subtitle = AppStrings.chatMessageTagVideo
         }
 
         let nick = item.nickName ?? ""

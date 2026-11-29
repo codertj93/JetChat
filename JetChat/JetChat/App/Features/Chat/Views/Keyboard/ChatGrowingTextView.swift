@@ -60,6 +60,7 @@ final class ChatGrowingTextView: UITextView {
         label.theme.textColor = themed { $0.placeholderColor3 }
         label.font = UIFont.systemFont(ofSize: self.kDefaultFontSize)
         label.isUserInteractionEnabled = false
+        label.isAccessibilityElement = false
         return label
     }()
 
@@ -98,6 +99,7 @@ final class ChatGrowingTextView: UITextView {
         isScrollEnabled = false
         scrollsToTop = false
         showsHorizontalScrollIndicator = false
+        showsVerticalScrollIndicator = false
         enablesReturnKeyAutomatically = true
         font = UIFont.systemFont(ofSize: kDefaultFontSize)
         textContainerInset = UIEdgeInsets(top: 8, left: 4, bottom: 8, right: 4)
@@ -108,6 +110,7 @@ final class ChatGrowingTextView: UITextView {
         layer.borderWidth = 0.5
         layer.theme.borderColor = themed { $0.borderColor9.cgColor }
         layer.masksToBounds = true
+        accessibilityIdentifier = "chat_input_text_view"
 
         addSubview(placeholderLabel)
         registerChangeNotification()
@@ -146,7 +149,8 @@ extension ChatGrowingTextView {
         let hasContent = hasText || attributedText.length > 0
         placeholderLabel.isHidden = hasContent
 
-        let targetWidth = bounds.width > 0 ? bounds.width : (kScreenW - 104)
+        let fallbackWidth = (superview?.bounds.width ?? UIScreen.main.bounds.width) - 104
+        let targetWidth = bounds.width > 0 ? bounds.width : max(100, fallbackWidth)
         let constrainSize = CGSize(width: targetWidth, height: .greatestFiniteMagnitude)
         let fittedHeight = ceil(sizeThatFits(constrainSize).height)
 
@@ -174,6 +178,19 @@ extension ChatGrowingTextView {
             scrollRangeToVisible(selectedRange)
         }
 
+        sendChangedNoti()
+    }
+
+    /// 发送完成后确定性重置输入框文本、占位符与单行高度状态
+    func resetInput() {
+        text = ""
+        attributedText = NSAttributedString(string: "")
+        isScrollEnabled = false
+        placeholderLabel.isHidden = false
+        lastReportedHeight = kMinTextViewHeight
+        var nowFrame = self.frame
+        nowFrame.size.height = kMinTextViewHeight
+        self.frame = nowFrame
         sendChangedNoti()
     }
 

@@ -1,5 +1,5 @@
 //
-//  ThemeColor.swift
+//  ThemeColors.swift
 //  JetChat
 //
 //  Created by Jett on 2022/4/30.

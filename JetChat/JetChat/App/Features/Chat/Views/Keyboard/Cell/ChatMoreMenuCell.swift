@@ -26,6 +26,14 @@ class ChatMoreMenuCell: UICollectionViewCell {
         }
     }
 
+    override var isHighlighted: Bool {
+        didSet {
+            let alpha: CGFloat = isHighlighted ? 0.6 : 1.0
+            imageView.alpha = alpha
+            titleLabel.alpha = alpha
+        }
+    }
+
     private lazy var titleLabel: UILabel = {
         let label = UILabel()
         label.textAlignment = .center
@@ -36,6 +44,7 @@ class ChatMoreMenuCell: UICollectionViewCell {
 
     private lazy var imageView: UIImageView = {
         let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFit
         return imageView
     }()
 

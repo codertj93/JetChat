@@ -35,13 +35,13 @@ enum MediaPickerError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedAsset:
-            return "所选媒体类型不受支持"
+            return AppStrings.mediaErrorUnsupportedType
         case .exportSessionUnavailable:
-            return "无法创建视频导出任务"
+            return AppStrings.mediaErrorExportSessionFailed
         case let .exportFailed(message):
-            return "视频导出失败：\(message)"
+            return AppStrings.format("media_error_export_failed_format", message)
         case .fileWriteFailed:
-            return "媒体文件写入失败"
+            return AppStrings.mediaErrorWriteFailed
         }
     }
 }
@@ -236,7 +236,7 @@ final class MediaPickerService {
                         }
                         self.clearSelection()
                     default:
-                        let message = errorDescription ?? "导出任务未完成"
+                        let message = errorDescription ?? AppStrings.mediaErrorExportIncomplete
                         self.logger.error("Video export failed: \(message, privacy: .public)")
                         try? FileManager.default.removeItem(at: videoURL)
                         if let coverURL = coverURL {

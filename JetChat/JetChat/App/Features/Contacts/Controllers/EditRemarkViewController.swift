@@ -1,5 +1,5 @@
 //
-//  EditChatInfoViewController.swift
+//  EditRemarkViewController.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2019/11/30.
@@ -115,9 +115,9 @@ class EditRemarkViewController: BaseViewController {
             .emit(onNext: { [weak self] in
                 guard let self = self else { return }
                 self.myTextField.resignFirstResponder()
-                MBConfiguredHUD.showStatus(AppStrings.commonSaving)
+                JTProgressHUD.showStatus(AppStrings.commonSaving)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                    MBConfiguredHUD.hide()
+                    JTProgressHUD.hide()
                     self?.navigationController?.popToRootViewController(animated: true)
                 }
             })

@@ -16,12 +16,15 @@ class VideoMessageCell: MessageBaseCell {
     }
 
     private var mediaSize = CGSize(width: 100, height: 145)
+    private var appliedSendType: Int?
+    private var appliedShowTimestamp: Bool?
+    private var appliedMediaSize: CGSize = .zero
 
     // MARK: - var lazy
 
     lazy var videoImageView: UIImageView = {
         let imageView = UIImageView()
-        imageView.backgroundColor = .random
+        imageView.theme.backgroundColor = themed { $0.backgroundColor2 }
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
         imageView.layer.cornerRadius = 10
@@ -51,7 +54,7 @@ class VideoMessageCell: MessageBaseCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
 
         initSubview()
-        setupLabelLongPressGes(cellType: .viodeCell)
+        setupLabelLongPressGes(cellType: .videoCell)
         if let longPress = longPressGesture {
             videoTap.require(toFail: longPress)
         }
@@ -113,48 +116,40 @@ class VideoMessageCell: MessageBaseCell {
 
     override func layoutMessageCell() {
         super.layoutMessageCell()
-        guard let msgType = model?.msgType, msgType == 3 else {
+        guard let currentModel = model, currentModel.msgType == 3 else {
             return
         }
 
-        dateLabel.text = model?.date
+        let showTimestamp = currentModel.showTimestamp
+        updateTimestampHeaderUI(showTimestamp: showTimestamp)
 
-        if let avatarURL = model?.avatar {
+        if let avatarURL = currentModel.avatar {
             avatarView.setImageWithURL(avatarURL, style: .avatar)
         }
 
         let availableWidth = contentView.bounds.width > 0 ? contentView.bounds.width : kScreenW
-        mediaSize = MediaLayout.displaySize(imageURL: model?.image, videoURL: model?.video, availableWidth: availableWidth)
+        mediaSize = MediaLayout.displaySize(imageURL: currentModel.image, videoURL: currentModel.video, availableWidth: availableWidth)
 
-        if let imageURL = model?.image {
-            videoImageView.setImageWithURL(imageURL) { [weak self] result in
-                guard let self = self else { return }
+        if let imageURL = currentModel.image {
+            videoImageView.setImageWithURL(imageURL) { result in
                 if case let .success(imageResult) = result {
                     let image = imageResult.image
                     guard image.size.height > 0 else { return }
                     let actualRatio = image.size.width / image.size.height
                     MediaLayout.updateAspectRatio(for: imageURL, ratio: actualRatio)
-                    let currentAvailableWidth = self.contentView.bounds.width > 0 ? self.contentView.bounds.width : kScreenW
-                    let updatedSize = MediaLayout.displaySize(imageURL: imageURL, videoURL: self.model?.video, availableWidth: currentAvailableWidth)
-                    if abs(updatedSize.width - self.mediaSize.width) > 2 || abs(updatedSize.height - self.mediaSize.height) > 2 {
-                        self.mediaSize = updatedSize
-                        if let sendType = self.model?.sendType {
-                            self.setupCellLayout(sendType: sendType)
-                        }
-                    }
                 }
             }
         }
 
-        if model?.nickName.isBlank == false {
-            nameLabel.text = model?.nickName
+        if currentModel.nickName.isBlank == false {
+            nameLabel.text = currentModel.nickName
         } else {
-            nameLabel.text = model?.name
+            nameLabel.text = currentModel.name
         }
 
         // 重新布局
-        if let sendType = model?.sendType {
-            setupCellLayout(sendType: sendType)
+        if let sendType = currentModel.sendType {
+            setupCellLayout(sendType: sendType, showTimestamp: showTimestamp)
         }
     }
 
@@ -164,8 +159,6 @@ class VideoMessageCell: MessageBaseCell {
 
     override func setSelected(_ selected: Bool, animated: Bool) {
         super.setSelected(selected, animated: animated)
-
-        // Configure the view for the selected state
     }
 
     // MARK: - Action
@@ -183,13 +176,31 @@ class VideoMessageCell: MessageBaseCell {
 
 extension VideoMessageCell {
 
-    func setupCellLayout(sendType: Int) {
+    func setupCellLayout(sendType: Int, showTimestamp: Bool = true) {
+        let avatarTopOffset: CGFloat = showTimestamp ? 41 : 13
 
-        if sendType == 0 { //我发送的
+        // 方向与时间戳显隐状态未改变时，仅更新视频封面宽高约束，杜绝 remakeConstraints 风暴
+        if appliedSendType == sendType, appliedShowTimestamp == showTimestamp {
+            if appliedMediaSize != mediaSize {
+                appliedMediaSize = mediaSize
+                videoImageView.snp.updateConstraints { make in
+                    make.width.equalTo(mediaSize.width)
+                    make.height.equalTo(mediaSize.height)
+                }
+            }
+            updateDeliveryStateUI()
+            return
+        }
+
+        appliedSendType = sendType
+        appliedShowTimestamp = showTimestamp
+        appliedMediaSize = mediaSize
+
+        if sendType == 0 { // 我发送的
             avatarView.snp.remakeConstraints { (make) in
                 make.width.height.equalTo(40)
                 make.right.equalToSuperview().offset(-10)
-                make.top.equalTo(dateGradView.snp.bottom).offset(5)
+                make.top.equalToSuperview().offset(avatarTopOffset)
             }
 
             nameLabel.isHidden = true
@@ -213,13 +224,13 @@ extension VideoMessageCell {
                 make.width.height.equalTo(30)
             }
 
-            activityStartAnimating()
+            updateDeliveryStateUI()
 
         } else {
             avatarView.snp.remakeConstraints { (make) in
                 make.width.height.equalTo(40)
                 make.left.equalToSuperview().offset(10)
-                make.top.equalTo(dateGradView.snp.bottom).offset(5)
+                make.top.equalToSuperview().offset(avatarTopOffset)
             }
 
             nameLabel.isHidden = false
@@ -235,6 +246,8 @@ extension VideoMessageCell {
                 make.width.equalTo(mediaSize.width)
                 make.height.equalTo(mediaSize.height)
             }
+
+            updateDeliveryStateUI()
         }
     }
 

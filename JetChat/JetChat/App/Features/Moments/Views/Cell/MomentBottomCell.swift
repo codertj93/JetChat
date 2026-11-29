@@ -70,7 +70,7 @@ class MomentBottomCell: UICollectionViewCell {
         setup()
     }
 
-    fileprivate lazy var commentnputView: CommentInputView = {
+    fileprivate lazy var commentInputView: CommentInputView = {
         let inputView = CommentInputView()
         inputView.delegate = self
         return inputView
@@ -84,22 +84,24 @@ fileprivate extension MomentBottomCell {
     func setup() {
         self.theme.backgroundColor = themed { $0.backgroundColor5 }
 
-        addSubview(timeLb)
-        addSubview(deleteBtn)
-        addSubview(moreBtn)
-
-        timeLb.translatesAutoresizingMaskIntoConstraints = false
-        addConstraint(NSLayoutConstraint(item: timeLb, attribute: .leading, relatedBy: .equal, toItem: self, attribute: .leading, multiplier: 1, constant: MomentHeaderCell.contentLeft))
-        addConstraint(NSLayoutConstraint(item: timeLb, attribute: .centerY, relatedBy: .equal, toItem: moreBtn, attribute: .centerY, multiplier: 1, constant: 0))
-
-        deleteBtn.translatesAutoresizingMaskIntoConstraints = false
-        addConstraint(NSLayoutConstraint(item: deleteBtn, attribute: .leading, relatedBy: .equal, toItem: timeLb, attribute: .trailing, multiplier: 1, constant: 10))
-        addConstraint(NSLayoutConstraint(item: deleteBtn, attribute: .centerY, relatedBy: .equal, toItem: timeLb, attribute: .centerY, multiplier: 1, constant: 0))
+        contentView.addSubview(timeLb)
+        contentView.addSubview(deleteBtn)
+        contentView.addSubview(moreBtn)
 
         moreBtn.snp.makeConstraints { make in
             make.right.equalToSuperview().offset(-MomentHeaderCell.padding)
             make.top.equalToSuperview().offset(5)
             make.size.equalTo(CGSize(width: 30, height: 20))
+        }
+
+        timeLb.snp.makeConstraints { make in
+            make.leading.equalToSuperview().offset(MomentHeaderCell.contentLeft)
+            make.centerY.equalTo(moreBtn)
+        }
+
+        deleteBtn.snp.makeConstraints { make in
+            make.leading.equalTo(timeLb.snp.trailing).offset(10)
+            make.centerY.equalTo(timeLb)
         }
     }
 
@@ -112,7 +114,7 @@ fileprivate extension MomentBottomCell {
                 if idx == 0 {
                     self.onClick?(.thumbup)
                 } else {
-                    self.commentnputView.show()
+                    self.commentInputView.show()
                 }
             }
         case 1:
@@ -137,9 +139,9 @@ extension MomentBottomCell: ListBindable {
 
 extension MomentBottomCell: CommentInputViewDelegate {
     func onTopChanged(_ top: CGFloat) {
-        guard commentnputView.window != nil else { return }
+        guard commentInputView.window != nil else { return }
         if let onRelativeRect = onRelativeRect {
-            commentnputView.scrollForComment(onRelativeRect())
+            commentInputView.scrollForComment(onRelativeRect())
         }
     }
 

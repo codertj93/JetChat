@@ -10,13 +10,19 @@ import UIKit
 import SnapKit
 import OSLog
 @_exported import SmartCodable
+@_exported import SwifterSwift
 
 public typealias SmartCodable = SmartCodableX
 
 // MARK: - 动态屏幕与安全区度量引擎（全面适配 iPhone Duo 折叠/展开双屏与多窗口 Resizable Scene）
 
+/// 缓存主线程最近一次读取的窗口视口尺寸与安全区内边距（供后台预排版线程无锁安全读取，彻底杜绝 Main Thread Checker 告警）
+private var _cachedMainScreenBounds = CGRect(x: 0, y: 0, width: 393, height: 852)
+private var _cachedSafeAreaInsets = UIEdgeInsets(top: 20, left: 0, bottom: 0, right: 0)
+
 /// 获取当前活跃的主窗口（基于 iOS 17.6+ UIWindowScene 与多窗口 iPhone Duo 架构）
 public var kActiveWindow: UIWindow? {
+    guard Thread.isMainThread else { return nil }
     let scenes = UIApplication.shared.connectedScenes
         .compactMap { $0 as? UIWindowScene }
     if let activeScene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first {
@@ -29,10 +35,16 @@ public var kActiveWindow: UIWindow? {
 
 /// 当前活跃窗口或主屏幕的实时边界（随 iPhone Duo 折叠/展开及旋转实时变化）
 public var kScreen: CGRect {
+    guard Thread.isMainThread else {
+        return _cachedMainScreenBounds
+    }
     if let windowBounds = kActiveWindow?.bounds, windowBounds.width > 0, windowBounds.height > 0 {
+        _cachedMainScreenBounds = windowBounds
         return windowBounds
     }
-    return UIScreen.main.bounds
+    let bounds = UIScreen.main.bounds
+    _cachedMainScreenBounds = bounds
+    return bounds
 }
 
 /// 当前视口实时宽度（iPhone Duo 外屏 466pt / 内屏展开 669pt 或 951pt）
@@ -60,9 +72,13 @@ public let isIphoneX = { () -> Bool in
 
 /// 动态获取当前活跃窗口的 SafeAreaInsets
 public let kWindowSafeAreaInset = { () -> UIEdgeInsets in
+    guard Thread.isMainThread else {
+        return _cachedSafeAreaInsets
+    }
     var insets = UIEdgeInsets(top: 20, left: 0, bottom: 0, right: 0)
     if let winInsets = kActiveWindow?.safeAreaInsets, (winInsets.top > 0 || winInsets.bottom > 0) {
         insets = winInsets
+        _cachedSafeAreaInsets = insets
     }
     return insets
 }

@@ -25,7 +25,13 @@ class ConversationCell: UITableViewCell {
                 nameLabel.text = msgItem.name
             }
 
-            messageLabel.text = msgItem.message
+            if msgItem.msgType == 2 {
+                messageLabel.text = AppStrings.chatMessageTagImage
+            } else if msgItem.msgType == 3 {
+                messageLabel.text = AppStrings.chatMessageTagVideo
+            } else {
+                messageLabel.text = msgItem.message
+            }
 
             if let doubleDate = msgItem.date?.stringToTimeStamp().doubleValue {
                 dateLabel.text = msgItem.date?.detailDate24Week(time: doubleDate * 1000)
@@ -72,10 +78,11 @@ class ConversationCell: UITableViewCell {
         let label = UILabel()
         label.isHidden = true
         label.textColor = .white
-        label.backgroundColor = .red
-        label.font = .PingFangRegular(9)
+        label.backgroundColor = .systemRed
+        label.font = .PingFangRegular(10)
         label.textAlignment = .center
-        label.cornerRadius = 8
+        label.layer.cornerRadius = 8
+        label.layer.masksToBounds = true
         return label
     }()
 
@@ -140,20 +147,23 @@ class ConversationCell: UITableViewCell {
         }
 
         badgeLabel.snp.makeConstraints { (make) in
-            make.right.equalTo(avatarView).offset(8)
-            make.top.equalTo(avatarView).offset(-8)
-            make.width.height.equalTo(16)
-        }
-
-        nameLabel.snp.makeConstraints { (make) in
-            make.left.equalTo(avatarView.snp.right).offset(12)
-            make.top.equalTo(avatarView)
-            make.right.equalToSuperview().offset(-14)
+            make.right.equalTo(avatarView).offset(6)
+            make.top.equalTo(avatarView).offset(-4)
+            make.height.equalTo(16)
+            make.width.greaterThanOrEqualTo(16)
         }
 
         dateLabel.snp.makeConstraints { (make) in
             make.right.equalToSuperview().offset(-14)
             make.top.equalTo(avatarView)
+        }
+        dateLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        dateLabel.setContentHuggingPriority(.required, for: .horizontal)
+
+        nameLabel.snp.makeConstraints { (make) in
+            make.left.equalTo(avatarView.snp.right).offset(12)
+            make.top.equalTo(avatarView)
+            make.right.lessThanOrEqualTo(dateLabel.snp.left).offset(-8)
         }
 
         messageLabel.snp.makeConstraints { (make) in

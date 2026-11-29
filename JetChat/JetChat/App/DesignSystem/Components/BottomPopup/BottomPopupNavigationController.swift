@@ -75,11 +75,10 @@ import UIKit
     }
     
     private func curveTopCorners() {
-        let path = UIBezierPath(roundedRect: self.view.bounds, byRoundingCorners: [.topLeft, .topRight], cornerRadii: CGSize(width: popupTopCornerRadius, height: 0))
-        let maskLayer = CAShapeLayer()
-        maskLayer.frame = self.view.bounds
-        maskLayer.path = path.cgPath
-        self.view.layer.mask = maskLayer
+        self.view.layer.cornerRadius = popupTopCornerRadius
+        self.view.layer.cornerCurve = .continuous
+        self.view.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        self.view.layer.masksToBounds = true
     }
     
     //MARK: BottomPopupAttributesDelegate Variables

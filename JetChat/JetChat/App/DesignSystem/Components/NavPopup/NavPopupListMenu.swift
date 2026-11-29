@@ -1,6 +1,6 @@
 //
-//  NavPopuListMenu.swift
-//  NavPopupListMenu
+//  NavPopupListMenu.swift
+//  JetChat
 //
 //  Created by iOS.Jet on 2019/2/20.
 //  Copyright © 2019 Jett. All rights reserved.
@@ -9,12 +9,12 @@
 import UIKit
 
 /// 声明代理方法
-protocol NavPopupListMenuDelegate: Any {
-    func menu(_ model: CellDataConfig, didSelectRowAt index: Int)
+protocol NavPopupListMenuDelegate: AnyObject {
+    func menu(_ model: NavPopupMenuItem, didSelectRowAt index: Int)
 }
 
 extension NavPopupListMenuDelegate {
-    func menu(_ model: CellDataConfig, didSelectRowAt index: Int) { }
+    func menu(_ model: NavPopupMenuItem, didSelectRowAt index: Int) { }
 }
 
 /// 首页导航栏右上角弹出气泡菜单，支持“发起群聊”、“添加朋友”、“扫一扫”等快捷入口。
@@ -30,14 +30,14 @@ class NavPopupListMenu: UIView {
     let xSpace: CGFloat = 15
     var ySpace: CGFloat = kNavigaH + 1
 
-    var didClosedClosure : (()->Void)?
+    var didClosedClosure: (() -> Void)?
 
-    var didSelectedClosure : ((Int, CellDataConfig)->Void)?
+    var didSelectedClosure: ((Int, NavPopupMenuItem) -> Void)?
 
-    var dataSource: [CellDataConfig] = []
+    var dataSource: [NavPopupMenuItem] = []
 
     /// 设置代理
-    var delegate: NavPopupListMenuDelegate?
+    weak var delegate: NavPopupListMenuDelegate?
 
     /// 尖角
     var triangleView: UIView?
@@ -87,7 +87,7 @@ class NavPopupListMenu: UIView {
 
     // MARK: - Life cycle
 
-    convenience init(dataSource: [CellDataConfig], ySpace: CGFloat = kNavigaH + 1) {
+    convenience init(dataSource: [NavPopupMenuItem], ySpace: CGFloat = kNavigaH + 1) {
         self.init()
         self.ySpace = ySpace
         self.dataSource = dataSource
@@ -117,7 +117,7 @@ class NavPopupListMenu: UIView {
         self.menuMaskView.frame = self.bounds
         self.addSubview(menuMaskView)
 
-        tableH = dataSource.count > Int(kMaxCount) ? kMaxCount : CGFloat(dataSource.count) * kCellHeight
+        tableH = CGFloat(min(dataSource.count, Int(kMaxCount))) * kCellHeight
 
         contentView.frame = CGRect(x: bounds.width - tableW - xSpace, y: ySpace, width: tableW, height: tableH + triangleHeight)
         addSubview(contentView)
@@ -158,10 +158,19 @@ class NavPopupListMenu: UIView {
 extension NavPopupListMenu {
 
     func show() {
+        let targetWindow = kActiveWindow ?? UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
+        guard let window = targetWindow else { return }
+
+        self.frame = window.bounds
+        self.menuMaskView.frame = self.bounds
+        self.contentView.frame.origin.x = bounds.width - tableW - xSpace
         self.contentView.alpha   = 1.0
         self.menuMaskView.alpha  = 1.0
         self.triangleView?.alpha = 1.0
-        kActiveWindow?.addSubview(self)
+        window.addSubview(self)
 
         let animation = CAKeyframeAnimation(keyPath: "transform")
         animation.duration = CFTimeInterval(0.2) //动画时间
@@ -178,13 +187,13 @@ extension NavPopupListMenu {
         self.didClosedClosure?()
 
         self.contentView.layer.removeAllAnimations()
-        UIView.animate(withDuration: 0.25, animations: { [unowned self] in
-            self.triangleView?.alpha = 0
-            self.menuMaskView.alpha  = 0
-            self.contentView.alpha   = 0
-            self.contentView.transform = CGAffineTransform(scaleX: 0.1, y: 0.1)
-        }) { (finished) -> Void in
-            self.removeFromSuperview()
+        UIView.animate(withDuration: 0.25, animations: { [weak self] in
+            self?.triangleView?.alpha = 0
+            self?.menuMaskView.alpha  = 0
+            self?.contentView.alpha   = 0
+            self?.contentView.transform = CGAffineTransform(scaleX: 0.1, y: 0.1)
+        }) { [weak self] _ in
+            self?.removeFromSuperview()
         }
     }
 }

@@ -51,9 +51,6 @@ public enum CustomContentColorState {
 /// 快速列表行流式配置协议
 public protocol CustomContentProtocol {}
 
-/// 兼容历史命名
-public typealias CustomContentProtocal = CustomContentProtocol
-
 public extension CustomContentProtocol where Self: FastGridListView {
     @discardableResult
     func config(_ config: (Self) -> Void) -> Self {

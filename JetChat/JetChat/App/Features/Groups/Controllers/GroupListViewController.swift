@@ -1,5 +1,5 @@
 //
-//  ChatRoomListViewController.swift
+//  GroupListViewController.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2019/8/18.

@@ -21,13 +21,12 @@ protocol CommentInputViewDelegate: NSObjectProtocol {
 class CommentInputView: UIView {
     fileprivate(set) lazy var contentView: UIView = {
         let v = UIView()
-        v.frame = CGRect(x: 0, y: kScreenH, width: kScreenW, height: contentMinHeight)
         v.theme.backgroundColor = themed { $0.backgroundColor13 }
 
-        let layer = CALayer()
-        layer.backgroundColor = UIColor.lightGray.cgColor
-        layer.frame = CGRect(x: 0, y: 0, width: kScreenW, height: 0.5)
-        v.layer.addSublayer(layer)
+        let separator = UIView()
+        separator.theme.backgroundColor = themed { $0.borderColor9 }
+        separator.tag = 1001
+        v.addSubview(separator)
         return v
     }()
 
@@ -37,7 +36,7 @@ class CommentInputView: UIView {
     fileprivate let contentMaxHeight: CGFloat = 120
     /// 容器减去输入框的高度
     fileprivate let surplusHeight: CGFloat = 15
-    /// // 记录上一次容器高度
+    /// 记录上一次容器高度
     fileprivate var previousCtHeight: CGFloat = 0
     /// 记录容器高度
     fileprivate var ctHeight: CGFloat = 0
@@ -60,33 +59,75 @@ class CommentInputView: UIView {
         v.enablesReturnKeyAutomatically = true
         v.showsVerticalScrollIndicator = false
         v.showsHorizontalScrollIndicator = false
-        v.layer.cornerRadius = 5
+        v.layer.cornerRadius = 6
+        v.layer.cornerCurve = .continuous
         v.layer.masksToBounds = true
         v.font = UIFont.systemFont(ofSize: 16)
-        v.frame = CGRect(x: 15, y: surplusHeight/2, width: kScreenW-30, height: contentMinHeight-surplusHeight)
         return v
     }()
 
     init() {
-        super.init(frame: kScreen)
+        super.init(frame: UIScreen.main.bounds)
         setup()
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let width = bounds.width > 0 ? bounds.width : UIScreen.main.bounds.width
+        let activeHeight = ctHeight > 0 ? ctHeight : contentMinHeight
+        contentView.frame.size.width = width
+        if let separator = contentView.viewWithTag(1001) {
+            separator.frame = CGRect(x: 0, y: 0, width: width, height: 0.5)
+        }
+        let horizontalPadding: CGFloat = 15
+        textView.frame = CGRect(
+            x: horizontalPadding,
+            y: surplusHeight / 2,
+            width: max(100, width - horizontalPadding * 2),
+            height: activeHeight - surplusHeight
+        )
+    }
+
     func show() {
-        kActiveWindow?.addSubview(self)
+        let targetWindow = kActiveWindow ?? UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
+        guard let window = targetWindow else { return }
+
+        self.frame = window.bounds
+        self.backgroundColor = UIColor.black.withAlphaComponent(0.25)
+        self.alpha = 0
+        window.addSubview(self)
+
+        let initialHeight = contentMinHeight
+        contentView.frame = CGRect(x: 0, y: bounds.height, width: bounds.width, height: initialHeight)
+        setNeedsLayout()
+        layoutIfNeeded()
+
         textView.becomeFirstResponder()
+
+        UIView.animate(withDuration: 0.25) {
+            self.alpha = 1.0
+        }
     }
 
     func dismiss() {
         textView.resignFirstResponder()
-        removeFromSuperview()
+        UIView.animate(withDuration: 0.25, animations: {
+            self.alpha = 0
+            self.contentView.frame.origin.y = self.bounds.height
+        }) { _ in
+            self.textView.text = nil
+            self.removeFromSuperview()
+        }
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let currentPoint = touches.first?.location(in: superview) else {
+        guard let point = touches.first?.location(in: self) else {
             return
         }
-        if !contentView.frame.contains(currentPoint) {
+        if !contentView.frame.contains(point) {
             dismiss()
         }
     }
@@ -111,10 +152,8 @@ fileprivate extension CommentInputView {
         addSubview(contentView)
         contentView.addSubview(textView)
 
-        textView.onKeyAction = {[weak self] action in
-            guard let `self` = self else {
-                return
-            }
+        textView.onKeyAction = { [weak self] action in
+            guard let self = self else { return }
 
             switch action {
             case .keyboard(let rect, let duration):
@@ -123,35 +162,39 @@ fileprivate extension CommentInputView {
                 self.updateHeight(self.textView.autoHeight)
                 self.delegate?.onTextChanged(self.textView.text)
             case .done:
+                let content = self.textView.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 self.dismiss()
-                self.delegate?.onSend(self.textView.text)
+                if !content.isEmpty {
+                    self.delegate?.onSend(content)
+                }
             default:
                 break
             }
         }
     }
 
-
     func updateTop(rect: CGRect, duration: Double) {
         guard window != nil else { return }
+        let screenHeight = bounds.height > 0 ? bounds.height : kScreenH
         var keyboardH: CGFloat = 0
-        if rect.origin.y >= kScreenH - 0.5 {
+        if rect.origin.y >= screenHeight - 0.5 {
             keyboardH = 0
         } else {
             keyboardH = rect.size.height
         }
         keyboardHeight = keyboardH
-        // 容器的top
-        var top: CGFloat = 0
+
+        let currentContentH = contentView.frame.height > 0 ? contentView.frame.height : contentMinHeight
+        let top: CGFloat
         if keyboardH > 0 {
-            top = kScreenH - contentView.frame.height - keyboardHeight
+            top = max(0, screenHeight - currentContentH - keyboardHeight)
         } else {
-            top = kScreenH
+            top = screenHeight
         }
         if ctTop == top { return }
         ctTop = top
 
-        UIView.animate(withDuration: duration, animations: {
+        UIView.animate(withDuration: duration, delay: 0, options: [.curveEaseOut, .beginFromCurrentState], animations: {
             self.contentView.frame.origin.y = top
         }) { finished in
             if keyboardH == 0 {
@@ -163,26 +206,25 @@ fileprivate extension CommentInputView {
     }
 
     func updateHeight(_ height: CGFloat) {
-        var ctHeight = height + surplusHeight
-        if ctHeight < contentMinHeight || textView.text.count == 0 {
-            ctHeight = contentMinHeight
+        var newHeight = height + surplusHeight
+        if newHeight < contentMinHeight || (textView.text ?? "").isEmpty {
+            newHeight = contentMinHeight
         }
-        if ctHeight > contentMaxHeight {
-            ctHeight = contentMaxHeight
+        if newHeight > contentMaxHeight {
+            newHeight = contentMaxHeight
         }
-        if ctHeight == previousCtHeight {
+        if newHeight == previousCtHeight {
             return
         }
-        previousCtHeight = ctHeight
-        self.ctHeight = ctHeight
-        ctTop = kScreenH - ctHeight - keyboardHeight
+        previousCtHeight = newHeight
+        self.ctHeight = newHeight
+        let screenHeight = bounds.height > 0 ? bounds.height : kScreenH
+        ctTop = max(0, screenHeight - newHeight - keyboardHeight)
 
         UIView.animate(withDuration: 0.25) {
-            self.contentView.frame.size.height = ctHeight
+            self.contentView.frame.size.height = newHeight
             self.contentView.frame.origin.y = self.ctTop
-
-            self.textView.frame.size.height = ctHeight - self.surplusHeight
-
+            self.textView.frame.size.height = newHeight - self.surplusHeight
         }
     }
 }

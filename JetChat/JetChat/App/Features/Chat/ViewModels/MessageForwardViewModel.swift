@@ -101,7 +101,7 @@ final class MessageForwardViewModel: BaseViewModel, ViewModelType {
                 Self.logger.info("Message forwarded successfully.")
                 self.forwardSuccessPublish.accept(())
             }, onError: { [weak self] error in
-                self?.errorMessagePublish.accept("转发失败：\(error.localizedDescription)")
+                self?.errorMessagePublish.accept(AppStrings.format("chat_forward_failed_format", error.localizedDescription))
             })
             .disposed(by: rx.disposeBag)
 

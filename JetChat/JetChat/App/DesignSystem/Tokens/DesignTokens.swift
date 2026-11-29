@@ -1,5 +1,5 @@
 //
-//  Tokens.swift
+//  DesignTokens.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2026/11/28.

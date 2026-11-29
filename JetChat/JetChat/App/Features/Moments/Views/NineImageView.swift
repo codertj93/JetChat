@@ -53,7 +53,7 @@ extension NineImageView: UICollectionViewDataSource, UICollectionViewDelegateFlo
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.cell(NineImageViewCell.self, indexPath: indexPath)
-        cell.imageView.setImageWithURL(images[indexPath.item], placeholder: R.image.ic_placeholder()!)
+        cell.imageView.setImageWithURL(images[indexPath.item], placeholder: R.image.ic_placeholder() ?? UIImage())
         if isRounds {
             cell.imageView.layer.cornerRadius = 5
             cell.imageView.layer.masksToBounds = true
@@ -92,8 +92,12 @@ class NineImageViewCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        addSubview(imageView)
-        imageView.frame = bounds
+        contentView.addSubview(imageView)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        imageView.frame = contentView.bounds
     }
 
     required init?(coder: NSCoder) {

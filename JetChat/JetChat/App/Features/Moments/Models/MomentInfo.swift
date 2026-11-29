@@ -32,7 +32,7 @@ class MomentInfo: SmartCodable {
     }
 
     /// 个人信息
-    var userInfo: MoUserInfo?
+    var userInfo: MomentUserInfo?
 
     /// 评论数据
     var comments: [CommentInfo] = [] {

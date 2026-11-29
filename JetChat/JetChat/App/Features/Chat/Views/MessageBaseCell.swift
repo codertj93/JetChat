@@ -11,7 +11,8 @@ import UIKit
 enum RootCellType {
     case textCell
     case imageCell
-    case viodeCell
+    case videoCell
+    static let viodeCell: RootCellType = .videoCell
 }
 
 enum MenuShowStyle {
@@ -61,7 +62,7 @@ class MessageBaseCell: UITableViewCell {
     }()
 
     lazy var avatarView: UIImageView = {
-        let imageView = UIImageView(image: R.image.ic_avatar_placeholder()!)
+        let imageView = UIImageView(image: R.image.ic_avatar_placeholder() ?? UIImage())
         imageView.cornerRadius = 7
         imageView.addGestureRecognizer(self.avatarTap)
         imageView.isUserInteractionEnabled = true
@@ -123,27 +124,44 @@ class MessageBaseCell: UITableViewCell {
         contentView.addInteraction(editMenuInteraction)
     }
 
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        if activityIndicatorView.isAnimating {
+            activityIndicatorView.stopAnimating()
+        }
+        activityIndicatorView.isHidden = true
+    }
+
     /// 提供子类调用
     open func layoutMessageCell() { }
 
-    /// 执行加载动画
-    open func activityStartAnimating() {
-        guard let sendType = model?.sendType, sendType == 0 else {
-            return
-        }
-        guard let sendDate = model?.date else {
-            return
-        }
+    /// 同步顶部时间胶囊显隐与文案（支持 5 分钟时间聚合折叠）
+    open func updateTimestampHeaderUI(showTimestamp: Bool) {
+        dateLabel.text = showTimestamp ? model?.date : nil
+        dateLabel.isHidden = !showTimestamp
+        dateGradView.isHidden = !showTimestamp
+    }
 
-        let nowDate = Date().chatTimestampString
-        if ((nowDate.stringToTimeStamp().doubleValue - sendDate.stringToTimeStamp().doubleValue) <= 1) {
-            self.activityIndicatorView.isHidden = false
-            self.activityIndicatorView.startAnimating()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.25) { [weak self] in
-                self?.activityIndicatorView.stopAnimating()
-                self?.activityIndicatorView.isHidden = true
+    /// 根据消息显式投递状态（`deliveryState`）驱动发送指示器，杜绝 Cell 复用串位与重复字符串解析
+    open func updateDeliveryStateUI() {
+        guard let currentModel = model,
+              currentModel.sendType == 0,
+              currentModel.deliveryState == .sending else {
+            if activityIndicatorView.isAnimating {
+                activityIndicatorView.stopAnimating()
             }
+            activityIndicatorView.isHidden = true
+            return
         }
+        activityIndicatorView.isHidden = false
+        if !activityIndicatorView.isAnimating {
+            activityIndicatorView.startAnimating()
+        }
+    }
+
+    /// 执行加载动画（兼容子类调用）
+    open func activityStartAnimating() {
+        updateDeliveryStateUI()
     }
 
     /// 气泡菜单弹出的锚点视图，子类可按需返回气泡或媒体视图

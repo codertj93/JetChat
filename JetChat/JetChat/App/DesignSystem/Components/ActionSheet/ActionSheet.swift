@@ -119,6 +119,18 @@ public class ActionSheet: BottomPopupViewController {
         tableView.reloadData()
     }
 
+    public override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let width = view.bounds.width
+        if footerBtnView.bounds.width != width {
+            footerBtnView.frame.size.width = width
+            cancelBtn.frame.size.width = width
+            if isShowCancel {
+                tableView.tableFooterView = footerBtnView
+            }
+        }
+    }
+
     // MARK: - BottomPopup Attributes
 
     public override var popupHeight: CGFloat {

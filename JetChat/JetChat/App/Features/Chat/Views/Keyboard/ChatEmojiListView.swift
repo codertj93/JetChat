@@ -105,8 +105,8 @@ final class ChatEmojiListView: UIView {
         let button = UIButton(type: .custom)
         button.setTitle(AppStrings.commonSend, for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .medium)
-        button.theme.titleColor(from: themed { $0.mainTextColor12 }, for: .normal)
-        button.setTitleColor(.lightGray, for: .disabled)
+        button.setTitleColor(.white, for: .normal)
+        button.theme.titleColor(from: themed { $0.placeholderColor3 }, for: .disabled)
         button.theme.backgroundColor = themed { $0.backgroundColor13 }
         button.isEnabled = false
         button.addTarget(self, action: #selector(sendContent), for: .touchUpInside)
@@ -247,16 +247,12 @@ final class ChatEmojiListView: UIView {
         sendButton.alpha = 1.0
         pageControl.alpha = 1.0
         bottomView.alpha = 1.0
-        UIView.animate(withDuration: 0.15, delay: 0, options: .curveEaseOut) {
-            self.sendButton.isHidden = false
-            self.pageControl.isHidden = false
-            self.bottomView.isHidden = false
-        }
+        sendButton.isHidden = false
+        pageControl.isHidden = false
+        bottomView.isHidden = false
 
-        DispatchQueue.main.async {
-            self.collectionView.reloadData()
-            self.scrollToLeft()
-        }
+        collectionView.reloadData()
+        scrollToLeft()
     }
 
     // MARK: - Actions
@@ -297,10 +293,23 @@ final class ChatEmojiListView: UIView {
     }
 
     @objc private func contentDidChanged(_ noti: Notification) {
+        let enabled: Bool
         if let insertText = noti.object as? String {
-            sendButton.isEnabled = !insertText.isBlank
+            enabled = !insertText.isBlank
         } else if let insertAttrs = noti.object as? NSAttributedString {
-            sendButton.isEnabled = insertAttrs.length > 0
+            enabled = insertAttrs.length > 0
+        } else {
+            return
+        }
+        updateSendButtonAppearance(isEnabled: enabled)
+    }
+
+    private func updateSendButtonAppearance(isEnabled: Bool) {
+        sendButton.isEnabled = isEnabled
+        if isEnabled {
+            sendButton.theme.backgroundColor = themed { $0.mainTextColor12 }
+        } else {
+            sendButton.theme.backgroundColor = themed { $0.backgroundColor13 }
         }
     }
 }

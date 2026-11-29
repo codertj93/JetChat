@@ -19,6 +19,7 @@ class ScannerViewController: BaseViewController {
 
     private let viewModel = ScannerViewModel()
     private let scannedCodeTrigger = PublishSubject<String>()
+    private let sessionQueue = DispatchQueue(label: "com.jetchat.scanner.session")
 
     final let borderW = CGFloat(240)
     private var borderY: CGFloat {
@@ -27,7 +28,6 @@ class ScannerViewController: BaseViewController {
 
     private var isStopAnimate = false
     private var isAnimating = false
-    private var lastMaskSize: CGSize = .zero
 
     // MARK: - Subviews
 
@@ -43,7 +43,12 @@ class ScannerViewController: BaseViewController {
         return imageView
     }()
 
-    private lazy var maskImageView = UIImageView()
+    private lazy var maskLayer: CAShapeLayer = {
+        let layer = CAShapeLayer()
+        layer.fillRule = .evenOdd
+        layer.fillColor = UIColor.black.withAlphaComponent(0.5).cgColor
+        return layer
+    }()
 
     private lazy var tipsLabel: UILabel = {
         let label = UILabel()
@@ -98,11 +103,11 @@ class ScannerViewController: BaseViewController {
 
         previewLayer.frame = view.bounds
         view.layer.addSublayer(previewLayer)
-        session.startRunning()
+        view.layer.addSublayer(maskLayer)
+        startSessionRunning()
 
         view.addSubview(borderView)
         view.addSubview(qrcLine)
-        view.addSubview(maskImageView)
         view.addSubview(tipsLabel)
         layoutScannerOverlay()
 
@@ -122,7 +127,7 @@ class ScannerViewController: BaseViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        session.startRunning()
+        startSessionRunning()
         isStopAnimate = false
         isAnimating = false
         startQRCAnimate()
@@ -131,7 +136,7 @@ class ScannerViewController: BaseViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         isStopAnimate = true
-        session.stopRunning()
+        stopSessionRunning()
         navigationController?.navigationBar.setBackgroundImage(nil, for: .default)
         navigationController?.navigationBar.shadowImage = nil
         qrcLine.layer.removeAllAnimations()
@@ -145,6 +150,23 @@ class ScannerViewController: BaseViewController {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+        stopSessionRunning()
+    }
+
+    // MARK: - Camera Session Control
+
+    private func startSessionRunning() {
+        sessionQueue.async { [weak self] in
+            guard let self = self, !self.session.isRunning else { return }
+            self.session.startRunning()
+        }
+    }
+
+    private func stopSessionRunning() {
+        sessionQueue.async { [weak self] in
+            guard let self = self, self.session.isRunning else { return }
+            self.session.stopRunning()
+        }
     }
 
     override func bindViewModel() {
@@ -163,7 +185,7 @@ class ScannerViewController: BaseViewController {
                     UIApplication.shared.open(url, options: [:], completionHandler: nil)
                     self.navigationController?.popViewController(animated: true)
                 case .message(let text):
-                    MBConfiguredHUD.showSuccess(text)
+                    JTProgressHUD.showSuccess(text)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                         self.navigationController?.popViewController(animated: true)
                     }
@@ -201,11 +223,11 @@ class ScannerViewController: BaseViewController {
             width: 190,
             height: 6
         )
-        maskImageView.frame = view.bounds
-        if view.bounds.size != lastMaskSize {
-            lastMaskSize = view.bounds.size
-            maskImageView.image = _getBackgroundImage()
-        }
+
+        let path = UIBezierPath(rect: view.bounds)
+        path.append(UIBezierPath(rect: borderFrame))
+        maskLayer.path = path.cgPath
+
         tipsLabel.frame = CGRect(
             x: 10,
             y: borderFrame.maxY + 17.5,
@@ -214,32 +236,19 @@ class ScannerViewController: BaseViewController {
         )
     }
 
-    private func _getBackgroundImage() -> UIImage? {
-        UIGraphicsBeginImageContext(view.frame.size)
-        guard let ctx = UIGraphicsGetCurrentContext() else { return nil }
-        ctx.setFillColor(red: 0, green: 0, blue: 0, alpha: 0.5)
-        var drawRect = view.bounds
-        ctx.fill(drawRect)
-        drawRect = CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW)
-        ctx.clear(drawRect)
-        let image = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return image
-    }
-
     @objc func startQRCAnimate() {
         if isStopAnimate || isAnimating {
             return
         }
         isAnimating = true
-        qrcLine.frame = CGRect(x: (self.view.width - 190) / 2, y: borderY, width: 190, height: 6)
+        qrcLine.frame = CGRect(x: (self.view.bounds.width - 190) / 2, y: borderY, width: 190, height: 6)
         UIView.animate(withDuration: 2.5, animations: { [weak self] in
             guard let self = self else { return }
-            self.qrcLine.frame = CGRect(x: (self.view.width - 190) / 2, y: self.borderY + self.borderW - 5, width: 190, height: 6)
+            self.qrcLine.frame = CGRect(x: (self.view.bounds.width - 190) / 2, y: self.borderY + self.borderW - 5, width: 190, height: 6)
         }) { [weak self] finish in
             guard let self = self else { return }
             self.isAnimating = false
-            self.qrcLine.frame = CGRect(x: (self.view.width - 190) / 2, y: self.borderY, width: 190, height: 6)
+            self.qrcLine.frame = CGRect(x: (self.view.bounds.width - 190) / 2, y: self.borderY, width: 190, height: 6)
             if finish && !self.isStopAnimate {
                 self.startQRCAnimate()
             }
@@ -262,7 +271,7 @@ extension ScannerViewController: AVCaptureMetadataOutputObjectsDelegate {
                 continue
             }
 
-            let validFrame = CGRect(x: (view.width - borderW) / 2, y: borderY, width: borderW, height: borderW)
+            let validFrame = CGRect(x: (view.bounds.width - borderW) / 2, y: borderY, width: borderW, height: borderW)
             if frame.origin.x < validFrame.origin.x || frame.origin.x + frame.size.width > validFrame.origin.x + validFrame.size.width {
                 continue
             }
@@ -280,7 +289,7 @@ extension ScannerViewController: AVCaptureMetadataOutputObjectsDelegate {
             }
 
             if object.type == .qr, let rawCode = object.stringValue {
-                session.stopRunning()
+                stopSessionRunning()
                 scannedCodeTrigger.onNext(rawCode)
                 break
             }

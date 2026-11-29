@@ -1,5 +1,5 @@
 //
-//  SettingViewController.swift
+//  SettingsViewController.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2019/11/6.
@@ -74,8 +74,8 @@ class SettingsViewController: BaseViewController {
                 .title(text: AppStrings.settingsVersion)
                 .content(text: AppStrings.settingsVersionNumber + majorVersion)
                 .contentState(state: .normal)
-                .clickClosure({
-                    MBConfiguredHUD.showImageError(AppStrings.settingsLatestVersion)
+                .clickClosure({ [weak self] in
+                    self?.checkAppVersion()
                 }).last(isLine: true)
         }
         .adhere(toSuperView: self.view)
@@ -153,8 +153,8 @@ class SettingsViewController: BaseViewController {
 
         output.clearCacheSuccess
             .emit(onNext: {
-                MBConfiguredHUD.hide()
-                MBConfiguredHUD.showSuccess(AppStrings.settingsClearCacheSuccess)
+                JTProgressHUD.hide()
+                JTProgressHUD.showSuccess(AppStrings.settingsClearCacheSuccess)
             })
             .disposed(by: rx.disposeBag)
     }
@@ -184,12 +184,20 @@ class SettingsViewController: BaseViewController {
     }
 
     private func beginClearCaches() {
-        MBConfiguredHUD.show()
+        JTProgressHUD.show()
         clearCacheTrigger.onNext(())
     }
 
     private func themeSelection() {
         let themeVc = ThemeSelectionViewController()
         navigationController?.pushViewController(themeVc)
+    }
+    
+    private func checkAppVersion() {
+        AppHUD.show()
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            AppHUD.showMessage(AppStrings.settingsLatestVersion)
+        }
     }
 }

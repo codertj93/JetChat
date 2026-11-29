@@ -29,16 +29,6 @@ extension NSNotification.Name {
 
 extension NotificationCenter {
 
-    /// 快捷发送通知
-    public static func postNoti(_ name: NSNotification.Name, object: Any? = nil) {
-        self.default.post(name: name, object: object)
-    }
-
-    /// 快捷发送带 UserInfo 的通知
-    public static func postNotiWithUserInfo(_ name: NSNotification.Name, object: Any? = nil, userInfo: [AnyHashable: Any] = [:]) {
-        self.default.post(name: name, object: object, userInfo: userInfo)
-    }
-
     /// 注册闭包观察者并返回自动管理 Token
     public func observe(name: NSNotification.Name?, object: Any? = nil, queue: OperationQueue? = .main, using block: @escaping (Notification) -> Void) -> NotificationToken {
         let token = addObserver(forName: name, object: object, queue: queue, using: block)

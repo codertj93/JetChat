@@ -1,5 +1,5 @@
 //
-//  ChatBaseViewController.swift
+//  ChatViewController.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2019/11/13.
@@ -11,14 +11,6 @@ import FDFullscreenPopGesture
 import IQKeyboardManagerSwift
 import JXPhotoBrowser
 import RxSwift
-
-/// 聊天会话类型枚举
-public enum ChatType: Int {
-    /// 单聊
-    case singleChat  = 1
-    /// 群聊
-    case groupedChat = 2
-}
 
 private let kTextMessageCellIdentifier  = "kTextMessageCellIdentifier"
 private let kImageMessageCellIdentifier = "kImageMessageCellIdentifier"
@@ -174,6 +166,9 @@ class ChatViewController: BaseViewController {
         if widthChanged {
             plainTabView.reloadData()
         }
+        if !dataSource.isEmpty && isSended {
+            scrollToBottom(false)
+        }
     }
 
     @objc private func handleTableTapGesture(_ tap: UITapGestureRecognizer) {
@@ -238,6 +233,7 @@ class ChatViewController: BaseViewController {
     /// 平滑滚动到最新一条消息
     private func scrollToBottom(_ animated: Bool = true) {
         guard !dataSource.isEmpty else { return }
+        plainTabView.layoutIfNeeded()
         plainTabView.scrollToLast(at: .bottom, animated: animated)
     }
 
@@ -256,8 +252,8 @@ class ChatViewController: BaseViewController {
                 DataBaseQueryHelper.shared.deleteFromMesssageWithId(uid)
                 NotificationCenter.default.post(name: .needRefreshChatInfoList, object: nil)
 
-                let message = String(format: "你已退出%@群聊", self.chatModel?.name ?? "")
-                MBConfiguredHUD.showMessage(message)
+                let message = AppStrings.format("group_quit_success_format", self.chatModel?.name ?? "")
+                JTProgressHUD.showMessage(message)
                 self.navigationController?.popViewController()
             },
             cancelBlock: {}
@@ -286,19 +282,30 @@ extension ChatViewController: ChatKeyboardViewDelegate {
         syncTableViewWithKeyboardTop(offsetY)
     }
 
-    /// 同步聊天列表底部边界与键盘顶部对齐，并在键盘弹起时自动将最新消息滚动至可视区域底部
+    /// 同步聊天列表底部边界与键盘顶部对齐，并在键盘弹起或输入框伸缩时执行物理级底部锚定跟随
     private func syncTableViewWithKeyboardTop(_ offsetY: CGFloat) {
         let targetHeight = max(0, offsetY)
         let currentWidth = view.bounds.width > 0 ? view.bounds.width : kScreenW
         let topInset = view.safeAreaInsets.top
+        let oldHeight = plainTabView.frame.height
+        let newHeight = max(0, targetHeight - topInset)
+        let heightDelta = oldHeight - newHeight
+
         plainTabView.frame = CGRect(
             x: 0,
             y: topInset,
             width: currentWidth,
-            height: max(0, targetHeight - topInset)
+            height: newHeight
         )
 
-        if !dataSource.isEmpty && isBecome {
+        guard !dataSource.isEmpty else { return }
+        if heightDelta > 0.5 {
+            // 键盘上推或输入框增高导致列表可视区域缩小时，同步补偿 contentOffset.y，实现微信级物理推顶跟随
+            let contentH = plainTabView.contentSize.height
+            let maxOffsetY = max(0, contentH - newHeight)
+            let targetOffsetY = min(maxOffsetY, max(0, plainTabView.contentOffset.y + heightDelta))
+            plainTabView.setContentOffset(CGPoint(x: 0, y: targetOffsetY), animated: false)
+        } else if isBecome {
             scrollToBottom(false)
         }
     }
@@ -321,25 +328,54 @@ extension ChatViewController: ChatKeyboardViewDelegate {
 
     private func reloadChatData(_ msgItem: MessageItem) {
         isSended = true
+        // 1. 按 5 分钟时间聚合规则计算新消息是否展示顶部时间胶囊
+        msgItem.showTimestamp = MessageRowLayout.shouldShowTimestamp(for: msgItem, previous: dataSource.last)
+
+        // 2. 预热行高与气泡排版缓存，确保插入行与配置 Cell 时零延迟
+        let availableWidth = view.bounds.width > 0 ? view.bounds.width : kScreenW
+        _ = MessageRowLayout.rowHeight(for: msgItem, availableWidth: availableWidth)
+
         let insertionIndex = dataSource.count
         dataSource.append(msgItem)
 
-        DispatchQueue.main.async { [weak self] in
+        // 3. 同帧无抖动插入并平滑推顶至底部（消除 performBatchUpdates completion 延迟引发的二次跳动）
+        let insertAndScroll = { [weak self] in
             guard let self = self else { return }
             let expectedCount = insertionIndex + 1
-            guard self.dataSource.count == expectedCount else {
+            if self.dataSource.count == expectedCount,
+               self.plainTabView.numberOfRows(inSection: 0) == insertionIndex {
+                let indexPath = IndexPath(row: insertionIndex, section: 0)
+                UIView.performWithoutAnimation {
+                    self.plainTabView.insertRows(at: [indexPath], with: .none)
+                }
+            } else {
                 self.plainTabView.reloadData()
-                return
             }
+            self.scrollToBottom(true)
+        }
 
-            let indexPath = IndexPath(row: insertionIndex, section: 0)
-            self.plainTabView.performBatchUpdates {
-                self.plainTabView.insertRows(at: [indexPath], with: .automatic)
-            } completion: { _ in
-                self.syncTableViewWithKeyboardTop(self.keyboardView.y)
-                self.scrollToBottom(true)
+        if Thread.isMainThread {
+            insertAndScroll()
+        } else {
+            DispatchQueue.main.async(execute: insertAndScroll)
+        }
+
+        // 4. 确定性发送状态机流转：新发消息（.sending）经过短暂投递确认后平滑转为 .sent
+        if msgItem.sendType == 0 && msgItem.deliveryState == .sending {
+            let targetUUID = msgItem.runtimeUUID
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { [weak self] in
+                msgItem.deliveryState = .sent
+                guard let self = self else { return }
+                for cell in self.plainTabView.visibleCells {
+                    if let baseCell = cell as? MessageBaseCell,
+                       baseCell.model?.runtimeUUID == targetUUID {
+                        baseCell.updateDeliveryStateUI()
+                        break
+                    }
+                }
             }
         }
+
         beginCacheMessage(msgItem)
         saveWidgetData(item: msgItem)
     }
@@ -352,11 +388,30 @@ extension ChatViewController {
     private func openMediaPicker(_ type: ChatMoreMenuType) {
         let mode: MediaPickerMode
         switch type {
-        case .album:
+        case .album, .camera:
             mode = .image
         case .video:
             mode = .video
-        default:
+        case .location:
+            JTProgressHUD.showMessage(AppStrings.chatMenuLocation)
+            return
+        case .voice:
+            JTProgressHUD.showMessage(AppStrings.chatMenuVoice)
+            return
+        case .wallet:
+            JTProgressHUD.showMessage(AppStrings.chatMenuWallet)
+            return
+        case .pay:
+            JTProgressHUD.showMessage(AppStrings.chatMenuTransfer)
+            return
+        case .friendcard:
+            JTProgressHUD.showMessage(AppStrings.chatMenuCard)
+            return
+        case .favorite:
+            JTProgressHUD.showMessage(AppStrings.chatMenuCollection)
+            return
+        case .sight:
+            JTProgressHUD.showMessage(AppStrings.commonHide)
             return
         }
 
@@ -370,7 +425,7 @@ extension ChatViewController {
                 self.viewModel?.pickedVideoCoverURL.accept(coverURL?.absoluteString)
                 self.makeChatMessage(.video)
             case let .failure(error):
-                MBConfiguredHUD.showMessage(error.localizedDescription)
+                JTProgressHUD.showMessage(error.localizedDescription)
             }
         }
     }
@@ -383,6 +438,7 @@ extension ChatViewController {
     func beginCacheMessage(_ object: MessageItem) {
         guard let chat = chatModel, let uid = chat.uid else {
             DataBaseQueryHelper.shared.insertFromMessage(object)
+            NotificationCenter.default.post(name: .needRefreshSessionList, object: nil)
             return
         }
 
@@ -400,6 +456,9 @@ extension ChatViewController {
         DispatchQueue.global(qos: .utility).async {
             DataBaseQueryHelper.shared.insertFromMessage(object)
             DataBaseQueryHelper.shared.updateFromChatModel(chatSnapshot, uid: uid)
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: .needRefreshSessionList, object: nil)
+            }
         }
     }
 
@@ -413,10 +472,14 @@ extension ChatViewController {
             let messages = DataBaseQueryHelper.shared.qureyFromMessagesWithChatId(chatId)
             DispatchQueue.main.async {
                 guard let self = self, self.chatModel?.uid == chatId else { return }
+                MessageRowLayout.applyTimestampGrouping(to: messages)
                 self.dataSource = messages
                 self.plainTabView.reloadData()
                 if toBottom {
                     self.scrollToBottom(false)
+                    DispatchQueue.main.async { [weak self] in
+                        self?.scrollToBottom(false)
+                    }
                 }
             }
         }

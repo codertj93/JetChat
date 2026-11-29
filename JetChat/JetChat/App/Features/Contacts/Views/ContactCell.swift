@@ -1,5 +1,5 @@
 //
-//  ContactsTableViewCell.swift
+//  ContactCell.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2019/11/28.
@@ -26,7 +26,7 @@ class ContactCell: UITableViewCell {
             uidLabel.text = "uid：\(chatModel.uid ?? 1000)"
             avatarView.setImageWithURL(
                 chatModel.avatar ?? "",
-                placeholder: R.image.ic_avatar_placeholder()!,
+                placeholder: R.image.ic_avatar_placeholder() ?? UIImage(),
                 style: .avatar
             )
         }
@@ -113,13 +113,13 @@ class ContactCell: UITableViewCell {
         nameLabel.snp.makeConstraints { (make) in
             make.left.equalTo(avatarView.snp.right).offset(8)
             make.top.equalTo(avatarView)
-            make.right.equalToSuperview().offset(-14)
+            make.right.lessThanOrEqualTo(selectedView.snp.left).offset(-8)
         }
 
         uidLabel.snp.makeConstraints { (make) in
             make.left.equalTo(nameLabel)
             make.top.equalTo(nameLabel.snp.bottom).offset(20)
-            make.right.equalToSuperview().offset(-14)
+            make.right.lessThanOrEqualTo(selectedView.snp.left).offset(-8)
         }
 
         selectedView.snp.makeConstraints { (make) in

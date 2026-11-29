@@ -14,11 +14,12 @@ import UIKit
     
     override var frameOfPresentedViewInContainerView: CGRect {
         let containerBounds = containerView?.bounds ?? presentedViewController.view.bounds
+        let height = min(containerBounds.height, attributesDelegate.popupHeight)
         return CGRect(
             x: containerBounds.minX,
-            y: containerBounds.maxY - attributesDelegate.popupHeight,
+            y: containerBounds.maxY - height,
             width: containerBounds.width,
-            height: attributesDelegate.popupHeight
+            height: height
         )
     }
     

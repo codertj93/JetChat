@@ -42,16 +42,16 @@ class MomentsHeaderRefresh: MJRefreshHeader {
     override func scrollViewPanStateDidChange(_ change: [AnyHashable : Any]?) {
         super.scrollViewPanStateDidChange(change)
 
-        self.mj_y = -self.mj_h - self.ignoredScrollViewContentInsetTop;
+        self.mj_y = -self.mj_h - self.ignoredScrollViewContentInsetTop
         let scrollViewOffsetY: CGFloat = self.scrollView?.mj_offsetY ?? 0
-        let pullingY: CGFloat = abs(scrollViewOffsetY + 64 +
+        let pullingY: CGFloat = abs(scrollViewOffsetY + kNavigaH +
                                      self.ignoredScrollViewContentInsetTop)
 
         if pullingY >= kHeaderHeight {
             let marginY: CGFloat = -kHeaderHeight - (pullingY - kHeaderHeight) -
-            self.ignoredScrollViewContentInsetTop;
+            self.ignoredScrollViewContentInsetTop
 
-            self.mj_y = marginY ;
+            self.mj_y = marginY
         }
 
         UIView.animate(withDuration: 1.35) {
@@ -66,10 +66,17 @@ class MomentsHeaderRefresh: MJRefreshHeader {
             switch state {
             case .idle:
                 self.rotateImageView.isHidden = true
+                self.rotateImageView.layer.removeAnimation(forKey: "refreshRotation")
             case .pulling:
                 self.rotateImageView.isHidden = false
             case .refreshing:
                 self.rotateImageView.isHidden = false
+                let animation = CABasicAnimation(keyPath: "transform.rotation.z")
+                animation.toValue = Double.pi * 2.0
+                animation.duration = 1.0
+                animation.repeatCount = .infinity
+                animation.isCumulative = true
+                self.rotateImageView.layer.add(animation, forKey: "refreshRotation")
             default:
                 break
             }

@@ -63,9 +63,9 @@ class MomentTopCell: UICollectionViewCell {
     func setup() {
         theme.backgroundColor = themed { $0.backgroundColor5 }
 
-        addSubview(bgImageView)
-        addSubview(avatarImageView)
-        addSubview(userNameLabel)
+        contentView.addSubview(bgImageView)
+        contentView.addSubview(avatarImageView)
+        contentView.addSubview(userNameLabel)
 
         bgImageView.frame.origin.y -= topOffset
         avatarImageView.frame.origin.y -= topOffset

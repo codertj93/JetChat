@@ -10,11 +10,6 @@ import UIKit
 
 extension UIViewController {
 
-    /// 快捷返回上一级页面
-    @objc public func back(_ animated: Bool = true) {
-        navigationController?.popViewController(animated: animated)
-    }
-
     /// 递归获取当前正在顶层展示的视图控制器
     public class func currentViewController(controller: UIViewController? = kActiveWindow?.rootViewController) -> UIViewController? {
         if let navigationController = controller as? UINavigationController {

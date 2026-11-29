@@ -50,13 +50,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     /// 处理 Widget 深链，AppDelegate 与 SceneDelegate 共用同一套路由逻辑。
     func handleOpenURL(_ url: URL) {
         if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-           let queryChatId = components.queryItems?.first(where: { $0.name == "chatId" })?.value?.int {
+           let value = components.queryItems?.first(where: { $0.name == "chatId" })?.value,
+           let queryChatId = Int(value) {
             openWidgetChat(chatId: queryChatId)
             return
         }
         if url.absoluteString.contains("chatId") {
             let chatObjc = url.absoluteString.components(separatedBy: "=")
-            if let chatId = chatObjc.last?.int {
+            if let last = chatObjc.last, let chatId = Int(last) {
                 appLogInfo("Widget 深链解析 chatId=\(chatId)")
                 openWidgetChat(chatId: chatId)
             }

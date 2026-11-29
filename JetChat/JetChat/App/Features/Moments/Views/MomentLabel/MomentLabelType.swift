@@ -1,5 +1,5 @@
 //
-//  LabelType.swift
+//  MomentLabelType.swift
 //
 //  Created by Jett on 2022/04/28.
 //  Copyright 2022 Jett. All rights reserved.

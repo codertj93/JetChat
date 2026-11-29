@@ -1371,8 +1371,12 @@ struct R: Rswift.Validatable {
       fileprivate init() {}
     }
 
-    /// This `R.string.localizable` struct is generated, and contains static references to 88 localization keys.
+    /// This `R.string.localizable` struct is generated, and contains static references to 117 localization keys.
     struct localizable {
+      /// en translation: %d Contacts
+      ///
+      /// Locales: en, zh-Hans
+      static let contacts_count_format = Rswift.StringResource(key: "contacts_count_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Add Contact
       ///
       /// Locales: en, zh-Hans
@@ -1409,6 +1413,10 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let settings_clear_cache_success = Rswift.StringResource(key: "settings_clear_cache_success", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Caching video...
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_caching_video = Rswift.StringResource(key: "photo_caching_video", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Camera
       ///
       /// Locales: en, zh-Hans
@@ -1485,6 +1493,10 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let settings_author_github = Rswift.StringResource(key: "settings_author_github", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Downloading image...
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_downloading_image = Rswift.StringResource(key: "photo_downloading_image", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Edit Alias
       ///
       /// Locales: en, zh-Hans
@@ -1497,6 +1509,22 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let contacts_set_remark_placeholder = Rswift.StringResource(key: "contacts_set_remark_placeholder", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Failed to download image: %@
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_download_image_failed_format = Rswift.StringResource(key: "photo_download_image_failed_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Failed to download video
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_download_video_failed = Rswift.StringResource(key: "photo_download_video_failed", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Failed to save media file
+      ///
+      /// Locales: en, zh-Hans
+      static let media_error_write_failed = Rswift.StringResource(key: "media_error_write_failed", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Failed to save: %@
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_save_failed_format = Rswift.StringResource(key: "photo_save_failed_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Favorites
       ///
       /// Locales: en, zh-Hans
@@ -1509,10 +1537,18 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let common_forward = Rswift.StringResource(key: "common_forward", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Forward failed: %@
+      ///
+      /// Locales: en, zh-Hans
+      static let chat_forward_failed_format = Rswift.StringResource(key: "chat_forward_failed_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Friday
       ///
       /// Locales: en, zh-Hans
       static let date_friday = Rswift.StringResource(key: "date_friday", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Group: 
+      ///
+      /// Locales: en, zh-Hans
+      static let group_name_prefix = Rswift.StringResource(key: "group_name_prefix", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Groups
       ///
       /// Locales: en, zh-Hans
@@ -1525,6 +1561,14 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let common_hide = Rswift.StringResource(key: "common_hide", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Image is still loading
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_image_not_ready = Rswift.StringResource(key: "photo_image_not_ready", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Invalid Moments data format
+      ///
+      /// Locales: en, zh-Hans
+      static let moments_error_invalid_data = Rswift.StringResource(key: "moments_error_invalid_data", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Join Group
       ///
       /// Locales: en, zh-Hans
@@ -1553,6 +1597,10 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let moments_like = Rswift.StringResource(key: "moments_like", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Load more failed: %@
+      ///
+      /// Locales: en, zh-Hans
+      static let moments_error_load_more_failed_format = Rswift.StringResource(key: "moments_error_load_more_failed_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Location
       ///
       /// Locales: en, zh-Hans
@@ -1577,6 +1625,10 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let moments_title = Rswift.StringResource(key: "moments_title", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Moments resource not found: %@.json
+      ///
+      /// Locales: en, zh-Hans
+      static let moments_error_resource_not_found_format = Rswift.StringResource(key: "moments_error_resource_not_found_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Monday
       ///
       /// Locales: en, zh-Hans
@@ -1609,6 +1661,10 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let chat_menu_album = Rswift.StringResource(key: "chat_menu_album", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Please allow Photos access in Settings
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_permission_denied = Rswift.StringResource(key: "photo_permission_denied", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Please enable camera access in device Settings.
       ///
       /// Locales: en, zh-Hans
@@ -1617,6 +1673,18 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let contacts_profile_title = Rswift.StringResource(key: "contacts_profile_title", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Refresh failed: %@
+      ///
+      /// Locales: en, zh-Hans
+      static let moments_error_refresh_failed_format = Rswift.StringResource(key: "moments_error_refresh_failed_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Reply %@: 
+      ///
+      /// Locales: en, zh-Hans
+      static let moments_reply_placeholder_format = Rswift.StringResource(key: "moments_reply_placeholder_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Reply %@: %@
+      ///
+      /// Locales: en, zh-Hans
+      static let moments_reply_content_format = Rswift.StringResource(key: "moments_reply_content_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Saturday
       ///
       /// Locales: en, zh-Hans
@@ -1625,6 +1693,18 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let common_save = Rswift.StringResource(key: "common_save", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Save Image
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_save_image = Rswift.StringResource(key: "photo_save_image", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Save Video
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_save_video = Rswift.StringResource(key: "photo_save_video", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Saved to Photos
+      ///
+      /// Locales: en, zh-Hans
+      static let photo_saved_to_album = Rswift.StringResource(key: "photo_saved_to_album", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Saving...
       ///
       /// Locales: en, zh-Hans
@@ -1685,6 +1765,18 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let common_input_placeholder = Rswift.StringResource(key: "common_input_placeholder", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Unable to create video export session
+      ///
+      /// Locales: en, zh-Hans
+      static let media_error_export_session_failed = Rswift.StringResource(key: "media_error_export_session_failed", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Unrecognized QR code content
+      ///
+      /// Locales: en, zh-Hans
+      static let scanner_unrecognized_content = Rswift.StringResource(key: "scanner_unrecognized_content", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Unsupported media type
+      ///
+      /// Locales: en, zh-Hans
+      static let media_error_unsupported_type = Rswift.StringResource(key: "media_error_unsupported_type", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Up to date
       ///
       /// Locales: en, zh-Hans
@@ -1705,6 +1797,22 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let chat_menu_video = Rswift.StringResource(key: "chat_menu_video", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Video export did not complete
+      ///
+      /// Locales: en, zh-Hans
+      static let media_error_export_incomplete = Rswift.StringResource(key: "media_error_export_incomplete", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: Video export failed: %@
+      ///
+      /// Locales: en, zh-Hans
+      static let media_error_export_failed_format = Rswift.StringResource(key: "media_error_export_failed_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: View %@'s Profile
+      ///
+      /// Locales: en, zh-Hans
+      static let moments_view_profile_format = Rswift.StringResource(key: "moments_view_profile_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: View Topic %@
+      ///
+      /// Locales: en, zh-Hans
+      static let moments_enter_topic_format = Rswift.StringResource(key: "moments_enter_topic_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
       /// en translation: Voice
       ///
       /// Locales: en, zh-Hans
@@ -1725,6 +1833,31 @@ struct R: Rswift.Validatable {
       ///
       /// Locales: en, zh-Hans
       static let group_quit_success_format = Rswift.StringResource(key: "group_quit_success_format", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: [Photo]
+      ///
+      /// Locales: en, zh-Hans
+      static let chat_message_tag_image = Rswift.StringResource(key: "chat_message_tag_image", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+      /// en translation: [Video]
+      ///
+      /// Locales: en, zh-Hans
+      static let chat_message_tag_video = Rswift.StringResource(key: "chat_message_tag_video", tableName: "Localizable", bundle: R.hostingBundle, locales: ["en", "zh-Hans"], comment: nil)
+
+      /// en translation: %d Contacts
+      ///
+      /// Locales: en, zh-Hans
+      static func contacts_count_format(_ value1: Int, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("contacts_count_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "contacts_count_format"
+        }
+
+        let format = NSLocalizedString("contacts_count_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
+      }
 
       /// en translation: Add Contact
       ///
@@ -1859,6 +1992,21 @@ struct R: Rswift.Validatable {
         }
 
         return NSLocalizedString("settings_clear_cache_success", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Caching video...
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_caching_video(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("photo_caching_video", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_caching_video"
+        }
+
+        return NSLocalizedString("photo_caching_video", bundle: bundle, comment: "")
       }
 
       /// en translation: Camera
@@ -2146,6 +2294,21 @@ struct R: Rswift.Validatable {
         return NSLocalizedString("settings_author_github", bundle: bundle, comment: "")
       }
 
+      /// en translation: Downloading image...
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_downloading_image(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("photo_downloading_image", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_downloading_image"
+        }
+
+        return NSLocalizedString("photo_downloading_image", bundle: bundle, comment: "")
+      }
+
       /// en translation: Edit Alias
       ///
       /// Locales: en, zh-Hans
@@ -2189,6 +2352,70 @@ struct R: Rswift.Validatable {
         }
 
         return NSLocalizedString("contacts_set_remark_placeholder", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Failed to download image: %@
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_download_image_failed_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("photo_download_image_failed_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_download_image_failed_format"
+        }
+
+        let format = NSLocalizedString("photo_download_image_failed_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
+      }
+
+      /// en translation: Failed to download video
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_download_video_failed(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("photo_download_video_failed", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_download_video_failed"
+        }
+
+        return NSLocalizedString("photo_download_video_failed", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Failed to save media file
+      ///
+      /// Locales: en, zh-Hans
+      static func media_error_write_failed(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("media_error_write_failed", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "media_error_write_failed"
+        }
+
+        return NSLocalizedString("media_error_write_failed", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Failed to save: %@
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_save_failed_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("photo_save_failed_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_save_failed_format"
+        }
+
+        let format = NSLocalizedString("photo_save_failed_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
       }
 
       /// en translation: Favorites
@@ -2236,6 +2463,23 @@ struct R: Rswift.Validatable {
         return NSLocalizedString("common_forward", bundle: bundle, comment: "")
       }
 
+      /// en translation: Forward failed: %@
+      ///
+      /// Locales: en, zh-Hans
+      static func chat_forward_failed_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("chat_forward_failed_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "chat_forward_failed_format"
+        }
+
+        let format = NSLocalizedString("chat_forward_failed_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
+      }
+
       /// en translation: Friday
       ///
       /// Locales: en, zh-Hans
@@ -2249,6 +2493,21 @@ struct R: Rswift.Validatable {
         }
 
         return NSLocalizedString("date_friday", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Group: 
+      ///
+      /// Locales: en, zh-Hans
+      static func group_name_prefix(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("group_name_prefix", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "group_name_prefix"
+        }
+
+        return NSLocalizedString("group_name_prefix", bundle: bundle, comment: "")
       }
 
       /// en translation: Groups
@@ -2294,6 +2553,36 @@ struct R: Rswift.Validatable {
         }
 
         return NSLocalizedString("common_hide", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Image is still loading
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_image_not_ready(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("photo_image_not_ready", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_image_not_ready"
+        }
+
+        return NSLocalizedString("photo_image_not_ready", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Invalid Moments data format
+      ///
+      /// Locales: en, zh-Hans
+      static func moments_error_invalid_data(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("moments_error_invalid_data", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "moments_error_invalid_data"
+        }
+
+        return NSLocalizedString("moments_error_invalid_data", bundle: bundle, comment: "")
       }
 
       /// en translation: Join Group
@@ -2401,6 +2690,23 @@ struct R: Rswift.Validatable {
         return NSLocalizedString("moments_like", bundle: bundle, comment: "")
       }
 
+      /// en translation: Load more failed: %@
+      ///
+      /// Locales: en, zh-Hans
+      static func moments_error_load_more_failed_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("moments_error_load_more_failed_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "moments_error_load_more_failed_format"
+        }
+
+        let format = NSLocalizedString("moments_error_load_more_failed_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
+      }
+
       /// en translation: Location
       ///
       /// Locales: en, zh-Hans
@@ -2489,6 +2795,23 @@ struct R: Rswift.Validatable {
         }
 
         return NSLocalizedString("moments_title", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Moments resource not found: %@.json
+      ///
+      /// Locales: en, zh-Hans
+      static func moments_error_resource_not_found_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("moments_error_resource_not_found_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "moments_error_resource_not_found_format"
+        }
+
+        let format = NSLocalizedString("moments_error_resource_not_found_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
       }
 
       /// en translation: Monday
@@ -2611,6 +2934,21 @@ struct R: Rswift.Validatable {
         return NSLocalizedString("chat_menu_album", bundle: bundle, comment: "")
       }
 
+      /// en translation: Please allow Photos access in Settings
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_permission_denied(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("photo_permission_denied", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_permission_denied"
+        }
+
+        return NSLocalizedString("photo_permission_denied", bundle: bundle, comment: "")
+      }
+
       /// en translation: Please enable camera access in device Settings.
       ///
       /// Locales: en, zh-Hans
@@ -2641,6 +2979,57 @@ struct R: Rswift.Validatable {
         return NSLocalizedString("contacts_profile_title", bundle: bundle, comment: "")
       }
 
+      /// en translation: Refresh failed: %@
+      ///
+      /// Locales: en, zh-Hans
+      static func moments_error_refresh_failed_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("moments_error_refresh_failed_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "moments_error_refresh_failed_format"
+        }
+
+        let format = NSLocalizedString("moments_error_refresh_failed_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
+      }
+
+      /// en translation: Reply %@: 
+      ///
+      /// Locales: en, zh-Hans
+      static func moments_reply_placeholder_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("moments_reply_placeholder_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "moments_reply_placeholder_format"
+        }
+
+        let format = NSLocalizedString("moments_reply_placeholder_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
+      }
+
+      /// en translation: Reply %@: %@
+      ///
+      /// Locales: en, zh-Hans
+      static func moments_reply_content_format(_ value1: String, _ value2: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("moments_reply_content_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1, value2)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "moments_reply_content_format"
+        }
+
+        let format = NSLocalizedString("moments_reply_content_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1, value2)
+      }
+
       /// en translation: Saturday
       ///
       /// Locales: en, zh-Hans
@@ -2669,6 +3058,51 @@ struct R: Rswift.Validatable {
         }
 
         return NSLocalizedString("common_save", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Save Image
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_save_image(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("photo_save_image", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_save_image"
+        }
+
+        return NSLocalizedString("photo_save_image", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Save Video
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_save_video(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("photo_save_video", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_save_video"
+        }
+
+        return NSLocalizedString("photo_save_video", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Saved to Photos
+      ///
+      /// Locales: en, zh-Hans
+      static func photo_saved_to_album(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("photo_saved_to_album", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "photo_saved_to_album"
+        }
+
+        return NSLocalizedString("photo_saved_to_album", bundle: bundle, comment: "")
       }
 
       /// en translation: Saving...
@@ -2896,6 +3330,51 @@ struct R: Rswift.Validatable {
         return NSLocalizedString("common_input_placeholder", bundle: bundle, comment: "")
       }
 
+      /// en translation: Unable to create video export session
+      ///
+      /// Locales: en, zh-Hans
+      static func media_error_export_session_failed(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("media_error_export_session_failed", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "media_error_export_session_failed"
+        }
+
+        return NSLocalizedString("media_error_export_session_failed", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Unrecognized QR code content
+      ///
+      /// Locales: en, zh-Hans
+      static func scanner_unrecognized_content(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("scanner_unrecognized_content", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "scanner_unrecognized_content"
+        }
+
+        return NSLocalizedString("scanner_unrecognized_content", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Unsupported media type
+      ///
+      /// Locales: en, zh-Hans
+      static func media_error_unsupported_type(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("media_error_unsupported_type", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "media_error_unsupported_type"
+        }
+
+        return NSLocalizedString("media_error_unsupported_type", bundle: bundle, comment: "")
+      }
+
       /// en translation: Up to date
       ///
       /// Locales: en, zh-Hans
@@ -2969,6 +3448,72 @@ struct R: Rswift.Validatable {
         }
 
         return NSLocalizedString("chat_menu_video", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Video export did not complete
+      ///
+      /// Locales: en, zh-Hans
+      static func media_error_export_incomplete(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("media_error_export_incomplete", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "media_error_export_incomplete"
+        }
+
+        return NSLocalizedString("media_error_export_incomplete", bundle: bundle, comment: "")
+      }
+
+      /// en translation: Video export failed: %@
+      ///
+      /// Locales: en, zh-Hans
+      static func media_error_export_failed_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("media_error_export_failed_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "media_error_export_failed_format"
+        }
+
+        let format = NSLocalizedString("media_error_export_failed_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
+      }
+
+      /// en translation: View %@'s Profile
+      ///
+      /// Locales: en, zh-Hans
+      static func moments_view_profile_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("moments_view_profile_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "moments_view_profile_format"
+        }
+
+        let format = NSLocalizedString("moments_view_profile_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
+      }
+
+      /// en translation: View Topic %@
+      ///
+      /// Locales: en, zh-Hans
+      static func moments_enter_topic_format(_ value1: String, preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          let format = NSLocalizedString("moments_enter_topic_format", bundle: hostingBundle, comment: "")
+          return String(format: format, locale: applicationLocale, value1)
+        }
+
+        guard let (locale, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "moments_enter_topic_format"
+        }
+
+        let format = NSLocalizedString("moments_enter_topic_format", bundle: bundle, comment: "")
+        return String(format: format, locale: locale, value1)
       }
 
       /// en translation: Voice
@@ -3046,6 +3591,36 @@ struct R: Rswift.Validatable {
 
         let format = NSLocalizedString("group_quit_success_format", bundle: bundle, comment: "")
         return String(format: format, locale: locale, value1)
+      }
+
+      /// en translation: [Photo]
+      ///
+      /// Locales: en, zh-Hans
+      static func chat_message_tag_image(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("chat_message_tag_image", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "chat_message_tag_image"
+        }
+
+        return NSLocalizedString("chat_message_tag_image", bundle: bundle, comment: "")
+      }
+
+      /// en translation: [Video]
+      ///
+      /// Locales: en, zh-Hans
+      static func chat_message_tag_video(preferredLanguages: [String]? = nil) -> String {
+        guard let preferredLanguages = preferredLanguages else {
+          return NSLocalizedString("chat_message_tag_video", bundle: hostingBundle, comment: "")
+        }
+
+        guard let (_, bundle) = localeBundle(tableName: "Localizable", preferredLanguages: preferredLanguages) else {
+          return "chat_message_tag_video"
+        }
+
+        return NSLocalizedString("chat_message_tag_video", bundle: bundle, comment: "")
       }
 
       fileprivate init() {}

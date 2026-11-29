@@ -34,7 +34,7 @@ class CommentContentView: UITableView {
 
     weak var actionDelegate: MomentCommentDelegate?
 
-    fileprivate lazy var commentnputView: CommentInputView = {
+    fileprivate lazy var commentInputView: CommentInputView = {
         let inputView = CommentInputView()
         inputView.delegate = self
         return inputView
@@ -62,8 +62,8 @@ class CommentContentView: UITableView {
         let model = comments[indexPath.item]
         let isSelf = indexPath.item % 2 == 0
         if !isSelf {
-            self.commentnputView.textView.placeholder = "回复\(model.person)："
-            self.commentnputView.show()
+            self.commentInputView.textView.placeholder = AppStrings.format("moments_reply_placeholder_format", model.person)
+            self.commentInputView.show()
         }
         actionDelegate?.contentDidSelected(model, action: .bg(isSelf))
     }
@@ -104,7 +104,7 @@ extension CommentContentView: UITableViewDataSource, UITableViewDelegate {
 extension CommentContentView: CommentInputViewDelegate {
 
     func onTopChanged(_ top: CGFloat) {
-        guard commentnputView.window != nil else { return }
+        guard commentInputView.window != nil else { return }
         guard let indexPath = selectRow, var rect = self.actionDelegate?.commentRect() else {
             return
         }
@@ -115,7 +115,7 @@ extension CommentContentView: CommentInputViewDelegate {
         rect.origin.y += height
         rect.size.height = 10
 
-        commentnputView.scrollForComment(rect)
+        commentInputView.scrollForComment(rect)
     }
 
     func onTextChanged(_ text: String) {

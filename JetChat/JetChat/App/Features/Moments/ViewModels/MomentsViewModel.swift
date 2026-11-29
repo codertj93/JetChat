@@ -89,7 +89,7 @@ final class MomentsViewModel: BaseViewModel, ViewModelType {
                 self.momentsRelay.accept(items)
             }, onError: { [weak self] error in
                 self?.isRefreshingRelay.accept(false)
-                self?.errorMessagePublish.accept("刷新失败：\(error.localizedDescription)")
+                self?.errorMessagePublish.accept(AppStrings.format("moments_error_refresh_failed_format", error.localizedDescription))
             })
             .disposed(by: rx.disposeBag)
 
@@ -123,7 +123,7 @@ final class MomentsViewModel: BaseViewModel, ViewModelType {
                 self.hasReachedLastPageRelay.accept(true)
                 self.momentsRelay.accept(current)
             }, onError: { [weak self] error in
-                self?.errorMessagePublish.accept("加载更多失败：\(error.localizedDescription)")
+                self?.errorMessagePublish.accept(AppStrings.format("moments_error_load_more_failed_format", error.localizedDescription))
             })
             .disposed(by: rx.disposeBag)
 

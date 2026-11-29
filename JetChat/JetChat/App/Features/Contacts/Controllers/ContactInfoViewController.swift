@@ -1,5 +1,5 @@
 //
-//  ContactsInfoViewController.swift
+//  ContactInfoViewController.swift
 //  JetChat
 //
 //  Created by iOS.Jet on 2019/11/30.

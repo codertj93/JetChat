@@ -29,22 +29,7 @@ public enum AppLanguage: String, CaseIterable {
 
     /// 获取原始显示文案
     public func getLanguageRaw() -> String {
-        switch self {
-        case .english:
-            return "English"
-        case .chinese:
-            return "简体中文"
-        }
-    }
-
-    /// 服务端接口语言代码
-    public func serverLanguage() -> String {
-        switch self {
-        case .english:
-            return "en"
-        default:
-            return "cn"
-        }
+        return title
     }
 }
 

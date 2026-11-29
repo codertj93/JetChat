@@ -1,5 +1,5 @@
 //
-//  MoUserInfo.swift
+//  MomentUserInfo.swift
 //  JetChat
 //
 //  Created by Jett on 2022/4/28.
@@ -11,7 +11,7 @@ import SmartCodable
 import IGListDiffKit
 
 /// 朋友圈用户信息模型，包含用户 ID、头像 URL、背景大图与昵称。
-class MoUserInfo: SmartCodable {
+class MomentUserInfo: SmartCodable {
 
     /// 用户个人id
     var user_id: Int = 0
@@ -25,7 +25,7 @@ class MoUserInfo: SmartCodable {
     required init() { }
 }
 
-extension MoUserInfo: ListDiffable {
+extension MomentUserInfo: ListDiffable {
 
     func diffIdentifier() -> NSObjectProtocol {
         return user_id as NSObjectProtocol
@@ -33,14 +33,14 @@ extension MoUserInfo: ListDiffable {
 
     func isEqual(toDiffableObject object: ListDiffable?) -> Bool {
         if self === object { return true }
-        guard let object = object as? MoUserInfo else { return false }
+        guard let object = object as? MomentUserInfo else { return false }
         return user_id == object.user_id
     }
 }
 
-extension MoUserInfo: Equatable {
+extension MomentUserInfo: Equatable {
 
-    static func == (lhs: MoUserInfo, rhs: MoUserInfo) -> Bool {
+    static func == (lhs: MomentUserInfo, rhs: MomentUserInfo) -> Bool {
         return lhs.isEqual(toDiffableObject: rhs)
     }
 }
